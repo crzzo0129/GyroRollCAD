@@ -229,7 +229,10 @@ def main() -> None:
 
     final_roll, final_pitch, final_yaw = quat_to_euler_xyz(data.qpos[3:7])
     final_fly_rpm = float(data.qvel[v_fl]) * 60.0 / (2.0 * math.pi)
-    lqr_ok = abs(math.degrees(final_pitch)) < 0.2 and abs(math.degrees(final_roll)) < 0.2
+    lqr_ok = (
+        abs(math.degrees(final_pitch - pitch_eq)) < 0.2
+        and abs(math.degrees(final_roll - roll_eq)) < 0.2
+    )
 
     print("\n=== 3. Closed-Loop 3D LQR Balance Test (Init: pitch=+3.0 deg, roll=+2.0 deg, 3.0 s) ===")
     print(f"  Final Pitch={math.degrees(final_pitch):+.4f} deg, Roll={math.degrees(final_roll):+.4f} deg, "

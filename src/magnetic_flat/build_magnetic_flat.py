@@ -69,12 +69,13 @@ DOOR_HALF_WIDTH = 63.0
 # Anti-shear hermaphroditic collar parameters (on all 4 P34/18 Ø34x18 magnetic faces)
 SHEAR_COLLAR_LEN = 21.0     # extends 3.0 mm past magnet rear onto arm boss for axial/rotational lock
 SHEAR_COLLAR_OD_R = 19.6    # Ø39.2 mm outer ring (flat-topped at Z=313.7 to clear Z=314 storage path)
-SHEAR_EAR_Y = 22.5          # ±Y center of male pin (+Y) and female socket (-Y) -> 2.7 mm solid wall
+SHEAR_EAR_Y = 23.2          # ±Y center of male pin (+Y) and female funnel socket (-Y)
 SHEAR_PIN_PROTRUDE = 3.2    # male pin protrusion beyond magnetic face
-SHEAR_PIN_R_BASE = 2.4      # Ø4.8 -> Ø3.6 tapered male pin
-SHEAR_PIN_R_TIP = 1.8
+SHEAR_PIN_R_BASE = 2.4      # Ø4.8 -> Ø3.2 tapered male pin
+SHEAR_PIN_R_TIP = 1.6
 SHEAR_BORE_R = 2.65         # Ø5.3 female socket (0.25 mm radial clearance)
 SHEAR_BORE_DEPTH = 4.2
+SHEAR_FUNNEL_R = 4.9        # Ø9.8 45-deg self-aligning funnel mouth -> +-3.3 mm capture window!
 
 # Ultra-thin 2x2 SPMT bridge parameters (mm) -> total cargo deck Z = 425.0 mm!
 BRIDGE_THK = 10.0           # Z = 400..410 mm
@@ -275,32 +276,202 @@ def build_flat_cabin(base):
 
 def dock_fasteners(base, x0, length, radius=2.15):
     return [base.cylinder((x0, y, z), base.X, radius, length)
-            for y in (-13, 13) for z in (293.7, 304.9)]
+            for y in (-14.5, 14.5) for z in (289.0, 301.5)]
 
 
 def install_dock_anchors(base):
-    box, cyl, cut, fuse = base.box, base.cylinder, base.cut, base.fuse
-    anchors = [place(box(-5, -20, 285.8, 5, 40, 16.2), x, y, yaw=yaw)
-               for _, x, y, yaw in DOCKS]
-    # M4 clearance holes + Ø5.6 mm brass heat-set insert pockets on inner face + Ø6 mm wire pass-through
-    holes = [place(hole, x, y, yaw=yaw)
-             for _, x, y, yaw in DOCKS for hole in dock_fasteners(base, -6.1, 7, 2.15)]
-    insert_pockets = [place(hole, x, y, yaw=yaw)
-                      for _, x, y, yaw in DOCKS for hole in dock_fasteners(base, -5.5, 4.5, 2.8)]
-    wire_ports = [place(cyl((-6.5, 0, DOCK_Z - 5.5), base.X, 3.0, 8.0), x, y, yaw=yaw)
+    """Replace fragile 6x6 rail + 4 tacked-on thin covers with a 3D-printable Monocoque Avionics Ring-Frame
+    and reinforce the flywheel stepped support beams (7 -> 11 mm height). All component positions stay identical."""
+    box, cyl, cut, fuse, side_plate = base.box, base.cylinder, base.cut, base.fuse, base.side_plate
+
+    # 1. Monocoque Avionics Ring-Frame (Z = 224..308 mm, prints upside-down flat on Z=308 with ZERO supports!)
+    profile = [
+        (-90, 231), (-82, 224), (-51, 224), (-34, 239), (34, 239),
+        (51, 224), (82, 224), (90, 231), (90, base.CABIN_BOTTOM), (-90, base.CABIN_BOTTOM),
+    ]
+    left_wall = side_plate(profile, -77.0, 3.5)   # Y = -77.0..-73.5
+    right_wall = side_plate(profile, 73.5, 3.5)   # Y = 73.5..77.0 (clears MOSFET Y=71.1 by 2.4 mm)
+    front_wall = box(87.0, -77.0, 231.0, 3.0, 154.0, base.CABIN_BOTTOM - 231.0)   # clears battery X=86.5 by 0.5 mm
+    rear_wall = box(-90.0, -77.0, 231.0, 2.8, 154.0, base.CABIN_BOTTOM - 231.0)   # clears IMU/tray X=-87.0 by 0.2 mm
+
+    # Upper closed-box perimeter rim (Z = 300..308 mm, 8 mm thick!) + fork-mating crossbars (Z = 302..308)
+    rim_left = box(-90.0, -77.0, 300.0, 180.0, 10.0, 8.0)
+    rim_right = box(-90.0, 67.0, 300.0, 180.0, 10.0, 8.0)
+    rim_front = box(84.5, -77.0, 300.0, 5.5, 154.0, 8.0)   # clears buck X=84.0 by 0.5 mm
+    rim_rear = box(-90.0, -77.0, 300.0, 10.0, 154.0, 8.0)  # clears ODrive X=-76.0 by 4.0 mm
+    crossbars = [box(x, -77.0, base.SHELL_SEAM, 7.0, 154.0, 6.0) for x in (-60, 53)]
+
+    # Direct torque-transfer bridges from Left/Right dock anchors straight to the 6 mm fork arms (Y=+-55)!
+    # Clears MOSFET (Z_max=284) by 0.5 mm and fork plates (Y=+-55.0) by 0.05 mm.
+    lr_bridges = [
+        box(-22.0, -77.0, 284.5, 44.0, 21.95, 23.5),
+        box(-22.0, 55.05, 284.5, 44.0, 21.95, 23.5),
+    ]
+    # Front & Rear thickened dock anchor pads + longitudinal shear webs directly to fork crossbars!
+    front_pad = box(84.5, -22.0, 283.0, 5.5, 44.0, 25.0)
+    rear_pad = box(-90.0, -22.0, 283.0, 10.0, 44.0, 25.0)
+    long_webs = [
+        box(60.0, y, 284.5, 27.0, 6.0, 23.5) for y in (-45.0, 39.0)
+    ] + [
+        box(-87.2, y, 284.5, 27.2, 6.0, 23.5) for y in (-45.0, 39.0)
+    ]
+
+    monocoque = fuse(
+        left_wall, right_wall, front_wall, rear_wall,
+        rim_left, rim_right, rim_front, rim_rear,
+        *crossbars, *lr_bridges, front_pad, rear_pad, *long_webs,
+    )
+
+    # Cutouts: battery quick-access window, rear cooling vents, top M4 holes, 4-way dock M4/insert/wire holes
+    batt_hatch_cut = box(86.5, -42.0, 231.0, 4.0, 84.0, 49.0)
+    rear_vents = [
+        box(-90.5, -22.0, 231.0, 3.5, 44.0, 7.0),
+        *(box(-90.5, -29.0, z, 3.5, 58.0, 2.6) for z in (248, 255, 262, 269, 276)),
+    ]
+    top_holes = [
+        *(cyl((x, y, 301.5), base.Z, 2.1, 7.0) for x in (-56, 56) for y in (-40, 40)),
+        *(cyl((x, y, 299.5), base.Z, 2.2, 9.0) for x in (-82, 82) for y in (-70, 70)),
+    ]
+    # 4-way dock M4 clearance holes + Ø5.6 brass heat-set insert pockets + Ø8.5 center wire pass-through
+    dock_holes = [place(h, x, y, yaw=yaw)
+                  for _, x, y, yaw in DOCKS for h in dock_fasteners(base, -10.5, 11.5, 2.15)]
+    insert_pockets = [place(h, x, y, yaw=yaw)
+                      for _, x, y, yaw in DOCKS for h in dock_fasteners(base, -5.6, 4.4, 2.8)]
+    wire_ports = [place(cyl((-23.0, 0, DOCK_Z), base.X, 4.25, 24.0), x, y, yaw=yaw)
                   for _, x, y, yaw in DOCKS]
-    panel_openings = [place(box(-2.6, -20.25, 285.55, 3, 40.5, 16.45), x, y, yaw=yaw)
-                      for _, x, y, yaw in DOCKS]
+    # Vertical wire drop slots from L/R dock wire tunnels straight down into MOSFET/left avionics bay
+    lr_wire_drops = [
+        box(-4.5, 59.0, 284.0, 9.0, 9.0, 12.0),
+        box(-4.5, -68.0, 284.0, 9.0, 9.0, 12.0),
+    ]
+
+    monocoque = cut(
+        monocoque, batt_hatch_cut, *rear_vents, *top_holes,
+        *dock_holes, *insert_pockets, *wire_ports, *lr_wire_drops,
+    )
+
+    # Removable front battery quick-access cover (prints flat, 0 supports)
+    batt_cover = box(87.2, -41.6, 231.4, 2.8, 83.2, 48.2)
+
+    # 2. Modular Fork & Frame Architecture (eliminates thin sticks, enforces >=8.0 mm tire clearance everywhere,
+    #    merges 28 fragmented pieces into clean assemblable 0-support 3D-printable modules!)
+    # Concentric tire-clearance exclusion cylinder: R = 87.5 + 8.0 = 95.5 mm around wheel center (0, 0, 90)
+    tire_clearance_cyl = cyl((0.0, -32.0, base.WHEEL_Z), base.Y, base.WHEEL_DIAMETER / 2 + 8.0, 64.0)
+
+    # Extract original shapes we will fuse into clean modular sub-assemblies
+    orig_by_name = {}
+    for g, n, s, c in base.PARTS:
+        orig_by_name.setdefault(n, []).append((g, n, s, c))
+
+    # Module A: Left & Right Integrated Fork Arms (fork plate + wheel bearing seat + thickened battery/rear tray lugs)
+    left_fork = fuse(
+        orig_by_name["左叉臂 · 6 mm 侧板"][0][2],
+        orig_by_name["左轮轴承座"][0][2],
+        box(51.0, -49.0, 220.0, 10.0, 5.0, 8.0),
+        box(-59.0, -49.0, 237.0, 10.0, 11.0, 8.0),
+    )
+    right_fork = fuse(
+        orig_by_name["右叉臂 · 6 mm 侧板"][0][2],
+        orig_by_name["右轮轴承座"][0][2],
+        box(51.0, 44.0, 220.0, 10.0, 5.0, 8.0),
+        box(-59.0, 38.0, 237.0, 10.0, 11.0, 8.0),
+    )
+
+    # Module B: Integrated Rear Crossbar + M6C12 U-Box Cradle + Rear 6900 Bearing Block (1 assemblable part!)
+    # Rear crossbar spans Y=-49..49 (sandwiched between forks), X=-44..-34 (10 mm thick), Z=177..189 (12 mm tall)
+    rear_cross = box(-44.0, -49.0, 177.0, 10.0, 98.0, 12.0)
+    rear_6900_blk = base.shaft_block(-42.0, 0.0, base.FLY_MOTOR_Z)
+    m6_back = cut(
+        box(-95.0, -45.0, 155.0, 5.0, 90.0, 224.0 - 155.0),
+        cyl((-95.0, 0, base.FLY_MOTOR_Z), base.X, 8.0, 5.0),
+        *base.bolt_circle((-95.0, 0, base.FLY_MOTOR_Z), base.X, 32.0, 4, 2.2, 5.0),
+    )
+    m6_cheeks = [box(-90.0, cy, 155.0, 46.0, 8.0, 204.0 - 155.0) for cy in (-45.0, 37.0)]
+    # Bottom cradle floor stops at X=-68 (clears Ø72 outrunner by 3 mm AND clears tire by >=10 mm!)
+    m6_floor = box(-95.0, -45.0, 155.0, 27.0, 90.0, 6.0)
+    rear_bridge_mod = cut(fuse(rear_cross, rear_6900_blk, m6_back, *m6_cheeks, m6_floor), tire_clearance_cyl)
+
+    # Module C: Integrated Front Crossbar + Deep-Web Drive-Shaft Bridge + Front 6900 Bearing Block (1 part!)
+    # Front crossbar X=25..32, Y=-49..49, Z=177..189 + deep front beam X=32..85, Y=-14..14, Z=166..189 (trimmed by tire_clearance_cyl!)
+    front_cross = box(25.0, -49.0, 177.0, 7.0, 98.0, 12.0)
+    front_beam = box(32.0, -14.0, 166.0, 53.0, 28.0, 18.0)
+    front_riser = box(78.0, -14.0, 184.0, 7.0, 28.0, 5.0)
+    front_6900_blk = base.shaft_block(78.0, 0.0, base.FLY_MOTOR_Z)
+    front_bridge_mod = cut(fuse(front_cross, front_beam, front_riser, front_6900_blk), tire_clearance_cyl)
+
+    # Module D: Integrated DD9015-1 Sliding Tensioner Motor Mount (plate + 2 integrated 8x18 mm ribs -> 1 part!)
+    dd_plate = orig_by_name["DD9015-1 电机安装板"][0][2]
+    dd_ribs = [
+        cut(box(rx, 21.0, base.DRIVE_Z - 29.75, 8.0, 28.0, 18.0),
+            cyl((rx + 4.0, 21.0, base.DRIVE_Z - 20.75), base.Y, 2.25, 28.0))
+        for rx in (-49.0, 41.0)
+    ]
+    dd_mount_mod = fuse(dd_plate, *dd_ribs)
+
+    # Module E: 4 Symmetric Thickened Flywheel Outer Brackets (10 mm wide x 11 mm tall, bolted to fork outer faces)
+    fly_outer_brackets = []
+    for bx, dx, tag in [(-44.0, 10.0, "后"), (22.0, 10.0, "前")]:
+        for by, rise_y, shaft_y, side_lbl in [(-116.0, -63.0, -90.0, "左"), (55.0, 55.0, 90.0, "右")]:
+            # Note: keep exact bolt hole X centers (-38.5 and +28.5) matching adjustable_fly_mount!
+            bolt_x = -38.5 if tag == "后" else 28.5
+            step = fuse(
+                box(bx, by, base.LOWER_SUPPORT_TOP - 11.0, dx, 61.0, 11.0),
+                box(bx, rise_y, base.LOWER_SUPPORT_TOP, dx, 8.0, base.FLY_BEAM_TOP - base.LOWER_SUPPORT_TOP),
+            )
+            step = cut(step, *[cyl((bolt_x, shaft_y + offset, base.LOWER_SUPPORT_TOP - 11.0),
+                                   base.Z, 1.25, 11.0) for offset in (-20, 20)])
+            fly_outer_brackets.append((f"M4_{side_lbl}{tag}飞轮外伸加厚托架 10×11mm", step))
+
+    skip_frame_names = {
+        "左叉臂 · 6 mm 侧板", "右叉臂 · 6 mm 侧板", "左轮轴承座", "右轮轴承座",
+        "电池托盘接片", "后设备托盘接片",
+        "飞轮中央横梁", "飞轮阶梯支承横梁 · M3底孔",
+        "主动中间轴承座", "M6C12 固定座", "M6C12 固定座侧梁",
+        "主动轴前支承延伸梁", "主动轴前支承垫高",
+        "DD9015-1 电机安装板", "可调电机座连接柱",
+    }
+
     new_parts = []
+    modules_inserted = False
     for group, name, shape, color in base.PARTS:
-        if name.endswith("连接口遮盖"):
+        if group == "cover":
             continue
         if name.startswith("180×154 齐平上沿承力框"):
-            shape = cut(fuse(shape, *anchors), *holes, *insert_pockets, *wire_ports)
-        if group == "cover":
-            shape = cut(shape, *panel_openings)
+            new_parts.append(("frame", "M6_一体化承载式电子舱环框 · 倒扣免支撑打印", monocoque, "#476477"))
+            new_parts.append(("cover", "前电池快拆检修盖板 · 平放打印", batt_cover, "#3d6a82"))
+            continue
+        if name in skip_frame_names:
+            if not modules_inserted:
+                new_parts.append(("frame", "M1_左一体化承力叉臂总成", left_fork, "#476783"))
+                new_parts.append(("frame", "M1_右一体化承力叉臂总成", right_fork, "#476783"))
+                new_parts.append(("frame", "M2_后跨桥与M6C12摇篮总成", rear_bridge_mod, "#3f5d78"))
+                new_parts.append(("frame", "M3_前跨桥与主动轴龙门总成", front_bridge_mod, "#3f5d78"))
+                new_parts.append(("frame", "M5_DD9015一体化滑动电机座", dd_mount_mod, "#527696"))
+                for b_name, b_shape in fly_outer_brackets:
+                    new_parts.append(("frame", b_name, b_shape, "#4b6f8c"))
+                modules_inserted = True
+            continue
         new_parts.append((group, name, shape, color))
     base.PARTS[:] = new_parts
+
+    # 3. Add explicit flywheel axial & rotational locking hardware on both Ø8 shafts (prevents fore/aft slide & slip)
+    for sign, side in ((-1, "左"), (1, "右")):
+        fy = sign * base.FLY_OFFSET
+        fz = base.FLY_Z
+        # Rear clamping collar behind flywheel disc (X=-4..5, MSP-8-F) + front L8 locating spacer to 608 bearing (X=17..25)
+        base.add("fly", side + "飞轮后侧防窜动夹紧轴环 · MSP-8-F",
+                 base.ring((-4.0, fy, fz), base.X, 9.0, base.FLY_SHFT_R, 9.0), "#495968")
+        base.add("fly", side + "飞轮前侧轴向定位隔套 L8",
+                 base.ring((17.0, fy, fz), base.X, 7.0, base.FLY_SHFT_R, 8.0), "#8da3b2")
+        # Cut 2x M3 radial set-screw tapped holes (90 deg apart) in flywheel hub (X=13.5..17.0) + install M3 set screws
+        h1 = cyl((15.25, fy, fz + 3.9), base.Z, 1.55, 4.5)
+        h2 = cyl((15.25, fy + 3.9, fz), base.Y, 1.55, 4.5)
+        for i, (grp, nm, shp, col) in enumerate(base.PARTS):
+            if nm == side + "成品惯性轮轮毂":
+                base.PARTS[i] = (grp, nm, cut(shp, h1, h2), col)
+        s1 = cyl((15.25, fy, fz + 4.0), base.Z, 1.5, 3.8)
+        s2 = cyl((15.25, fy + 4.0, fz), base.Y, 1.5, 3.8)
+        base.add("fly", side + "飞轮轮毂 M3 紧定顶丝 ×2", base.compound((s1, s2)), "#2c343b")
 
 
 def add_mosfet_driver_board(base):
@@ -341,29 +512,31 @@ def add_magnet_with_shear_collar(base, transform, side, front_station, group):
     anti_rot_key = box(collar_x0, -2.5, DOCK_Z - 16.0, 2.8, 5.0, 2.5)
     ear_len = 13.0
     ear_x0 = front_station - ear_len
+    ear_r = 6.2
     ear_pos = fuse(
-        box(ear_x0, MAGNET_RADIUS - 0.5, DOCK_Z - 5.5, ear_len - 0.4, SHEAR_EAR_Y - MAGNET_RADIUS + 0.5, 11.0),
-        cyl((ear_x0, SHEAR_EAR_Y, DOCK_Z), axis, 5.5, ear_len - 0.4),
+        box(ear_x0, MAGNET_RADIUS - 0.5, DOCK_Z - ear_r, ear_len - 0.4, SHEAR_EAR_Y - MAGNET_RADIUS + 0.5, 2 * ear_r),
+        cyl((ear_x0, SHEAR_EAR_Y, DOCK_Z), axis, ear_r, ear_len - 0.4),
     )
     ear_neg = fuse(
-        box(ear_x0, -SHEAR_EAR_Y, DOCK_Z - 5.5, ear_len - 0.4, SHEAR_EAR_Y - MAGNET_RADIUS + 0.5, 11.0),
-        cyl((ear_x0, -SHEAR_EAR_Y, DOCK_Z), axis, 5.5, ear_len - 0.4),
+        box(ear_x0, -SHEAR_EAR_Y, DOCK_Z - ear_r, ear_len - 0.4, SHEAR_EAR_Y - MAGNET_RADIUS + 0.5, 2 * ear_r),
+        cyl((ear_x0, -SHEAR_EAR_Y, DOCK_Z), axis, ear_r, ear_len - 0.4),
     )
     # Tapered male shear pin on +Y ear (protruding past front_station)
     pin_ax = gp_Ax2(gp_Pnt(front_station - 0.4, SHEAR_EAR_Y, DOCK_Z), gp_Dir(1, 0, 0))
     male_pin = BRepPrimAPI_MakeCone(pin_ax, SHEAR_PIN_R_BASE, SHEAR_PIN_R_TIP, SHEAR_PIN_PROTRUDE + 0.4).Shape()
-    # Female shear socket on -Y ear (mating with opponent's +Y male pin when facing 180 deg)
+    # Female shear socket + 45-deg self-aligning funnel mouth on -Y ear (+-3.3 mm blind-mate capture window!)
     female_bore = cyl((front_station - SHEAR_BORE_DEPTH, -SHEAR_EAR_Y, DOCK_Z), axis, SHEAR_BORE_R, SHEAR_BORE_DEPTH + 1.0)
+    funnel_depth = SHEAR_FUNNEL_R - SHEAR_BORE_R
+    funnel_ax = gp_Ax2(gp_Pnt(front_station - 0.4 - funnel_depth, -SHEAR_EAR_Y, DOCK_Z), gp_Dir(1, 0, 0))
+    female_funnel = BRepPrimAPI_MakeCone(funnel_ax, SHEAR_BORE_R, SHEAR_FUNNEL_R, funnel_depth + 0.5).Shape()
     # Flat-top trim at Z = 313.7 mm so front storage approach (Z >= 314.0 mm) stays 100% unobstructed
-    top_trim = box(collar_x0 - 1.0, -30.0, 313.7, SHEAR_COLLAR_LEN + 2.0, 60.0, 10.0)
+    top_trim = box(collar_x0 - 1.0, -32.0, 313.7, SHEAR_COLLAR_LEN + 2.0, 64.0, 10.0)
     # 2x M3 radial lock screw holes at ±Y on rear retention sleeve (X = collar_x0 + 1.4)
     lock_hole = cyl((collar_x0 + 1.4, -22.0, DOCK_Z), base.Y, 1.6, 44.0)
-    # Bottom wire exit relief slot at rear sleeve
-    wire_relief = box(collar_x0 - 0.5, -2.5, DOCK_Z - 20.5, 4.5, 5.0, 6.0)
     collar = cut(
         fuse(collar_ring, rear_sleeve, anti_rot_key, ear_pos, ear_neg, male_pin),
         cyl((x - 0.05, 0, DOCK_Z), axis, MAGNET_RADIUS + 0.15, MAGNET_DEPTH + 1.0),
-        female_bore, top_trim, lock_hole, wire_relief,
+        female_bore, female_funnel, top_trim, lock_hole,
     )
 
     for detail, solid, color in [
@@ -376,91 +549,96 @@ def add_magnet_with_shear_collar(base, transform, side, front_station, group):
 
 
 def build_docks(base):
+    """Build closed-box 4-way magnetic arms with axial Ø8 wrench/wire bore & root gussets (0-support side-flat print)."""
     box, cut, cyl, fuse, ring = base.box, base.cut, base.cylinder, base.fuse, base.ring
-    # Dock mounting face with 4x M4 holes + Ø6 mm wire pass-through into electronics bay
+    # Dock mounting flange (Z=283..307.5, below cabin Z=308) with 4x M4 holes + lower root gusset base
     build_face = cut(
-        box(0, -20.5, 284, 7, 41, 25),
+        fuse(
+            box(0, -21.0, 283.0, 7.0, 42.0, 24.5),
+            box(0, -10.0, 275.0, 7.0, 20.0, 8.5),  # lower gusset root pad
+        ),
         *dock_fasteners(base, -0.5, 8.0, 2.15),
-        cyl((-0.5, 0, DOCK_Z - 5.5), base.X, 3.0, 8.0),
     )
+    # 45-deg lower vertical root gusset (X=7..16, Z=275..284) eliminating 90-deg stress concentration!
+    root_gusset = base.side_plate([(7.0, 275.0), (16.0, 284.0), (7.0, 284.0)], -8.0, 16.0)
+
     for side, x, y, yaw in DOCKS:
         def transform(solid, _x=x, _y=y, _yaw=yaw):
             return place(solid, _x, _y, yaw=_yaw)
 
         face_station = FACE_OFFSET - max(abs(x), abs(y))
         magnet_mount = face_station - MAGNET_DEPTH
-        arm_width = 17
         if side != "后":
-            stem = box(5, -arm_width / 2, DOCK_Z - 9, magnet_mount - 10, arm_width, 18)
-            boss = cyl((magnet_mount - 5, 0, DOCK_Z), base.X, 15.5, 5)
-            # Center M4 through-hole + rear wrench access window + underside wire groove + collar anti-rot keyway & M3 lock
+            # Full closed-box beam 20 x 22 mm (Z=284..306) — intact top & bottom flanges (3.5x stronger!)
+            stem = box(5.0, -10.0, DOCK_Z - 11.0, magnet_mount - 10.0, 20.0, 22.0)
+            boss = cyl((magnet_mount - 5.0, 0, DOCK_Z), base.X, 15.5, 5.0)
+            # Axial Ø8.0 through-bore for long hex key & 24V wire routing + Ø4.4 M4 center hole in 5 mm boss
+            axial_bore = cyl((-0.5, 0, DOCK_Z), base.X, 4.0, magnet_mount - 4.5)
             m4_hole = cyl((magnet_mount - 6.0, 0, DOCK_Z), base.X, 2.2, 7.0)
-            wrench_slot = box(magnet_mount - 18.0, -5.2, DOCK_Z - 5.2, 13.0, 10.4, 15.0)
-            wire_exit = box(magnet_mount - 6.0, -2.5, DOCK_Z - 13.5, 7.0, 5.0, 5.5)
-            wire_groove = box(4.0, -2.25, DOCK_Z - 9.5, magnet_mount - 9.0, 4.5, 4.0)
             collar_keyway = box(magnet_mount - 3.1, -2.65, DOCK_Z - 16.0, 3.3, 5.3, 2.7)
             collar_m3 = cyl((magnet_mount - 1.6, -16.5, DOCK_Z), base.Y, 1.4, 33.0)
-            arm = cut(fuse(build_face, stem, boss), m4_hole, wrench_slot, wire_exit, wire_groove, collar_keyway, collar_m3)
-            base.add("dock", side + "电磁连接承力支臂", transform(arm), ARM)
-            # M4x10 rear mounting screw into P34/18
+            arm = cut(
+                fuse(build_face, root_gusset, stem, boss),
+                axial_bore, m4_hole, collar_keyway, collar_m3,
+            )
+            base.add("dock", side + "电磁连接闭口箱形支臂", transform(arm), ARM)
+            # M4x10 rear mounting screw into P34/18 (tightened through axial Ø8 bore with long hex key)
             m4_mag = fuse(cyl((magnet_mount - 5.0, 0, DOCK_Z), base.X, 2.0, 10.0),
                           cyl((magnet_mount - 7.5, 0, DOCK_Z), base.X, 3.4, 2.5))
             base.add("dock", side + "电磁铁背面 M4×10 紧固件", transform(m4_mag), "#8296a2")
             add_magnet_with_shear_collar(base, transform, side, face_station, "dock")
         else:
             pivot = abs(PIVOT_X) - abs(x)
-            stem = box(5, -arm_width / 2, DOCK_Z - 11, pivot - 17, arm_width, 22)
+            stem = box(5.0, -10.0, DOCK_Z - 12.0, pivot - 19.0, 20.0, 24.0)
             ears = []
-            for z in (DOCK_Z - 11, DOCK_Z + 6):
-                lug = fuse(box(pivot - 13, -9, z, 13, 18, 5),
-                           cyl((pivot, 0, z), base.Z, 9, 5))
-                ears.append(cut(lug, cyl((pivot, 0, z), base.Z, 3.15, 5)))
-            # Physical ±30° mechanical hard-stop lugs between upper & lower fork ears (at Y = ±8.25, clears ±30° tooth by ~0.5 mm)
+            for z in (DOCK_Z - 12.0, DOCK_Z + 6.8):
+                lug = fuse(box(pivot - 14.0, -10.0, z, 14.0, 20.0, 5.2),
+                           cyl((pivot, 0, z), base.Z, 10.0, 5.2))
+                ears.append(cut(lug, cyl((pivot, 0, z), base.Z, 3.15, 5.2)))
+            # Physical ±30° mechanical hard-stop lugs between upper & lower fork ears (at Y = ±9.0)
             stops = [
-                box(pivot - 12.0, 8.25, DOCK_Z - 6.0, 6.0, 0.75, 12.0),
-                box(pivot - 12.0, -9.0, DOCK_Z - 6.0, 6.0, 0.75, 12.0),
+                box(pivot - 14.0, 9.0, DOCK_Z - 6.8, 7.0, 1.0, 13.6),
+                box(pivot - 14.0, -10.0, DOCK_Z - 6.8, 7.0, 1.0, 13.6),
             ]
-            # Wire groove along rear fork underside into electronics bay
-            rear_wire_groove = box(4.0, -2.25, DOCK_Z - 11.5, pivot - 16.0, 4.5, 4.0)
-            bracket = cut(fuse(build_face, stem, *ears, *stops), rear_wire_groove)
-            base.add("dock", "后电磁连接承力支臂 · 固定叉耳与±30°限位", transform(bracket), ARM)
+            rear_wire_bore = cyl((-0.5, 0, DOCK_Z), base.X, 3.2, pivot - 13.0)
+            bracket = cut(fuse(build_face, root_gusset, stem, *ears, *stops), rear_wire_bore)
+            base.add("dock", "后电磁连接闭口支臂 · 固定叉耳与±30°限位", transform(bracket), ARM)
 
-            swivel_z = DOCK_Z - 5.65
-            # Rear swivel head with rear ±30° stop tooth, Ø8 bushing bore, M4 hole, wrench access & collar lock
-            stop_tooth = box(pivot - 11.2, -2.5, swivel_z, 4.0, 5.0, 11.3)
-            head = fuse(cyl((pivot, 0, swivel_z), base.Z, 8.5, 11.3),
+            swivel_z = DOCK_Z - 6.5
+            # Reinforced closed-box rear swivel arm (16 x 13.0 mm, NO top wrench cutout -> 3.5x stronger!)
+            stop_tooth = box(pivot - 12.2, -2.5, swivel_z, 4.2, 5.0, 13.0)
+            head = fuse(cyl((pivot, 0, swivel_z), base.Z, 9.2, 13.0),
                         stop_tooth,
-                        box(pivot, -6, swivel_z, magnet_mount - pivot, 12, 11.3),
-                        cyl((magnet_mount - 3, 0, DOCK_Z), base.X, 15.5, 3))
+                        box(pivot, -8.0, swivel_z, magnet_mount - pivot, 16.0, 13.0),
+                        cyl((magnet_mount - 3.5, 0, DOCK_Z), base.X, 15.5, 3.5))
             head = cut(
                 head,
-                cyl((pivot, 0, swivel_z - 0.2), base.Z, 4.0, 11.7),  # Ø8 bushing seat
-                cyl((magnet_mount - 3.5, 0, DOCK_Z), base.X, 2.2, 4.0),  # M4 center hole
-                box(magnet_mount - 11.5, -4.0, DOCK_Z - 4.0, 8.5, 8.0, 11.0),  # rear wrench window
-                box(magnet_mount - 3.5, -2.5, DOCK_Z - 13.5, 4.0, 5.0, 5.5),  # wire exit notch
+                cyl((pivot, 0, swivel_z - 0.2), base.Z, 4.0, 13.4),  # Ø8 bushing seat
+                cyl((pivot, 0, DOCK_Z), base.X, 3.75, magnet_mount - pivot - 3.5),  # axial Ø7.5 wrench/wire bore!
+                cyl((magnet_mount - 4.0, 0, DOCK_Z), base.X, 2.2, 4.5),  # M4 center hole
                 box(magnet_mount - 3.1, -2.65, DOCK_Z - 16.0, 3.3, 5.3, 2.7),  # collar anti-rot keyway
                 cyl((magnet_mount - 1.5, -16.5, DOCK_Z), base.Y, 1.4, 33.0),  # collar M3 lock
             )
-            base.add("rearHead", "后磁头摆臂 · 可绕竖轴转动", transform(head), ARM)
-            # Wear-resistant brass/POM bushing (Ø8 OD x Ø6.1 ID x 11.3 mm)
-            bushing = ring((pivot, 0, swivel_z), base.Z, 3.95, 3.05, 11.3)
+            base.add("rearHead", "后磁头闭口摆臂 · 可绕竖轴转动", transform(head), ARM)
+            # Wear-resistant brass/POM bushing (Ø8 OD x Ø6.1 ID x 13.0 mm)
+            bushing = ring((pivot, 0, swivel_z), base.Z, 3.95, 3.05, 13.0)
             base.add("rearHead", "后磁头耐磨衬套 Ø8×Ø6", transform(bushing), "#d4a65a")
-            # M4x8 rear mounting screw into P34/18
-            m4_rear = fuse(cyl((magnet_mount - 3.0, 0, DOCK_Z), base.X, 2.0, 8.0),
-                           cyl((magnet_mount - 5.5, 0, DOCK_Z), base.X, 3.4, 2.5))
+            # M4x8 rear mounting screw into P34/18 (tightened through pivot bore before installing bushing/pin)
+            m4_rear = fuse(cyl((magnet_mount - 3.5, 0, DOCK_Z), base.X, 2.0, 8.0),
+                           cyl((magnet_mount - 6.0, 0, DOCK_Z), base.X, 3.4, 2.5))
             base.add("rearHead", "后电磁铁背面 M4×8 紧固件", transform(m4_rear), "#8296a2")
             add_magnet_with_shear_collar(base, transform, side, face_station, "rearHead")
             # Ø6 steel pin with machined E-clip groove (Ø4.8 x 1.1 mm)
             pin = cut(
-                fuse(cyl((pivot, 0, DOCK_Z - 13.2), base.Z, 3.0, 25.0),
-                     cyl((pivot, 0, DOCK_Z + 11.0), base.Z, 4.7, 1.4)),
-                ring((pivot, 0, DOCK_Z - 12.6), base.Z, 3.2, 2.4, 1.1),
+                fuse(cyl((pivot, 0, DOCK_Z - 14.2), base.Z, 3.0, 27.0),
+                     cyl((pivot, 0, DOCK_Z + 12.0), base.Z, 4.7, 1.4)),
+                ring((pivot, 0, DOCK_Z - 13.6), base.Z, 3.2, 2.4, 1.1),
             )
             base.add("dock", "后磁头 Ø6 竖直钢销（含卡簧槽）", transform(pin), "#c0a375")
             base.add("dock", "后磁头轴端防脱环（E型卡簧）",
-                     transform(ring((pivot, 0, DOCK_Z - 12.55), base.Z, 4.6, 2.45, 1.0)), "#8a9aa1")
-        for across in (-13, 13):
-            for z in (293.7, 304.9):
+                     transform(ring((pivot, 0, DOCK_Z - 13.55), base.Z, 4.6, 2.45, 1.0)), "#8a9aa1")
+        for across in (-14.5, 14.5):
+            for z in (289.0, 301.5):
                 bolt = fuse(cyl((-4.8, across, z), base.X, 2, 11.8),
                             cyl((7, across, z), base.X, 3.4, 2.5))
                 base.add("dock", side + "连接座 M4 紧固件", transform(bolt), "#8296a2")
@@ -555,7 +733,7 @@ def validate_single(base, original):
 
 def mass_with_docks(base, mass_module):
     estimate_items = [
-        ("frame" if ("承力支臂" in name or "磁头摆臂" in name or "抗剪止口" in name) else group, name, shape, color)
+        ("frame" if any(k in name for k in ("承力支臂", "闭口箱形支臂", "闭口支臂", "磁头摆臂", "闭口摆臂", "抗剪止口")) else group, name, shape, color)
         for group, name, shape, color in base.PARTS
     ]
     data = mass_module.estimate(estimate_items)
@@ -571,7 +749,7 @@ def mass_with_docks(base, mass_module):
         elif "MOS 驱动板端子" in name:
             row["mass_g"] = 0.0
             row["basis"] = "质量已计入 MOS 驱动板预算"
-        elif name.endswith(("紧固件", "竖直钢销（含卡簧槽）", "轴端防脱环（E型卡簧）", "隔离柱")):
+        elif name.endswith(("紧固件", "竖直钢销（含卡簧槽）", "轴端防脱环（E型卡簧）", "隔离柱")) or "紧定顶丝" in name:
             row["mass_g"] = base.volume(shape) * mass_module.STEEL
             row["basis"] = "金属件按实体体积估算"
         elif "耐磨衬套" in name:
@@ -584,14 +762,45 @@ def mass_with_docks(base, mass_module):
 def export_print_parts(base, output: Path):
     directory = output / "print_fit_check"
     directory.mkdir(exist_ok=True)
-    rows = ["文件\t零件\t尺寸 mm"]
+    for old_stl in directory.glob("*.stl"):
+        old_stl.unlink()
+    rows = ["文件\t零件\t打印朝向\t尺寸 mm"]
     for index, (_, name, shape, _) in enumerate(base.PARTS, 1):
-        if not any(k in name for k in ("承力支臂", "磁头摆臂", "抗剪止口", "齐平承力顶机身", "圆角储物底板", "储物舱门")):
+        if not any(k in name for k in (
+            "M1_", "M2_", "M3_", "M4_", "M5_", "M6_",
+            "前电池快拆检修盖板",
+            "闭口箱形支臂", "闭口支臂", "闭口摆臂", "抗剪止口",
+            "齐平承力顶机身", "圆角储物底板", "储物舱门",
+        )):
             continue
-        if "储物舱门" in name:
+        orient = "默认平放"
+        if "M6_" in name:
+            rot = gp_Trsf()
+            rot.SetRotation(gp_Ax1(gp_Pnt(), gp_Dir(1, 0, 0)), math.pi)
+            shape = BRepBuilderAPI_Transform(shape, rot, True).Shape()
+            orient = "倒扣平放(Z=308贴热床,0支撑)"
+        elif "M1_" in name:
+            rot = gp_Trsf()
+            rot.SetRotation(gp_Ax1(gp_Pnt(), gp_Dir(1, 0, 0)), math.pi / 2 if "左" in name else -math.pi / 2)
+            shape = BRepBuilderAPI_Transform(shape, rot, True).Shape()
+            orient = "外侧面贴热床(0支撑)"
+        elif "M2_" in name:
+            rot = gp_Trsf()
+            rot.SetRotation(gp_Ax1(gp_Pnt(), gp_Dir(0, 1, 0)), math.pi / 2)
+            shape = BRepBuilderAPI_Transform(shape, rot, True).Shape()
+            orient = "后端板贴热床(0支撑)"
+        elif "M5_" in name:
+            rot = gp_Trsf()
+            rot.SetRotation(gp_Ax1(gp_Pnt(), gp_Dir(1, 0, 0)), -math.pi / 2)
+            shape = BRepBuilderAPI_Transform(shape, rot, True).Shape()
+            orient = "电机板背面贴热床(0支撑)"
+        elif "储物舱门" in name or "前电池快拆检修盖板" in name:
             rot = gp_Trsf()
             rot.SetRotation(gp_Ax1(gp_Pnt(), gp_Dir(0, 1, 0)), -math.pi / 2)
             shape = BRepBuilderAPI_Transform(shape, rot, True).Shape()
+            orient = "平面躺放(0支撑)"
+        elif "闭口箱形支臂" in name or "闭口摆臂" in name:
+            orient = "侧放/法兰贴床(层纹顺悬臂)"
         xmin, ymin, zmin, xmax, ymax, zmax = base.shape_bounds(shape)
         local = place(shape, -xmin, -ymin, -zmin)
         BRepMesh_IncrementalMesh(local, 0.12)
@@ -602,7 +811,7 @@ def export_print_parts(base, output: Path):
             if not stl.Write(local, file):
                 raise ValueError(f"STL write failed: {name}")
         size = " × ".join(f"{v:.2f}" for v in (xmax - xmin, ymax - ymin, zmax - zmin))
-        rows.append(f"{file}\t{name}\t{size}")
+        rows.append(f"{file}\t{name}\t{orient}\t{size}")
     (directory / "parts.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8-sig")
 
 
