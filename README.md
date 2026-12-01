@@ -28,6 +28,7 @@ GyroRoll 双飞轮独轮机器人的 CAD 与机械采购清单。R1B 采用两�
 | [外壳与舱体试装件](cad/print_fit_check/parts.tsv) | 清单和同目录的 11 个 STL |
 | [机械 BOM（Excel）](bom/GyroRoll_机械采购BOM_R1B.xlsx) · [CSV](bom/mechanical-bom-r1b.csv) | 单台用量、采购入口、规格与试装条件 |
 | [飞轮采购与规格说明](bom/flywheel-sourcing.md) | 商品规格、参考照片及验收项目 |
+| [电磁铁选型与采购说明](bom/electromagnet-sourcing.md) | 四向电磁铁淘宝/京东选型、驱动与验收项目 |
 
 飞轮盘厚、轮毂宽度、辐宽和小孔尺寸以样件复核为准。滚动轮用 Ø175 × 50 mm 模型占位。承力打印件需要验证刚度、层间强度及轴承座保持方式。
 

@@ -1,0 +1,106 @@
+{
+  "step_file": "GyroRoll_R1B_2x2_SPMT_UltraThin_Bridge.step",
+  "cargo_deck_height_mm": 425.0,
+  "height_reduction_vs_dome_saddle_mm": 94.0,
+  "bridge_plate_mass_g_al6061": 6434.8,
+  "flat_deck_bearing_area_per_robot_mm2": 27475.6,
+  "static_bridge_vs_roof_overlap_mm3": 0.0,
+  "all_dynamic_checks_passed": true,
+  "dynamic_checks_count": 15,
+  "dynamic_checks": [
+    {
+      "turntable_yaw_deg": 0,
+      "cargo_tilt_deg": 0,
+      "cargo_vs_bridge_overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "turntable_yaw_deg": 0,
+      "cargo_tilt_deg": 2.5,
+      "cargo_vs_bridge_overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "turntable_yaw_deg": 0,
+      "cargo_tilt_deg": -2.5,
+      "cargo_vs_bridge_overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "turntable_yaw_deg": 30,
+      "cargo_tilt_deg": 0,
+      "cargo_vs_bridge_overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "turntable_yaw_deg": 30,
+      "cargo_tilt_deg": 2.5,
+      "cargo_vs_bridge_overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "turntable_yaw_deg": 30,
+      "cargo_tilt_deg": -2.5,
+      "cargo_vs_bridge_overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "turntable_yaw_deg": -30,
+      "cargo_tilt_deg": 0,
+      "cargo_vs_bridge_overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "turntable_yaw_deg": -30,
+      "cargo_tilt_deg": 2.5,
+      "cargo_vs_bridge_overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "turntable_yaw_deg": -30,
+      "cargo_tilt_deg": -2.5,
+      "cargo_vs_bridge_overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "turntable_yaw_deg": 45,
+      "cargo_tilt_deg": 0,
+      "cargo_vs_bridge_overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "turntable_yaw_deg": 45,
+      "cargo_tilt_deg": 2.5,
+      "cargo_vs_bridge_overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "turntable_yaw_deg": 45,
+      "cargo_tilt_deg": -2.5,
+      "cargo_vs_bridge_overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "turntable_yaw_deg": -45,
+      "cargo_tilt_deg": 0,
+      "cargo_vs_bridge_overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "turntable_yaw_deg": -45,
+      "cargo_tilt_deg": 2.5,
+      "cargo_vs_bridge_overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "turntable_yaw_deg": -45,
+      "cargo_tilt_deg": -2.5,
+      "cargo_vs_bridge_overlap_mm3": 0.0,
+      "pass": true
+    }
+  ],
+  "anti_tipping_sf_2ms2_old_519mm": 1.21,
+  "anti_tipping_sf_2ms2_new_425mm": 1.41,
+  "anti_tipping_improvement_pct": 16.9,
+  "single_robot_mass_kg": 5.488
+}

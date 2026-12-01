@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GyroRoll R1B · 1×2 双车超薄跨桥与旋转托盘 3D 可视化</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0e151d;--panel:#14202c;--card:#1a2938;--line:#2b3e50;
+  --ink:#ebf3f7;--muted:#9ab0c4;--accent:#f4b46e;--teal:#68e0c9;--blue:#67b7ff;--coral:#e07668;--ok:#6de39b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+.app{display:grid;grid-template-rows:48px auto}
+header{display:flex;align-items:center;gap:10px;padding:0 14px;background:#101a25;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:14.5px;font-weight:650;white-space:nowrap}
+header h1 span{color:var(--teal);font-weight:500;margin-left:8px;font-size:12px}
+header .meta{margin-left:auto;display:flex;gap:8px}
+header a{color:var(--ink);text-decoration:none;padding:3px 9px;border:1px solid var(--line);border-radius:6px;background:#182635;font-size:12px}
+header a:hover{border-color:#6991b0;background:#223447}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 295px;min-height:560px}
+.stage{position:relative;overflow:hidden;background:#0f1822;min-height:440px}
+#view{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#view:active{cursor:grabbing}
+.hud-top{position:absolute;top:10px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.hud-top>*{pointer-events:auto}
+.btn{font:inherit;font-size:12px;color:var(--ink);padding:5px 9px;border-radius:6px;border:1px solid var(--line);background:rgba(20,32,44,.9);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#6991b0;background:#24384c}
+.btn[aria-pressed=true]{border-color:var(--accent);color:#ffe4c4;background:rgba(52,41,28,.92)}
+
+.hud-bottom{position:absolute;bottom:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--muted);pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:9px;background:rgba(16,25,35,.85);padding:4px 9px;border-radius:6px;border:1px solid var(--line)}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+aside{background:var(--panel);border-left:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:11px;overflow-y:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.card h2{margin:0 0 8px;font-size:13px;font-weight:650;display:flex;align-items:center;justify-content:space-between}
+.ctrl-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0;font-size:12px;color:var(--muted)}
+.ctrl-row input[type=range]{flex:1;accent-color:var(--accent)}
+.ctrl-row output{min-width:46px;text-align:right;color:var(--accent);font-variant-numeric:tabular-nums}
+
+dl.kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:12px}
+dl.kv dt{color:var(--muted)}
+dl.kv dd{margin:0;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.teal{color:var(--teal)!important;font-weight:600}
+.ok{color:var(--ok)!important;font-weight:600}
+.acc{color:var(--accent)!important;font-weight:600}
+
+.note{margin:0;padding-left:16px;font-size:12px;color:#c9d8e5;line-height:1.5}
+.note li+li{margin-top:4px}
+
+@media(max-width:920px){
+  header .meta{display:none}
+  .main{grid-template-columns:1fr;min-height:0}
+  .stage{height:440px}
+  aside{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:visible}
+}
+@media(max-width:560px){aside{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>GyroRoll R1B <span>1×2 双车超薄跨桥 + 旋转托盘（单组 2 台 / SPMT 仅需 4 台）</span></h1>
+    <div class="meta">
+      <a href="GyroRoll_R1B_1x2_Bridge.step" download>下载 1×2 STEP</a>
+      <a href="spmt_bridge_viewer.html">对比 2×2 四车版</a>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="stage">
+      <div id="view"></div>
+      <div class="hud-top">
+        <button class="btn" id="mode-single" aria-pressed="true">单组 2 车 (1×2 解剖)</button>
+        <button class="btn" id="mode-spmt" aria-pressed="false">双组 4 车 SPMT (0飞轮静稳)</button>
+        <span style="width:4px"></span>
+        <button class="btn" data-view="iso" aria-pressed="true">等轴</button>
+        <button class="btn" data-view="side" aria-pressed="false">侧视</button>
+        <button class="btn" data-view="under" aria-pressed="false">仰视(看销钉)</button>
+        <button class="btn" id="btn-cargo" aria-pressed="true">半透明货箱</button>
+      </div>
+      <div class="hud-bottom">
+        <div class="legend">
+          <span><i class="dot" style="background:#59cbb7"></i>1×2 跨桥 (180×470×10)</span>
+          <span><i class="dot" style="background:#5aaef2"></i>推力转盘 (Ø170×10)</span>
+          <span><i class="dot" style="background:#e07668"></i>弹性防滑垫 (5mm)</span>
+          <span><i class="dot" style="background:#f4b46e"></i>定位凸台与8×销钉</span>
+        </div>
+        <span>左键旋转 · 滚轮缩放 · 右键平移</span>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h2>交互控制</h2>
+        <div class="ctrl-row">
+          <span>爆炸分解</span>
+          <input type="range" id="sl-exp" min="0" max="100" value="30">
+          <output id="out-exp">30%</output>
+        </div>
+        <div class="ctrl-row">
+          <span>托盘转角 / 转向</span>
+          <input type="range" id="sl-yaw" min="-40" max="40" value="20">
+          <output id="out-yaw">20°</output>
+        </div>
+        <dl class="kv" style="margin-top:8px">
+          <dt>单组机器人数量</dt><dd class="ok">2 台 (1×2 并排)</dd>
+          <dt>SPMT 双组总数</dt><dd class="ok">仅 4 台 (省一半！)</dd>
+          <dt>跨桥尺寸</dt><dd>180 × 470 × 10 mm</dd>
+          <dt>最终载货面高度</dt><dd class="teal">425.0 mm</dd>
+          <dt>过弯轮端侧滑率</dt><dd class="ok">0.0% (纯差速共轴)</dd>
+          <dt>OCP 15 姿态干涉</dt><dd class="ok">0.000 mm³</dd>
+        </dl>
+      </div>
+
+      <div class="card">
+        <h2>为什么 1×2 是极佳的少车方案？</h2>
+        <ul class="note">
+          <li><b>0% 侧滑纯差速转向</b>：两车共轴（320 mm 轮距），原地/过弯完全无坦克式侧滑磨轮。</li>
+          <li><b>单组 2 台</b>：Roll 消除、飞轮全关（0 W），轮子主动平衡 Pitch（类双轮平衡平板车）。</li>
+          <li><b>双组 4 台 SPMT</b>：长货压在前后两个锁定 Pitch 的平面推力转盘上，<b>前后互撑锁死 Pitch</b>，仅 4 台车即可实现 <b>0 飞轮全静稳定 + 0 侧滑过弯</b>！</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+/* THREE_BUNDLE */
+</script>
+<script>
+(() => {
+'use strict';
+
+const ROOF_Z = 400;
+const WHEEL_R = 87.5;
+const host = document.getElementById('view');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#101923');
+
+const camera = new THREE.PerspectiveCamera(36, 1, 10, 8000);
+camera.up.set(0, 0, 1);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+host.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xdceeff, 0x2b3c4f, 1.45));
+const sun = new THREE.DirectionalLight(0xfff5e6, 1.5);
+sun.position.set(800, -900, 1400);
+sun.castShadow = true;
+scene.add(sun);
+const rim = new THREE.DirectionalLight(0x7ac3ff, 0.6);
+rim.position.set(-800, 700, 600);
+scene.add(rim);
+
+const grid = new THREE.GridHelper(2600, 26, 0x3b5369, 0x1d2d3d);
+grid.rotation.x = Math.PI / 2;
+grid.position.z = 0.5;
+scene.add(grid);
+
+const M = {
+  tire: new THREE.MeshStandardMaterial({ color: 0x222a33, roughness: 0.85 }),
+  hub: new THREE.MeshStandardMaterial({ color: 0x8ea3b5, roughness: 0.35, metalness: 0.65 }),
+  frame: new THREE.MeshStandardMaterial({ color: 0x2e4152, roughness: 0.6, metalness: 0.3 }),
+  body: new THREE.MeshStandardMaterial({ color: 0x548397, roughness: 0.52, metalness: 0.15 }),
+  recess: new THREE.MeshStandardMaterial({ color: 0x2a4657, roughness: 0.65 }),
+  arm: new THREE.MeshStandardMaterial({ color: 0x3f6076, roughness: 0.5, metalness: 0.4 }),
+  shear: new THREE.MeshStandardMaterial({ color: 0x6f94ab, roughness: 0.45, metalness: 0.45 }),
+  bridge: new THREE.MeshStandardMaterial({ color: 0x59cbb7, roughness: 0.38, metalness: 0.42 }),
+  boss: new THREE.MeshStandardMaterial({ color: 0xf4b46e, roughness: 0.45, metalness: 0.3 }),
+  raceFixed: new THREE.MeshStandardMaterial({ color: 0x33658a, roughness: 0.4, metalness: 0.55 }),
+  raceRot: new THREE.MeshStandardMaterial({ color: 0x5aaef2, roughness: 0.32, metalness: 0.55 }),
+  ball: new THREE.MeshStandardMaterial({ color: 0xe6f0f7, roughness: 0.15, metalness: 0.9 }),
+  pad: new THREE.MeshStandardMaterial({ color: 0xe07668, roughness: 0.85, metalness: 0.05 }),
+  cargo: new THREE.MeshStandardMaterial({ color: 0xd9a168, transparent: true, opacity: 0.22, depthWrite: false }),
+  cargoEdge: new THREE.LineBasicMaterial({ color: 0xffe0ba, transparent: true, opacity: 0.68 })
+};
+
+function make1x2Unit() {
+  const unit = new THREE.Group();
+
+  // 2x Flat-Top R1B robots at y = ±160
+  const robots = new THREE.Group();
+  for (const ry of [-160, 160]) {
+    const rg = new THREE.Group();
+    rg.position.set(0, ry, 0);
+    const tire = new THREE.Mesh(new THREE.TorusGeometry(62.5, 25, 18, 30), M.tire);
+    tire.rotation.x = Math.PI / 2; tire.position.z = WHEEL_R;
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(64, 64, 48, 22), M.hub);
+    hub.position.z = WHEEL_R;
+    const lower = new THREE.Mesh(new THREE.BoxGeometry(176, 148, 130), M.frame);
+    lower.position.z = 220;
+    const upper = new THREE.Mesh(new THREE.BoxGeometry(180, 154, 90), M.body);
+    upper.position.z = 355;
+    const recess = new THREE.Mesh(new THREE.BoxGeometry(144, 118, 2.6), M.recess);
+    recess.position.z = ROOF_Z - 1.2;
+    for (const dx of [-64, 64]) for (const dy of [-50, 50]) {
+      const h = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 3, 12), M.tire);
+      h.rotation.x = Math.PI / 2; h.position.set(dx, dy, ROOF_Z - 1.0);
+      rg.add(h);
+    }
+    const armX = new THREE.Mesh(new THREE.BoxGeometry(320, 22, 20), M.arm); armX.position.z = 295;
+    const armY = new THREE.Mesh(new THREE.BoxGeometry(22, 320, 20), M.arm); armY.position.z = 295;
+    for (const [mx, my, rz] of [[154, 0, 0], [-154, 0, Math.PI], [0, 154, Math.PI / 2], [0, -154, -Math.PI / 2]]) {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(18.8, 18.8, 12, 16), M.shear);
+      col.rotation.z = Math.PI / 2 + rz; col.position.set(mx, my, 295);
+      rg.add(col);
+    }
+    rg.add(tire, hub, lower, upper, recess, armX, armY);
+    robots.add(rg);
+  }
+  unit.add(robots);
+
+  // 1x2 Ultra-Thin Bridge (180 x 470 x 10 mm) + 2 bosses + 8 pins
+  const bridge = new THREE.Group();
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(180, 470, 10), M.bridge);
+  plate.position.z = 5;
+  bridge.add(plate);
+  for (const ry of [-160, 160]) {
+    const boss = new THREE.Mesh(new THREE.BoxGeometry(142, 116, 2.4), M.boss);
+    boss.position.set(0, ry, -1.2);
+    bridge.add(boss);
+    for (const dx of [-64, 64]) for (const dy of [-50, 50]) {
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(2.85, 2.6, 6.2, 12), M.boss);
+      pin.rotation.x = Math.PI / 2; pin.position.set(dx, ry + dy, -3.1);
+      bridge.add(pin);
+    }
+  }
+  unit.add(bridge);
+
+  // Planar Thrust Turntable Ø170 x 10 mm
+  const raceFixed = new THREE.Group();
+  const lr = new THREE.Mesh(new THREE.CylinderGeometry(85, 85, 4.5, 32), M.raceFixed);
+  lr.rotation.x = Math.PI / 2; lr.position.z = 2.25;
+  raceFixed.add(lr);
+  unit.add(raceFixed);
+
+  const balls = new THREE.Group();
+  for (let i = 0; i < 20; i++) {
+    const a = (i / 20) * Math.PI * 2;
+    const b = new THREE.Mesh(new THREE.SphereGeometry(3.8, 10, 8), M.ball);
+    b.position.set(64 * Math.cos(a), 64 * Math.sin(a), 5);
+    balls.add(b);
+  }
+  unit.add(balls);
+
+  const raceRot = new THREE.Group();
+  const ur = new THREE.Mesh(new THREE.CylinderGeometry(85, 85, 5.5, 32), M.raceRot);
+  ur.rotation.x = Math.PI / 2; ur.position.z = 7.25;
+  const ptr = new THREE.Mesh(new THREE.BoxGeometry(164, 12, 2.2), M.ball);
+  ptr.position.z = 10.2;
+  raceRot.add(ur, ptr);
+  unit.add(raceRot);
+
+  // 5 mm Elastomer Pad Ø176 x 5 mm
+  const pad = new THREE.Group();
+  const pd = new THREE.Mesh(new THREE.CylinderGeometry(88, 88, 5, 32), M.pad);
+  pd.rotation.x = Math.PI / 2; pd.position.z = 2.5;
+  pad.add(pd);
+  unit.add(pad);
+
+  unit.userData = { bridge, raceFixed, balls, raceRot, pad };
+  return unit;
+}
+
+const unit1 = make1x2Unit();
+const unit2 = make1x2Unit();
+scene.add(unit1, unit2);
+
+// Single-unit cargo box & SPMT dual-unit long cargo beam
+function makeCargo(w, d, h) {
+  const g = new THREE.Group();
+  const geo = new THREE.BoxGeometry(w, d, h);
+  const m = new THREE.Mesh(geo, M.cargo); m.position.z = h / 2;
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), M.cargoEdge); e.position.z = h / 2;
+  g.add(m, e);
+  return g;
+}
+const cargoSingle = makeCargo(480, 440, 170);
+const cargoLong = makeCargo(1560, 460, 180);
+scene.add(cargoSingle, cargoLong);
+
+let spmtMode = false;
+let showCargo = true;
+const slExp = document.getElementById('sl-exp');
+const slYaw = document.getElementById('sl-yaw');
+
+function applyState() {
+  const exp = Number(slExp.value) / 100;
+  const yawDeg = Number(slYaw.value);
+  const yawRad = yawDeg * Math.PI / 180;
+  document.getElementById('out-exp').textContent = `${slExp.value}%`;
+  document.getElementById('out-yaw').textContent = `${yawDeg}°`;
+
+  function setUnitLayers(u, rotRad) {
+    const { bridge, raceFixed, balls, raceRot, pad } = u.userData;
+    bridge.position.z = ROOF_Z + exp * 70;
+    raceFixed.position.z = ROOF_Z + 10 + exp * 125;
+    balls.position.z = ROOF_Z + 10 + exp * 165;
+    balls.rotation.z = rotRad * 0.5;
+    raceRot.position.z = ROOF_Z + 10 + exp * 205;
+    raceRot.rotation.z = rotRad;
+    pad.position.z = ROOF_Z + 20 + exp * 255;
+    pad.rotation.z = rotRad;
+  }
+
+  if (!spmtMode) {
+    unit1.position.set(0, 0, 0); unit1.rotation.z = 0;
+    unit2.visible = false;
+    setUnitLayers(unit1, yawRad);
+    cargoSingle.visible = showCargo;
+    cargoLong.visible = false;
+    cargoSingle.position.set(0, 0, ROOF_Z + 25 + exp * 315);
+    cargoSingle.rotation.z = yawRad;
+  } else {
+    // 4-robot SPMT mode: front & rear 1x2 units counter-steered by ±yawRad under a 1.56 m cargo beam!
+    unit2.visible = true;
+    unit1.position.set(540, 0, 0); unit1.rotation.z = yawRad;
+    unit2.position.set(-540, 0, 0); unit2.rotation.z = -yawRad;
+    setUnitLayers(unit1, -yawRad); // turntables keep cargo beam aligned at 0 deg!
+    setUnitLayers(unit2, yawRad);
+    cargoSingle.visible = false;
+    cargoLong.visible = showCargo;
+    cargoLong.position.set(0, 0, ROOF_Z + 25 + exp * 315);
+    cargoLong.rotation.z = 0;
+  }
+}
+
+const cam = { az: 0.72, el: 0.42, dist: 1120, target: new THREE.Vector3(0, 0, 380), drag: null };
+const VIEWS = {
+  iso: [0.72, 0.42, 1120, 380],
+  side: [0.005, 0.04, 1050, 400],
+  under: [0.68, -0.34, 980, 410]
+};
+
+document.getElementById('mode-single').onclick = () => {
+  spmtMode = false;
+  document.getElementById('mode-single').setAttribute('aria-pressed', 'true');
+  document.getElementById('mode-spmt').setAttribute('aria-pressed', 'false');
+  cam.dist = 1120; applyState();
+};
+document.getElementById('mode-spmt').onclick = () => {
+  spmtMode = true;
+  document.getElementById('mode-single').setAttribute('aria-pressed', 'false');
+  document.getElementById('mode-spmt').setAttribute('aria-pressed', 'true');
+  slExp.value = 0; cam.dist = 2050; applyState();
+};
+document.getElementById('btn-cargo').onclick = e => {
+  showCargo = !showCargo;
+  e.target.setAttribute('aria-pressed', showCargo ? 'true' : 'false');
+  applyState();
+};
+document.querySelectorAll('[data-view]').forEach(btn => {
+  btn.onclick = () => {
+    const [az, el, d, tz] = VIEWS[btn.dataset.view];
+    cam.az = az; cam.el = el; cam.dist = spmtMode ? d * 1.75 : d; cam.target.set(0, 0, tz);
+    document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+  };
+});
+
+slExp.oninput = applyState;
+slYaw.oninput = applyState;
+
+host.addEventListener('pointerdown', e => {
+  host.setPointerCapture(e.pointerId);
+  cam.drag = { x: e.clientX, y: e.clientY, mode: e.button === 2 ? 'pan' : 'orbit' };
+});
+host.addEventListener('pointermove', e => {
+  if (!cam.drag) return;
+  const dx = e.clientX - cam.drag.x, dy = e.clientY - cam.drag.y;
+  cam.drag.x = e.clientX; cam.drag.y = e.clientY;
+  if (cam.drag.mode === 'orbit') {
+    cam.az += dx * 0.007;
+    cam.el = Math.max(-0.85, Math.min(1.55, cam.el + dy * 0.006));
+  } else {
+    const s = cam.dist * 0.0014;
+    cam.target.x -= Math.sin(cam.az) * dx * s;
+    cam.target.y -= Math.cos(cam.az) * dx * s;
+    cam.target.z += dy * s;
+  }
+});
+host.addEventListener('pointerup', () => { cam.drag = null; });
+host.addEventListener('contextmenu', e => e.preventDefault());
+host.addEventListener('wheel', e => {
+  e.preventDefault();
+  cam.dist = Math.max(450, Math.min(3600, cam.dist * (1 + Math.sign(e.deltaY) * 0.1)));
+}, { passive: false });
+
+function resize() {
+  const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+new ResizeObserver(resize).observe(host);
+
+applyState();
+resize();
+(function loop() {
+  requestAnimationFrame(loop);
+  camera.position.set(
+    cam.target.x + cam.dist * Math.cos(cam.az) * Math.cos(cam.el),
+    cam.target.y - cam.dist * Math.sin(cam.az) * Math.cos(cam.el),
+    cam.target.z + cam.dist * Math.sin(cam.el)
+  );
+  camera.lookAt(cam.target);
+  renderer.render(scene, camera);
+})();
+})();
+</script>
+</body>
+</html>

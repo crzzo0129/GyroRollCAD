@@ -1,0 +1,29 @@
+{
+  "static_interferences": [],
+  "rear_yaw_deg": {
+    "-30": [],
+    "-25": [],
+    "-20": [],
+    "-15": [],
+    "-10": [],
+    "-5": [],
+    "0": [],
+    "5": [],
+    "10": [],
+    "15": [],
+    "20": [],
+    "25": [],
+    "30": []
+  },
+  "lateral_face_overhang_mm": 20.0,
+  "front_storage_approach_interferences": [],
+  "mated_robot_interferences": {
+    "side_by_side": [],
+    "front_to_rear_-30": [],
+    "front_to_rear_+0": [],
+    "front_to_rear_+30": []
+  },
+  "straight_coupled_axle_pitch_mm": 320.0,
+  "shear_pin_radial_clearance_mm": 0.25,
+  "flat_roof_height_mm": 400.0
+}

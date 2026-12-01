@@ -1,0 +1,35 @@
+<!--
+  GyroRoll R1B Flat-Top — Ready-to-Run MuJoCo Simulation Scene
+  Launch interactive viewer:
+    python -m mujoco.viewer --mjcf=mujoco/scene.xml
+-->
+<mujoco model="gyroroll_r1b_scene">
+  <include file="gyroroll_r1b.xml"/>
+
+  <statistic center="0 0 0.22" extent="0.65"/>
+
+  <visual>
+    <headlight diffuse="0.65 0.65 0.65" ambient="0.32 0.32 0.32" specular="0.15 0.15 0.15"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="135" elevation="-20" offwidth="1280" offheight="960"/>
+    <quality shadowsize="2048"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.88 0.92 0.96" rgb2="0.65 0.72 0.80" width="512" height="3072"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge"
+             rgb1="0.92 0.94 0.96" rgb2="0.84 0.87 0.90" markrgb="0.72 0.76 0.82"
+             width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.12"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0.8 -0.8 2.2" dir="-0.3 0.3 -1" directional="true" castshadow="true"/>
+    <light pos="-1.0 1.0 1.8" dir="0.4 -0.4 -1" directional="false" diffuse="0.35 0.35 0.38"/>
+    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"
+          contype="1" conaffinity="7" condim="4" friction="1.0 0.005 0.0005"/>
+    <camera name="iso_front" pos="0.58 -0.52 0.42" xyaxes="0.67 0.74 0.0 -0.22 0.20 0.95"/>
+    <camera name="side_left" pos="0.0 -0.78 0.25" xyaxes="1 0 0 0 0 1"/>
+    <camera name="iso_rear" pos="-0.58 0.50 0.42" xyaxes="-0.65 -0.76 0.0 0.22 -0.19 0.96"/>
+  </worldbody>
+</mujoco>
