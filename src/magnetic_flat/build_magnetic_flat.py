@@ -204,10 +204,10 @@ def build_flat_cabin(base):
     x_axis, z_axis = base.X, base.Z
     lower, upper = FRONT_OPENING
 
-    # Rounded storage floor (identical to magnetic dome version)
+    # Rounded storage floor (shifted inner bolt holes X=+-52.5 matching 5mm-shoulder crossbars)
     floor = cut(
         rounded_prism(90, 77, CORNER_RADIUS, base.CABIN_BOTTOM, base.CABIN_FLOOR - base.CABIN_BOTTOM),
-        *(cyl((x, y, base.CABIN_BOTTOM), z_axis, 2.75, 4) for x in (-56, 56) for y in (-40, 40)),
+        *(cyl((x, y, base.CABIN_BOTTOM), z_axis, 2.75, 4) for x in (-52.5, 52.5) for y in (-40, 40)),
         *(cyl((x, y, base.CABIN_BOTTOM), z_axis, 2.25, 4) for x in (-82, 82) for y in (-70, 70)),
     )
     base.add("body", "圆角储物底板", floor, SKIN)
@@ -294,15 +294,15 @@ def install_dock_anchors(base):
     front_wall = box(87.0, -77.0, 231.0, 3.0, 154.0, base.CABIN_BOTTOM - 231.0)   # clears battery X=86.5 by 0.5 mm
     rear_wall = box(-90.0, -77.0, 231.0, 2.8, 154.0, base.CABIN_BOTTOM - 231.0)   # clears IMU/tray X=-87.0 by 0.2 mm
 
-    # Upper closed-box perimeter rim (Z = 300..308 mm, 8 mm thick!) + fork-mating crossbars (Z = 302..308)
+    # Upper closed-box perimeter rim (Z = 300..308 mm, 8 mm thick!) + fork-mating crossbars (shifted 4 mm inward
+    # to X=[-56,-49] and [49,56] so M1 fork outer shoulders are a solid 5.0 mm instead of 1.0 mm!)
     rim_left = box(-90.0, -77.0, 300.0, 180.0, 10.0, 8.0)
     rim_right = box(-90.0, 67.0, 300.0, 180.0, 10.0, 8.0)
     rim_front = box(84.5, -77.0, 300.0, 5.5, 154.0, 8.0)   # clears buck X=84.0 by 0.5 mm
     rim_rear = box(-90.0, -77.0, 300.0, 10.0, 154.0, 8.0)  # clears ODrive X=-76.0 by 4.0 mm
-    crossbars = [box(x, -77.0, base.SHELL_SEAM, 7.0, 154.0, 6.0) for x in (-60, 53)]
+    crossbars = [box(x, -77.0, base.SHELL_SEAM, 7.0, 154.0, 6.0) for x in (-56.0, 49.0)]
 
     # Direct torque-transfer bridges from Left/Right dock anchors straight to the 6 mm fork arms (Y=+-55)!
-    # Clears MOSFET (Z_max=284) by 0.5 mm and fork plates (Y=+-55.0) by 0.05 mm.
     lr_bridges = [
         box(-22.0, -77.0, 284.5, 44.0, 21.95, 23.5),
         box(-22.0, 55.05, 284.5, 44.0, 21.95, 23.5),
@@ -311,35 +311,42 @@ def install_dock_anchors(base):
     front_pad = box(84.5, -22.0, 283.0, 5.5, 44.0, 25.0)
     rear_pad = box(-90.0, -22.0, 283.0, 10.0, 44.0, 25.0)
     long_webs = [
-        box(60.0, y, 284.5, 27.0, 6.0, 23.5) for y in (-45.0, 39.0)
+        box(56.0, y, 284.5, 31.0, 6.0, 23.5) for y in (-45.0, 39.0)
     ] + [
-        box(-87.2, y, 284.5, 27.2, 6.0, 23.5) for y in (-45.0, 39.0)
+        box(-87.2, y, 284.5, 31.2, 6.0, 23.5) for y in (-45.0, 39.0)
     ]
+
+    # Front U-channel battery drawer guide rails integrated into M6 front wall (X=61.2..87.0, Y=+-44.2..+-49.0)
+    batt_u_rails_m6 = []
+    for sy in (-49.0, 44.2):
+        # Bottom + top lips forming Z=225.3..228.7 slide channel; vertical tie above channel (Z=228.7..284.5)
+        rail_bot = box(61.2, sy, 221.0, 25.8, 4.8, 4.3)
+        rail_top = box(61.2, sy, 228.7, 25.8, 4.8, 3.3)
+        rail_tie = box(84.0, sy, 228.7, 3.0, 4.8, 55.8)
+        batt_u_rails_m6.extend([rail_bot, rail_top, rail_tie])
 
     monocoque = fuse(
         left_wall, right_wall, front_wall, rear_wall,
         rim_left, rim_right, rim_front, rim_rear,
-        *crossbars, *lr_bridges, front_pad, rear_pad, *long_webs,
+        *crossbars, *lr_bridges, front_pad, rear_pad, *long_webs, *batt_u_rails_m6,
     )
 
-    # Cutouts: battery quick-access window, rear cooling vents, top M4 holes, 4-way dock M4/insert/wire holes
-    batt_hatch_cut = box(86.5, -42.0, 231.0, 4.0, 84.0, 49.0)
+    # Cutouts: full-height battery drawer opening (Z=225..280, Y=-44.5..+44.5), rear vents, top M4 holes, 4-way dock holes
+    batt_hatch_cut = box(86.5, -44.5, 225.0, 4.0, 89.0, 55.0)
     rear_vents = [
         box(-90.5, -22.0, 231.0, 3.5, 44.0, 7.0),
         *(box(-90.5, -29.0, z, 3.5, 58.0, 2.6) for z in (248, 255, 262, 269, 276)),
     ]
     top_holes = [
-        *(cyl((x, y, 301.5), base.Z, 2.1, 7.0) for x in (-56, 56) for y in (-40, 40)),
+        *(cyl((x, y, 301.5), base.Z, 2.1, 7.0) for x in (-52.5, 52.5) for y in (-40, 40)),
         *(cyl((x, y, 299.5), base.Z, 2.2, 9.0) for x in (-82, 82) for y in (-70, 70)),
     ]
-    # 4-way dock M4 clearance holes + Ø5.6 brass heat-set insert pockets + Ø8.5 center wire pass-through
     dock_holes = [place(h, x, y, yaw=yaw)
                   for _, x, y, yaw in DOCKS for h in dock_fasteners(base, -10.5, 11.5, 2.15)]
     insert_pockets = [place(h, x, y, yaw=yaw)
                       for _, x, y, yaw in DOCKS for h in dock_fasteners(base, -5.6, 4.4, 2.8)]
     wire_ports = [place(cyl((-23.0, 0, DOCK_Z), base.X, 4.25, 24.0), x, y, yaw=yaw)
                   for _, x, y, yaw in DOCKS]
-    # Vertical wire drop slots from L/R dock wire tunnels straight down into MOSFET/left avionics bay
     lr_wire_drops = [
         box(-4.5, 59.0, 284.0, 9.0, 9.0, 12.0),
         box(-4.5, -68.0, 284.0, 9.0, 9.0, 12.0),
@@ -350,56 +357,133 @@ def install_dock_anchors(base):
         *dock_holes, *insert_pockets, *wire_ports, *lr_wire_drops,
     )
 
-    # Removable front battery quick-access cover (prints flat, 0 supports)
-    batt_cover = box(87.2, -41.6, 231.4, 2.8, 83.2, 48.2)
+    # Item 1: L-shaped quick-swap slide-rail battery drawer (merges tray + front cover + velcro slots!)
+    drawer_floor = box(50.2, -43.8, 225.5, 37.0, 87.6, 3.0)
+    drawer_tongues = [
+        box(50.5, -48.0, 225.5, 36.3, 4.2, 3.0),
+        box(50.5,  43.8, 225.5, 36.3, 4.2, 3.0),
+    ]
+    drawer_rails = [
+        box(50.2, -39.2, 228.5, 36.3, 2.0, 2.5),
+        box(50.2,  37.2, 228.5, 36.3, 2.0, 2.5),
+    ]
+    drawer_back_stop = box(50.2, -38.0, 228.5, 1.2, 76.0, 16.0)
+    drawer_front_panel = box(87.2, -44.1, 225.5, 2.8, 88.2, 54.1)
+    velcro_slots = [
+        box(58.0, -41.5, 224.5, 20.0, 3.0, 5.0),
+        box(58.0,  38.5, 224.5, 20.0, 3.0, 5.0),
+    ]
+    batt_drawer = cut(
+        fuse(drawer_floor, *drawer_tongues, *drawer_rails, drawer_back_stop, drawer_front_panel),
+        *velcro_slots,
+    )
 
-    # 2. Modular Fork & Frame Architecture (eliminates thin sticks, enforces >=8.0 mm tire clearance everywhere,
-    #    merges 28 fragmented pieces into clean assemblable 0-support 3D-printable modules!)
-    # Concentric tire-clearance exclusion cylinder: R = 87.5 + 8.0 = 95.5 mm around wheel center (0, 0, 90)
+    # 2. Modular Fork & Frame Architecture (Items 2, 3, 5, 6, 7, 8, 9!)
     tire_clearance_cyl = cyl((0.0, -32.0, base.WHEEL_Z), base.Y, base.WHEEL_DIAMETER / 2 + 8.0, 64.0)
 
-    # Extract original shapes we will fuse into clean modular sub-assemblies
     orig_by_name = {}
     for g, n, s, c in base.PARTS:
         orig_by_name.setdefault(n, []).append((g, n, s, c))
 
-    # Module A: Left & Right Integrated Fork Arms (fork plate + wheel bearing seat + thickened battery/rear tray lugs)
-    left_fork = fuse(
-        orig_by_name["左叉臂 · 6 mm 侧板"][0][2],
-        orig_by_name["左轮轴承座"][0][2],
-        box(51.0, -49.0, 220.0, 10.0, 5.0, 8.0),
-        box(-59.0, -49.0, 237.0, 10.0, 11.0, 8.0),
-    )
-    right_fork = fuse(
-        orig_by_name["右叉臂 · 6 mm 侧板"][0][2],
-        orig_by_name["右轮轴承座"][0][2],
-        box(51.0, 44.0, 220.0, 10.0, 5.0, 8.0),
-        box(-59.0, 38.0, 237.0, 10.0, 11.0, 8.0),
-    )
+    # Items 2, 3, 5, 6, 9: Rebuild clean 100% symmetric, straight-vertical M1 Left & Right Fork Arms!
+    # Bottom (-21, 68)->(21, 68) flush with wheel bearing seat; outer top shoulders 5.0 mm solid; left belt notch open!
+    clean_outline = [
+        (-21, 68), (21, 68), (30, 88), (30, 159), (61, 190),
+        (61, base.CABIN_BOTTOM), (-61, base.CABIN_BOTTOM), (-61, 190), (-30, 159), (-30, 88),
+    ]
 
-    # Module B: Integrated Rear Crossbar + M6C12 U-Box Cradle + Rear 6900 Bearing Block (1 assemblable part!)
-    # Rear crossbar spans Y=-49..49 (sandwiched between forks), X=-44..-34 (10 mm thick), Z=177..189 (12 mm tall)
-    rear_cross = box(-44.0, -49.0, 177.0, 10.0, 98.0, 12.0)
+    def build_clean_fork(side: str):
+        y0 = -55.0 if side == "左" else 49.0
+        seat_y = -49.0 if side == "左" else 41.0
+        rear_y = -49.0 if side == "左" else 38.0
+        u_rail_y = -49.0 if side == "左" else 44.2
+        plate = side_plate(clean_outline, y0, 6.0)
+        seat = box(-21.0, seat_y, 68.0, 42.0, 8.0, 44.0)
+        rear_lug = box(-59.0, rear_y, 237.0, 10.0, 11.0, 8.0)
+        # U-channel battery slide rail rear segment on fork inner wall (X=50..61, Z=221..232)
+        u_bot = box(50.0, u_rail_y, 221.0, 11.0, 4.8, 4.3)
+        u_top = box(50.0, u_rail_y, 228.7, 11.0, 4.8, 3.3)
+        fork = fuse(plate, seat, rear_lug, u_bot, u_top)
+        # Cutouts: axle bore, 6001 bearing bore, slots, flywheel window, OPEN belt U-notch, 5mm-shoulder top notches
+        cuts = [
+            cyl((0.0, min(y0, seat_y) - 1.0, base.WHEEL_Z), base.Y, 10.0, 16.0),
+            cyl((0.0, seat_y - 0.5, base.WHEEL_Z), base.Y, 14.0, 8.5),
+            base.slot_y(-15, y0, 131, 4.5, 33, 6),
+            base.slot_y(14, y0, 150, 4.5, 35, 6),
+            *[base.slot_y(sx, y0, base.DRIVE_Z - 20.75, 3, 13, 6) for sx in (-45, 45)],
+            box(0.0, y0 - 0.5, base.FLY_Z - 57.0, 13.5, 7.0, 114.0),
+            *(box(cx, y0 - 0.5, base.SHELL_SEAM, 7.0, 7.0, 6.0) for cx in (-56.0, 49.0)),
+            # Item 6: M4 sandwich through-holes & 1.5 mm locating keyway pockets for M4 flywheel outer brackets!
+            *(cyl((bx, y0 - 0.5, bz), base.Y, 2.15, 7.0) for bx in (-39.0, 28.5) for bz in (174.5, 184.5)),
+            *(box(bx - 2.0, y0 if side == "左" else y0 + 4.5, 178.0, 4.0, 1.5, 3.0) for bx in (-39.0, 28.5)),
+        ]
+        if side == "左":
+            # Item 3: Open U-notch all the way to X=62.5 (no unclosed hanging peninsula!)
+            cuts.append(box(32.5, y0 - 0.5, 174.0, 30.0, 7.0, 35.0))
+            cuts.extend(base.slot_y(sx, y0, base.DRIVE_Z, 2.25, 8, 6) for sx in (-18, 18))
+        else:
+            cuts.append(box(54.5, y0 - 0.5, 174.0, 14.0, 7.0, 35.0))
+            cuts.extend(box(-34.0, y0 - 0.5, rz, 68.0, 7.0, 2.7) for rz in range(259, 294, 7))
+        return cut(fork, *cuts)
+
+    left_fork = build_clean_fork("左")
+    right_fork = build_clean_fork("右")
+
+    # Items 6, 7, 8: M2 Concentric Curved M6C12 Cradle (R39/R45) + Rear Crossbar + Sealed Encoder Tail Housing!
+    rear_cross = fuse(
+        box(-44.0, -49.0, 177.0, 10.0, 98.0, 12.0),
+        box(-44.0, -49.0, 170.0, 10.0, 12.0, 19.0),  # Left M4 sandwich anchor end block (clears tire by 12 mm!)
+        box(-44.0,  37.0, 170.0, 10.0, 12.0, 19.0),  # Right M4 sandwich anchor end block
+    )
     rear_6900_blk = base.shaft_block(-42.0, 0.0, base.FLY_MOTOR_Z)
-    m6_back = cut(
-        box(-95.0, -45.0, 155.0, 5.0, 90.0, 224.0 - 155.0),
-        cyl((-95.0, 0, base.FLY_MOTOR_Z), base.X, 8.0, 5.0),
-        *base.bolt_circle((-95.0, 0, base.FLY_MOTOR_Z), base.X, 32.0, 4, 2.2, 5.0),
+    # Concentric half-cylinder cradle shell around M6C12 (center Y=0, Z=200; R_in=39, R_out=45 -> 3 mm uniform rotor gap!)
+    curved_shell = cut(
+        base.ring((-95.0, 0.0, base.FLY_MOTOR_Z), base.X, 45.0, 39.0, 51.0),
+        box(-96.0, -46.0, base.FLY_MOTOR_Z + 4.0, 53.0, 92.0, 50.0),  # keep lower semicircular cradle Z<=204
     )
-    m6_cheeks = [box(-90.0, cy, 155.0, 46.0, 8.0, 204.0 - 155.0) for cy in (-45.0, 37.0)]
-    # Bottom cradle floor stops at X=-68 (clears Ø72 outrunner by 3 mm AND clears tire by >=10 mm!)
-    m6_floor = box(-95.0, -45.0, 155.0, 27.0, 90.0, 6.0)
-    rear_bridge_mod = cut(fuse(rear_cross, rear_6900_blk, m6_back, *m6_cheeks, m6_floor), tire_clearance_cyl)
+    # Curved+flat backplate at X=-95..-90
+    m6_back = fuse(
+        cyl((-95.0, 0.0, base.FLY_MOTOR_Z), base.X, 45.0, 5.0),
+        box(-95.0, -45.0, base.FLY_MOTOR_Z, 5.0, 90.0, 24.0),
+    )
+    m6_back = cut(
+        m6_back,
+        box(-96.0, -46.0, 224.0, 7.0, 92.0, 30.0),
+        cyl((-95.5, 0.0, base.FLY_MOTOR_Z), base.X, 8.0, 6.0),
+        *base.bolt_circle((-95.5, 0.0, base.FLY_MOTOR_Z), base.X, 32.0, 4, 2.2, 6.0),
+    )
+    # Item 8: Integrated sealed magnetic encoder tail housing on rear of M2 backplate (X=-105..-95)
+    enc_housing = cut(
+        box(-105.0, -14.0, base.FLY_MOTOR_Z - 14.0, 10.0, 28.0, 28.0),
+        box(-105.5, -11.0, base.FLY_MOTOR_Z - 11.0, 10.5, 22.0, 22.0),  # encloses magnet (-97.5) & PCB (-101..-99)!
+        box(-103.5, -4.0, base.FLY_MOTOR_Z + 10.0, 7.5, 8.0, 5.0),      # top SPI wire exit straight up to ODrive!
+    )
+    # Separate printable dust cap for encoder tail housing (X=-107..-105)
+    enc_cap = box(-107.0, -14.0, base.FLY_MOTOR_Z - 14.0, 2.0, 28.0, 28.0)
 
-    # Module C: Integrated Front Crossbar + Deep-Web Drive-Shaft Bridge + Front 6900 Bearing Block (1 part!)
-    # Front crossbar X=25..32, Y=-49..49, Z=177..189 + deep front beam X=32..85, Y=-14..14, Z=166..189 (trimmed by tire_clearance_cyl!)
-    front_cross = box(25.0, -49.0, 177.0, 7.0, 98.0, 12.0)
+    rear_bridge_mod = cut(
+        fuse(rear_cross, rear_6900_blk, curved_shell, m6_back, enc_housing),
+        tire_clearance_cyl,
+        # M4 heat-set insert pockets on both ends for M4 sandwich bolts from M4 flywheel outer brackets
+        *(cyl((-39.0, sy, bz), base.Y, 2.8, 7.0) for sy in (-49.5, 42.5) for bz in (174.5, 184.5)),
+    )
+
+    # Module C: Integrated Front Crossbar + Deep-Web Drive-Shaft Bridge + Front 6900 Bearing Block
+    front_cross = fuse(
+        box(25.0, -49.0, 177.0, 7.0, 98.0, 12.0),
+        box(25.0, -49.0, 170.0, 7.0, 12.0, 19.0),  # Left M4 sandwich anchor end block
+        box(25.0,  37.0, 170.0, 7.0, 12.0, 19.0),  # Right M4 sandwich anchor end block
+    )
     front_beam = box(32.0, -14.0, 166.0, 53.0, 28.0, 18.0)
     front_riser = box(78.0, -14.0, 184.0, 7.0, 28.0, 5.0)
     front_6900_blk = base.shaft_block(78.0, 0.0, base.FLY_MOTOR_Z)
-    front_bridge_mod = cut(fuse(front_cross, front_beam, front_riser, front_6900_blk), tire_clearance_cyl)
+    front_bridge_mod = cut(
+        fuse(front_cross, front_beam, front_riser, front_6900_blk),
+        tire_clearance_cyl,
+        *(cyl((28.5, sy, bz), base.Y, 2.8, 7.0) for sy in (-49.5, 42.5) for bz in (174.5, 184.5)),
+    )
 
-    # Module D: Integrated DD9015-1 Sliding Tensioner Motor Mount (plate + 2 integrated 8x18 mm ribs -> 1 part!)
+    # Module D: Integrated DD9015-1 Sliding Tensioner Motor Mount
     dd_plate = orig_by_name["DD9015-1 电机安装板"][0][2]
     dd_ribs = [
         cut(box(rx, 21.0, base.DRIVE_Z - 29.75, 8.0, 28.0, 18.0),
@@ -408,23 +492,29 @@ def install_dock_anchors(base):
     ]
     dd_mount_mod = fuse(dd_plate, *dd_ribs)
 
-    # Module E: 4 Symmetric Thickened Flywheel Outer Brackets (10 mm wide x 11 mm tall, bolted to fork outer faces)
+    # Item 6: Module E — 4 Symmetric Thickened Flywheel Outer Brackets with 1.4 mm locating boss + 2x M4 bolt bores!
     fly_outer_brackets = []
-    for bx, dx, tag in [(-44.0, 10.0, "后"), (22.0, 10.0, "前")]:
+    for bx, dx, tag, bolt_x in [(-44.0, 10.0, "后", -39.0), (22.0, 10.0, "前", 28.5)]:
         for by, rise_y, shaft_y, side_lbl in [(-116.0, -63.0, -90.0, "左"), (55.0, 55.0, 90.0, "右")]:
-            # Note: keep exact bolt hole X centers (-38.5 and +28.5) matching adjustable_fly_mount!
-            bolt_x = -38.5 if tag == "后" else 28.5
+            loc_y = -55.0 if side_lbl == "左" else 53.6
+            loc_boss = box(bolt_x - 1.9, loc_y, 178.1, 3.8, 1.4, 2.8)
             step = fuse(
                 box(bx, by, base.LOWER_SUPPORT_TOP - 11.0, dx, 61.0, 11.0),
                 box(bx, rise_y, base.LOWER_SUPPORT_TOP, dx, 8.0, base.FLY_BEAM_TOP - base.LOWER_SUPPORT_TOP),
+                loc_boss,
             )
-            step = cut(step, *[cyl((bolt_x, shaft_y + offset, base.LOWER_SUPPORT_TOP - 11.0),
-                                   base.Z, 1.25, 11.0) for offset in (-20, 20)])
+            step = cut(
+                step,
+                *[cyl((bolt_x, shaft_y + offset, base.LOWER_SUPPORT_TOP - 11.0), base.Z, 1.25, 11.0)
+                  for offset in (-20, 20)],
+                *[cyl((bolt_x, rise_y - 2.0, bz), base.Y, 2.15, 12.0) for bz in (174.5, 184.5)],
+            )
             fly_outer_brackets.append((f"M4_{side_lbl}{tag}飞轮外伸加厚托架 10×11mm", step))
 
     skip_frame_names = {
         "左叉臂 · 6 mm 侧板", "右叉臂 · 6 mm 侧板", "左轮轴承座", "右轮轴承座",
         "电池托盘接片", "后设备托盘接片",
+        "前置电池承力底托", "电池承托条",
         "飞轮中央横梁", "飞轮阶梯支承横梁 · M3底孔",
         "主动中间轴承座", "M6C12 固定座", "M6C12 固定座侧梁",
         "主动轴前支承延伸梁", "主动轴前支承垫高",
@@ -438,13 +528,14 @@ def install_dock_anchors(base):
             continue
         if name.startswith("180×154 齐平上沿承力框"):
             new_parts.append(("frame", "M6_一体化承载式电子舱环框 · 倒扣免支撑打印", monocoque, "#476477"))
-            new_parts.append(("cover", "前电池快拆检修盖板 · 平放打印", batt_cover, "#3d6a82"))
+            new_parts.append(("cover", "M7_L型滑槽快换电池抽屉 · 含绑带槽", batt_drawer, "#3d6a82"))
+            new_parts.append(("cover", "M2_编码器防尘尾盖 · 平放打印", enc_cap, "#4d7088"))
             continue
         if name in skip_frame_names:
             if not modules_inserted:
                 new_parts.append(("frame", "M1_左一体化承力叉臂总成", left_fork, "#476783"))
                 new_parts.append(("frame", "M1_右一体化承力叉臂总成", right_fork, "#476783"))
-                new_parts.append(("frame", "M2_后跨桥与M6C12摇篮总成", rear_bridge_mod, "#3f5d78"))
+                new_parts.append(("frame", "M2_后跨桥与弧形M6C12摇篮（含编码器尾舱）", rear_bridge_mod, "#3f5d78"))
                 new_parts.append(("frame", "M3_前跨桥与主动轴龙门总成", front_bridge_mod, "#3f5d78"))
                 new_parts.append(("frame", "M5_DD9015一体化滑动电机座", dd_mount_mod, "#527696"))
                 for b_name, b_shape in fly_outer_brackets:
@@ -767,8 +858,7 @@ def export_print_parts(base, output: Path):
     rows = ["文件\t零件\t打印朝向\t尺寸 mm"]
     for index, (_, name, shape, _) in enumerate(base.PARTS, 1):
         if not any(k in name for k in (
-            "M1_", "M2_", "M3_", "M4_", "M5_", "M6_",
-            "前电池快拆检修盖板",
+            "M1_", "M2_", "M3_", "M4_", "M5_", "M6_", "M7_",
             "闭口箱形支臂", "闭口支臂", "闭口摆臂", "抗剪止口",
             "齐平承力顶机身", "圆角储物底板", "储物舱门",
         )):
@@ -784,21 +874,23 @@ def export_print_parts(base, output: Path):
             rot.SetRotation(gp_Ax1(gp_Pnt(), gp_Dir(1, 0, 0)), math.pi / 2 if "左" in name else -math.pi / 2)
             shape = BRepBuilderAPI_Transform(shape, rot, True).Shape()
             orient = "外侧面贴热床(0支撑)"
-        elif "M2_" in name:
+        elif "M2_后跨桥" in name:
             rot = gp_Trsf()
             rot.SetRotation(gp_Ax1(gp_Pnt(), gp_Dir(0, 1, 0)), math.pi / 2)
             shape = BRepBuilderAPI_Transform(shape, rot, True).Shape()
             orient = "后端板贴热床(0支撑)"
+        elif "M2_编码器" in name or "储物舱门" in name:
+            rot = gp_Trsf()
+            rot.SetRotation(gp_Ax1(gp_Pnt(), gp_Dir(0, 1, 0)), -math.pi / 2)
+            shape = BRepBuilderAPI_Transform(shape, rot, True).Shape()
+            orient = "平面躺放(0支撑)"
         elif "M5_" in name:
             rot = gp_Trsf()
             rot.SetRotation(gp_Ax1(gp_Pnt(), gp_Dir(1, 0, 0)), -math.pi / 2)
             shape = BRepBuilderAPI_Transform(shape, rot, True).Shape()
             orient = "电机板背面贴热床(0支撑)"
-        elif "储物舱门" in name or "前电池快拆检修盖板" in name:
-            rot = gp_Trsf()
-            rot.SetRotation(gp_Ax1(gp_Pnt(), gp_Dir(0, 1, 0)), -math.pi / 2)
-            shape = BRepBuilderAPI_Transform(shape, rot, True).Shape()
-            orient = "平面躺放(0支撑)"
+        elif "M7_" in name:
+            orient = "底面平放(0支撑)"
         elif "闭口箱形支臂" in name or "闭口摆臂" in name:
             orient = "侧放/法兰贴床(层纹顺悬臂)"
         xmin, ymin, zmin, xmax, ymax, zmax = base.shape_bounds(shape)

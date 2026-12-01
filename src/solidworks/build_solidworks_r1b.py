@@ -314,24 +314,25 @@ def build_a03(ctx: SWContext) -> Path:
     sub = "A03_模块化叉架与承力骨架"
     print(f"Building {sub}...", flush=True)
 
+    # Items 2, 3, 5, 6, 9: Clean 100% symmetric straight-vertical M1 Left & Right Fork Arms!
     outline = [
-        (-19, 69), (22, 69), (33, 88), (30, 159), (58, 190), (61, 245),
-        (61, CABIN_BOTTOM), (-61, CABIN_BOTTOM), (-61, 190), (-29, 155), (-29, 89),
+        (-21, 68), (21, 68), (30, 88), (30, 159), (61, 190),
+        (61, CABIN_BOTTOM), (-61, CABIN_BOTTOM), (-61, 190), (-30, 159), (-30, 88),
     ]
 
-    # M1 Left & Right Integrated Fork Arms (100% native feature tree!)
     p_m1 = {}
-    for side, y0, seat_y, batt_y, rear_y, belt_x, pno in [
-        ("左", -55.0, -49.0, -49.0, -49.0, 32.5, "MF-016"),
-        ("右",  49.0,  41.0,  44.0,  38.0, 54.5, "MF-017"),
+    for side, y0, seat_y, u_rail_y, rear_y, belt_x, belt_w, pno in [
+        ("左", -55.0, -49.0, -49.0, -49.0, 32.5, 30.0, "MF-016"),
+        ("右",  49.0,  41.0,  44.2,  38.0, 54.5, 14.0, "MF-017"),
     ]:
         p = reg(pno, f"M1_{side}一体化承力叉臂总成", "PETG (85%实心)", "3D打印 (外侧面贴床0支撑)", sub, 1)
         pb = ctx.new_part()
         pb.sketch("Y").polygon(outline)
-        pb.extrude(y0, 6.0, "叉臂6mm主轮廓拉伸")
+        pb.extrude(y0, 6.0, "叉臂6mm对称竖直主轮廓拉伸")
         pb.sketch("Y").rect(-21.0, 68.0, 42.0, 44.0)
-        pb.extrude(seat_y, 8.0, "轮轴承座一体凸台")
-        pb.box_boss(51.0, batt_y, 220.0, 10.0, 5.0, 8.0, "电池托盘8mm一体支承耳")
+        pb.extrude(seat_y, 8.0, "轮轴承座齐平一体凸台")
+        pb.box_boss(50.0, u_rail_y, 221.0, 11.0, 4.8, 4.3, "电池滑槽下导轨")
+        pb.box_boss(50.0, u_rail_y, 228.7, 11.0, 4.8, 3.3, "电池滑槽上防脱导轨")
         pb.box_boss(-59.0, rear_y, 237.0, 10.0, 11.0, 8.0, "后设备托盘8mm一体支承耳")
         pb.cyl_cut("Y", 0.0, WHEEL_Z, min(y0, seat_y) - 1.0, 10.0, 16.0, "Ø20轮轴过孔切除")
         pb.cyl_cut("Y", 0.0, WHEEL_Z, seat_y - 0.5, 14.0, 8.5, "Ø28_6001轴承孔切除")
@@ -346,27 +347,42 @@ def build_a03(ctx: SWContext) -> Path:
         pb.cut(y0 - 1.0, 8.0, "减重槽与电机张紧长圆槽切除")
         sk = pb.sketch("Y")
         sk.rect(0.0, FLY_Z - 57.0, 13.5, 114.0)
-        sk.rect(belt_x, 174.0, 14.0, 35.0)
-        sk.rect(-60.0, SHELL_SEAM, 7.0, 6.0)
-        sk.rect(53.0, SHELL_SEAM, 7.0, 6.0)
+        sk.rect(belt_x, 174.0, belt_w, 35.0)
+        sk.rect(-56.0, SHELL_SEAM, 7.0, 6.0)
+        sk.rect(49.0, SHELL_SEAM, 7.0, 6.0)
         if side == "右":
             for rz in range(259, 294, 7):
                 sk.rect(-34.0, rz, 68.0, 2.7)
-        pb.cut(y0 - 1.0, 8.0, "飞轮与同步带让位窗及顶框豁口切除")
+        pb.cut(y0 - 1.0, 8.0, "飞轮窗_敞口同步带槽与5mm厚肩顶框槽")
+        sk = pb.sketch("Y")
+        for bx in (-39.0, 28.5):
+            for bz in (174.5, 184.5):
+                sk.circle(bx, bz, 2.15)
+        pb.cut(y0 - 1.0, 8.0, "M4飞轮外托架三明治贯通螺孔")
+        sk = pb.sketch("Y")
+        for bx in (-39.0, 28.5):
+            sk.rect(bx - 2.0, 178.0, 4.0, 3.0)
+        pb.cut(y0 if side == "左" else y0 + 4.5, 1.5, "M4飞轮外托架1.5mm抗剪定位槽")
         pb.set_color("#476783")
         pb.set_props(pno, f"M1 {side}一体化承力叉臂总成", "PETG", "3D打印 (0支撑)", sub)
         pb.save_and_close(p)
         p_m1[side] = p
 
-    # M2 Rear Crossbar + M6C12 U-Box Cradle + Rear 6900 Bearing Block
-    p_m2 = reg("MF-018", "M2_后跨桥与M6C12摇篮总成", "PETG (85%实心)", "3D打印 (后端板贴床0支撑)", sub, 1)
+    # Items 6, 7, 8: M2 Concentric Curved M6C12 Cradle (R39/R45) + Rear Crossbar + Sealed Encoder Tail Housing!
+    p_m2 = reg("MF-018", "M2_后跨桥与弧形M6C12摇篮_含编码器尾舱", "PETG (85%实心)", "3D打印 (后端板贴床0支撑)", sub, 1)
     pb = ctx.new_part()
     pb.box_boss(-44.0, -49.0, 177.0, 10.0, 98.0, 12.0, "后中央承力横梁_10×12")
+    pb.box_boss(-44.0, -49.0, 170.0, 10.0, 12.0, 19.0, "左端M4三明治锁紧块")
+    pb.box_boss(-44.0,  37.0, 170.0, 10.0, 12.0, 19.0, "右端M4三明治锁紧块")
     pb.box_boss(-42.0, -14.0, FLY_BEAM_TOP, 7.0, 28.0, FLY_MOTOR_Z + 15.0 - FLY_BEAM_TOP, "后6900轴承座凸台")
-    pb.box_boss(-95.0, -45.0, 155.0, 5.0, 90.0, 224.0 - 155.0, "M6C12后端安装板")
-    pb.box_boss(-90.0, -45.0, 155.0, 46.0, 8.0, 204.0 - 155.0, "M6C12左侧深腹壁")
-    pb.box_boss(-90.0, 37.0, 155.0, 46.0, 8.0, 204.0 - 155.0, "M6C12右侧深腹壁")
-    pb.box_boss(-95.0, -45.0, 155.0, 27.0, 90.0, 6.0, "M6C12底部兜底护板(3mm气隙)")
+    pb.ring_boss("X", 0.0, FLY_MOTOR_Z, -95.0, 45.0, 39.0, 51.0, "M6C12同心弧形摇篮壳_R39_R45")
+    pb.box_cut(-96.0, -46.0, FLY_MOTOR_Z + 4.0, 53.0, 92.0, 50.0, "摇篮上半开口切除")
+    pb.cyl_boss("X", 0.0, FLY_MOTOR_Z, -95.0, 45.0, 5.0, "M6C12弧形后端安装板")
+    pb.box_boss(-95.0, -45.0, FLY_MOTOR_Z, 5.0, 90.0, 24.0, "后端安装板上沿补齐")
+    pb.box_cut(-96.0, -46.0, 224.0, 7.0, 92.0, 30.0, "后端板顶面Z224齐平切除")
+    pb.box_boss(-105.0, -14.0, FLY_MOTOR_Z - 14.0, 10.0, 28.0, 28.0, "封闭式磁编码器防护尾舱")
+    pb.box_cut(-105.5, -11.0, FLY_MOTOR_Z - 11.0, 10.5, 22.0, 22.0, "编码器PCB与磁铁内腔")
+    pb.box_cut(-103.5, -4.0, FLY_MOTOR_Z + 10.0, 7.5, 8.0, 5.0, "顶部SPI信号线穿出槽")
     sk = pb.sketch("X")
     sk.circle(0.0, FLY_MOTOR_Z, 8.0)
     for py, pz in bolt_pts(0.0, FLY_MOTOR_Z, 32.0, 4):
@@ -374,34 +390,64 @@ def build_a03(ctx: SWContext) -> Path:
     pb.cut(-96.0, 7.0, "M6C12中心轴孔与4×M4安装孔")
     pb.cyl_cut("X", 0.0, FLY_MOTOR_Z, -43.0, 11.0, 9.0, "后6900轴承孔_Ø22")
     pb.cyl_cut("Y", 0.0, WHEEL_Z, -32.0, WHEEL_R + 8.0, 64.0, "轮胎R95.5同心安全余量切除")
+    sk = pb.sketch("Y")
+    for bz in (174.5, 184.5):
+        sk.circle(-39.0, bz, 2.8)
+    pb.cut(-49.5, 7.0, "左端M4热熔螺母底孔")
+    sk = pb.sketch("Y")
+    for bz in (174.5, 184.5):
+        sk.circle(-39.0, bz, 2.8)
+    pb.cut(42.5, 7.0, "右端M4热熔螺母底孔")
     pb.set_color("#e67538")
-    pb.set_props("MF-018", "M2 后跨桥与 M6C12 摇篮总成", "PETG", "3D打印 (0支撑)", sub)
+    pb.set_props("MF-018", "M2 后跨桥与弧形 M6C12 摇篮 (含编码器尾舱)", "PETG", "3D打印 (0支撑)", sub)
     pb.save_and_close(p_m2)
+
+    # Encoder dust cap
+    p_ecap = reg("MF-018b", "M2_编码器防尘尾盖", "PETG", "3D打印 (平放0支撑)", sub, 1)
+    pb = ctx.new_part()
+    pb.box_boss(-107.0, -14.0, FLY_MOTOR_Z - 14.0, 2.0, 28.0, 28.0, "编码器防尘尾盖主体")
+    pb.set_color("#4d7088")
+    pb.set_props("MF-018b", "M2 编码器防尘尾盖", "PETG", "3D打印 (0支撑)", sub)
+    pb.save_and_close(p_ecap)
 
     # M3 Front Crossbar + Deep-Web Drive-Shaft Bridge + Front 6900 Bearing Block
     p_m3 = reg("MF-019", "M3_前跨桥与主动轴龙门总成", "PETG (85%实心)", "3D打印 (平放)", sub, 1)
     pb = ctx.new_part()
     pb.box_boss(25.0, -49.0, 177.0, 7.0, 98.0, 12.0, "前中央承力横梁_7×12")
+    pb.box_boss(25.0, -49.0, 170.0, 7.0, 12.0, 19.0, "左端M4三明治锁紧块")
+    pb.box_boss(25.0,  37.0, 170.0, 7.0, 12.0, 19.0, "右端M4三明治锁紧块")
     pb.box_boss(32.0, -14.0, 166.0, 53.0, 28.0, 18.0, "前伸加厚深腹梁_28×18")
     pb.box_boss(78.0, -14.0, 184.0, 7.0, 28.0, FLY_MOTOR_Z + 15.0 - 184.0, "前6900轴承座凸台")
     pb.cyl_cut("X", 0.0, FLY_MOTOR_Z, 77.0, 11.0, 9.0, "前6900轴承孔_Ø22")
     pb.cyl_cut("Y", 0.0, WHEEL_Z, -32.0, WHEEL_R + 8.0, 64.0, "轮胎R95.5同心安全余量切除")
+    sk = pb.sketch("Y")
+    for bz in (174.5, 184.5):
+        sk.circle(28.5, bz, 2.8)
+    pb.cut(-49.5, 7.0, "左端M4热熔螺母底孔")
+    sk = pb.sketch("Y")
+    for bz in (174.5, 184.5):
+        sk.circle(28.5, bz, 2.8)
+    pb.cut(42.5, 7.0, "右端M4热熔螺母底孔")
     pb.set_color("#2eb88a")
     pb.set_props("MF-019", "M3 前跨桥与主动轴龙门总成", "PETG", "3D打印", sub)
     pb.save_and_close(p_m3)
 
-    # M4 Thickened Flywheel Outer Brackets (1 symmetric part instanced 4x via rotation/placement!)
-    p_m4 = reg("MF-020", "M4_飞轮外伸加厚托架_10×11", "PETG (85%实心)", "3D打印 (平放0支撑)", sub, 4)
+    # Item 6: M4 Thickened Flywheel Outer Brackets with 1.4 mm locating boss + 2x M4 sandwich bolt holes!
+    p_m4 = reg("MF-020", "M4_飞轮外伸加厚托架_10×11_带定位止口", "PETG (85%实心)", "3D打印 (平放0支撑)", sub, 4)
     pb = ctx.new_part()
-    # Local frame: X in [0, 10], Y in [0, 61] (inner wall at Y=0..8), Z in [159, 189]
     pb.box_boss(0.0, 0.0, LOWER_TOP - 11.0, 10.0, 61.0, 11.0, "11mm加厚底梁")
     pb.box_boss(0.0, 0.0, LOWER_TOP, 10.0, 8.0, FLY_BEAM_TOP - LOWER_TOP, "阶梯立壁贴合叉臂")
+    pb.box_boss(3.1, -1.4, 178.1, 3.8, 1.4, 2.8, "1.4mm抗剪定位凸键")
     sk = pb.sketch("Z")
     sk.circle(5.0, 15.0, 1.25)
     sk.circle(5.0, 55.0, 1.25)
     pb.cut(LOWER_TOP - 12.0, 13.0, "2×M3飞轮轴承座底孔")
+    sk = pb.sketch("Y")
+    for bz in (174.5, 184.5):
+        sk.circle(5.0, bz, 2.15)
+    pb.cut(-2.0, 11.0, "2×M4三明治贯通螺栓孔")
     pb.set_color("#e0b833")
-    pb.set_props("MF-020", "M4 飞轮外伸加厚托架 10×11mm", "PETG", "3D打印 (0支撑)", sub)
+    pb.set_props("MF-020", "M4 飞轮外伸加厚托架 (带定位止口与M4孔)", "PETG", "3D打印 (0支撑)", sub)
     pb.save_and_close(p_m4)
 
     # M5 Integrated DD9015 Sliding Tensioner Motor Mount
@@ -444,23 +490,27 @@ def build_a03(ctx: SWContext) -> Path:
     pb.box_boss(-90.0, 67.0, 300.0, 180.0, 10.0, 8.0, "右顶沿8mm闭口箱梁")
     pb.box_boss(84.5, -77.0, 300.0, 5.5, 154.0, 8.0, "前顶沿8mm箱梁")
     pb.box_boss(-90.0, -77.0, 300.0, 10.0, 154.0, 8.0, "后顶沿8mm箱梁")
-    pb.box_boss(-60.0, -77.0, SHELL_SEAM, 7.0, 154.0, 6.0, "后叉臂定位跨梁")
-    pb.box_boss(53.0, -77.0, SHELL_SEAM, 7.0, 154.0, 6.0, "前叉臂定位跨梁")
+    pb.box_boss(-56.0, -77.0, SHELL_SEAM, 7.0, 154.0, 6.0, "后叉臂定位跨梁(内移4mm)")
+    pb.box_boss(49.0, -77.0, SHELL_SEAM, 7.0, 154.0, 6.0, "前叉臂定位跨梁(内移4mm)")
     pb.box_boss(-22.0, -77.0, 284.5, 44.0, 21.95, 23.5, "左磁座直连叉臂抗扭箱桥")
     pb.box_boss(-22.0, 55.05, 284.5, 44.0, 21.95, 23.5, "右磁座直连叉臂抗扭箱桥")
     pb.box_boss(84.5, -22.0, 283.0, 5.5, 44.0, 25.0, "前磁座加厚锚座")
     pb.box_boss(-90.0, -22.0, 283.0, 10.0, 44.0, 25.0, "后磁座加厚锚座")
     for ly in (-45.0, 39.0):
-        pb.box_boss(60.0, ly, 284.5, 27.0, 6.0, 23.5, f"前纵肋_{'左' if ly<0 else '右'}")
-        pb.box_boss(-87.2, ly, 284.5, 27.2, 6.0, 23.5, f"后纵肋_{'左' if ly<0 else '右'}")
-    pb.box_cut(86.5, -42.0, 231.0, 4.0, 84.0, 49.0, "前电池快拆检修窗切除")
+        pb.box_boss(56.0, ly, 284.5, 31.0, 6.0, 23.5, f"前纵肋_{'左' if ly<0 else '右'}")
+        pb.box_boss(-87.2, ly, 284.5, 31.2, 6.0, 23.5, f"后纵肋_{'左' if ly<0 else '右'}")
+    for sy, lbl in ((-49.0, "左"), (44.2, "右")):
+        pb.box_boss(61.2, sy, 221.0, 25.8, 4.8, 4.3, f"{lbl}电池滑槽前段下导轨")
+        pb.box_boss(61.2, sy, 228.7, 25.8, 4.8, 3.3, f"{lbl}电池滑槽前段上导轨")
+        pb.box_boss(84.0, sy, 228.7, 3.0, 4.8, 55.8, f"{lbl}电池滑槽前壁立肋")
+    pb.box_cut(86.5, -44.5, 225.0, 4.0, 89.0, 55.0, "前电池快换抽屉贯通口切除")
     sk = pb.sketch("X")
     sk.rect(-22.0, 231.0, 44.0, 7.0)
     for vz in (248, 255, 262, 269, 276):
         sk.rect(-29.0, vz, 58.0, 2.6)
     pb.cut(-91.0, 4.5, "后散热格栅与走线豁口切除")
     sk = pb.sketch("Z")
-    for tx in (-56, 56):
+    for tx in (-52.5, 52.5):
         for ty in (-40, 40):
             sk.circle(tx, ty, 2.1)
     for tx in (-82, 82):
@@ -498,12 +548,22 @@ def build_a03(ctx: SWContext) -> Path:
     pb.set_props("MF-022", "M6 一体化承载式电子舱环框", "PETG", "3D打印 (倒扣0支撑)", sub)
     pb.save_and_close(p_m6)
 
-    # Battery quick-access cover
-    p_bcover = reg("MF-023", "前电池快拆检修盖板", "PETG", "3D打印 (平放0支撑)", sub, 1)
+    # Item 1: L-shaped quick-swap slide-rail battery drawer (replaces old flat cover + tray!)
+    p_bcover = reg("MF-023", "M7_L型滑槽快换电池抽屉", "PETG (85%实心)", "3D打印 (底面平放0支撑)", sub, 1)
     pb = ctx.new_part()
-    pb.box_boss(87.2, -41.6, 231.4, 2.8, 83.2, 48.2, "检修盖板主体")
+    pb.box_boss(50.2, -43.8, 225.5, 37.0, 87.6, 3.0, "抽屉3mm承力底板")
+    pb.box_boss(50.5, -48.0, 225.5, 36.3, 4.2, 3.0, "左侧U型滑轨舌片")
+    pb.box_boss(50.5,  43.8, 225.5, 36.3, 4.2, 3.0, "右侧U型滑轨舌片")
+    pb.box_boss(50.2, -39.2, 228.5, 36.3, 2.0, 2.5, "左电池限位条")
+    pb.box_boss(50.2,  37.2, 228.5, 36.3, 2.0, 2.5, "右电池限位条")
+    pb.box_boss(50.2, -38.0, 228.5, 1.2, 76.0, 16.0, "后端防滑挡板")
+    pb.box_boss(87.2, -44.1, 225.5, 2.8, 88.2, 54.1, "一体齐平前盖面板")
+    sk = pb.sketch("Z")
+    sk.rect(58.0, -41.5, 20.0, 3.0)
+    sk.rect(58.0,  38.5, 20.0, 3.0)
+    pb.cut(224.5, 5.0, "2×电池魔术贴绑带槽")
     pb.set_color("#3d6a82")
-    pb.set_props("MF-023", "前电池快拆检修盖板", "PETG", "3D打印 (0支撑)", sub)
+    pb.set_props("MF-023", "M7 L型滑槽快换电池抽屉 (含绑带槽)", "PETG", "3D打印 (0支撑)", sub)
     pb.save_and_close(p_bcover)
 
     # Wheel driver pulley outer support
@@ -538,16 +598,17 @@ def build_a03(ctx: SWContext) -> Path:
     asm.add(p_m1["左"])
     asm.add(p_m1["右"])
     asm.add(p_m2)
+    asm.add(p_ecap)
     asm.add(p_m3)
     asm.add(p_m5)
     asm.add(p_m6)
     asm.add(p_bcover)
     asm.add(p_wout)
-    # 4x M4 Flywheel outer brackets (right side normal, left side rotated 180 deg around Z!)
+    # 4x M4 Flywheel outer brackets (aligned to X=-39.0 and X=+28.5 bolt centers!)
     asm.add(p_m4, -44.0, 55.0, 0.0, 0.0)
-    asm.add(p_m4,  22.0, 55.0, 0.0, 0.0)
+    asm.add(p_m4,  23.5, 55.0, 0.0, 0.0)
     asm.add(p_m4, -34.0, -55.0, 0.0, 180.0)
-    asm.add(p_m4,  32.0, -55.0, 0.0, 180.0)
+    asm.add(p_m4,  33.5, -55.0, 0.0, 180.0)
     # 4x Adjustable flywheel bearing blocks
     for fx in (-42.0, 25.0):
         for fy in (-FLY_OFFSET, FLY_OFFSET):
@@ -727,6 +788,52 @@ def build_a05(ctx: SWContext, p_6900: Path) -> Path:
     pb.set_props("MF-038", "外置磁编码器 PCB 与磁铁", "FR4/磁钢", "外购标准件", sub)
     pb.save_and_close(p_enc)
 
+    # Item 4: Left & Right Inclined HTD 273-3M-9 Flywheel Timing Belts (native Sketch+Extrude!)
+    p_belts_fly = {}
+    for sign, side, pno in ((-1, "左", "MF-038b"), (1, "右", "MF-038c")):
+        p_fb = reg(pno, f"HTD_273-3M-9_{side}飞轮斜置同步带", "氯丁橡胶+玻纤芯", "外购标准件", sub, 1)
+        pb = ctx.new_part()
+        c_dist = base.FLY_DISTANCE
+        # Unit vector along center line from motor (0, FLY_MOTOR_Z) to flywheel (sign*FLY_OFFSET, FLY_Z)
+        ey = sign * base.FLY_OFFSET / c_dist
+        ez = (FLY_Z - FLY_MOTOR_Z) / c_dist
+        # Perpendicular unit vector in YZ plane
+        ny, nz = -ez, ey
+
+        def draw_fly_belt(sk, r_drv, r_f):
+            # r_f > r_drv: cos_a = (r_f - r_drv) / c_dist
+            cos_a = (r_f - r_drv) / c_dist
+            sin_a = math.sqrt(max(0.0, 1.0 - cos_a * cos_a))
+            # Tangent points on driven pulley (at c_dist) and driver pulley (at 0)
+            # In local (u, v) along (e, n):
+            def pt(u, v):
+                return (u * ey + v * ny, FLY_MOTOR_Z + u * ez + v * nz)
+            p1_a = pt(-r_drv * cos_a,  r_drv * sin_a)
+            p1_b = pt(-r_drv * cos_a, -r_drv * sin_a)
+            p1_m = pt(-r_drv, 0.0)
+            p2_a = pt(c_dist - r_f * cos_a,  r_f * sin_a)
+            p2_b = pt(c_dist - r_f * cos_a, -r_f * sin_a)
+            p2_m = pt(c_dist + r_f, 0.0)
+            u1a, v1a = sk._uv(*p1_a)
+            u1b, v1b = sk._uv(*p1_b)
+            u1m, v1m = sk._uv(*p1_m)
+            u2a, v2a = sk._uv(*p2_a)
+            u2b, v2b = sk._uv(*p2_b)
+            u2m, v2m = sk._uv(*p2_m)
+            sk.sm.Create3PointArc(u1a, v1a, 0.0, u1b, v1b, 0.0, u1m, v1m, 0.0)
+            sk.sm.CreateLine(u1b, v1b, 0.0, u2b, v2b, 0.0)
+            sk.sm.Create3PointArc(u2b, v2b, 0.0, u2a, v2a, 0.0, u2m, v2m, 0.0)
+            sk.sm.CreateLine(u2a, v2a, 0.0, u1a, v1a, 0.0)
+
+        sk = pb.sketch("X")
+        draw_fly_belt(sk, r20 + 1.35, r40 + 1.35)
+        draw_fly_belt(sk, r20 - 0.28, r40 - 0.28)
+        pb.extrude(0.0, 9.0, f"273-3M-9{side}斜置同步带拉伸")
+        pb.set_color("#394654")
+        pb.set_props(pno, f"HTD 273-3M-9 {side}飞轮斜置同步带", "氯丁橡胶", "外购标准件", sub)
+        pb.save_and_close(p_fb)
+        p_belts_fly[side] = p_fb
+
     # 6900 oriented along X (separate instance rotated 90 deg around Z!)
     asm = ctx.new_assembly()
     asm.add(p_m6, -90.0, 0.0, FLY_MOTOR_Z)
@@ -734,9 +841,11 @@ def build_a05(ctx: SWContext, p_6900: Path) -> Path:
     asm.add(p_sh_m, -52.0, 0.0, FLY_MOTOR_Z)
     for tx in base.FLY_DRIVE_TRACKS:
         asm.add(p_f20, tx, 0.0, FLY_MOTOR_Z)
-    for sign, tx in zip((-1, 1), base.FLY_DRIVE_TRACKS):
+    for sign, side, tx in zip((-1, 1), ("左", "右"), base.FLY_DRIVE_TRACKS):
         stock_x = tx + (base.FLY_PULLEY_FACE - base.STOCK_PULLEY_FACE) / 2
         asm.add(p_f40, stock_x, sign * FLY_OFFSET, FLY_Z)
+        belt_x = tx + (base.FLY_PULLEY_FACE - base.BELT_WIDTH) / 2
+        asm.add(p_belts_fly[side], belt_x, 0.0, 0.0)
     asm.add(p_6900, -36.0, 0.0, FLY_MOTOR_Z, yaw_deg=90.0)
     asm.add(p_6900,  84.0, 0.0, FLY_MOTOR_Z, yaw_deg=90.0)
     asm.add(p_enc)
@@ -749,15 +858,6 @@ def build_a05(ctx: SWContext, p_6900: Path) -> Path:
 def build_a06(ctx: SWContext) -> Path:
     sub = "A06_电子舱与MOS驱动总成"
     print(f"Building {sub}...", flush=True)
-
-    p_btray = reg("MF-039", "前置电池承力底托", "PETG", "3D打印 (平放0支撑)", sub, 1)
-    pb = ctx.new_part()
-    pb.box_boss(50.0, -44.0, 226.0, 37.0, 88.0, 2.0, "底托主板")
-    pb.box_boss(50.0, -37.0, 228.0, 38.0, 4.0, 3.0, "左承托条")
-    pb.box_boss(50.0, 33.0, 228.0, 38.0, 4.0, 3.0, "右承托条")
-    pb.set_color("#547b92")
-    pb.set_props("MF-039", "前置电池承力底托", "PETG", "3D打印", sub)
-    pb.save_and_close(p_btray)
 
     p_batt = reg("MF-040", "Tattu_6S_1300mAh_动力电池", "锂聚合物电池", "外购标准件 (225g)", sub, 1)
     pb = ctx.new_part()
@@ -817,7 +917,7 @@ def build_a06(ctx: SWContext) -> Path:
     pb.save_and_close(p_mos)
 
     asm = ctx.new_assembly()
-    for p in (p_btray, p_batt, p_buck, p_pi, p_rtray, p_odrv, p_imu, p_mos):
+    for p in (p_batt, p_buck, p_pi, p_rtray, p_odrv, p_imu, p_mos):
         asm.add(p)
     return asm.save_and_close(SUBASM_DIR / f"{sub}.SLDASM")
 
@@ -834,7 +934,7 @@ def build_a07(ctx: SWContext) -> Path:
     pb.sketch("Z").rounded_rect(0.0, 0.0, 90.0, 77.0, 12.0)
     pb.extrude(CABIN_BOTTOM, CABIN_FLOOR - CABIN_BOTTOM, "圆角底板_4mm")
     sk = pb.sketch("Z")
-    for tx in (-56, 56):
+    for tx in (-52.5, 52.5):
         for ty in (-40, 40):
             sk.circle(tx, ty, 2.75)
     for tx in (-82, 82):
