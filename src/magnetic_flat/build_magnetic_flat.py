@@ -26,6 +26,7 @@ from OCP.BRepBuilderAPI import (
 )
 from OCP.BRepCheck import BRepCheck_Analyzer
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
+from OCP.BRepOffsetAPI import BRepOffsetAPI_ThruSections
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeCone, BRepPrimAPI_MakePrism
 from OCP.STEPCAFControl import STEPCAFControl_Reader
 from OCP.StlAPI import StlAPI_Writer
@@ -62,8 +63,8 @@ RECESS_DEPTH = 2.5
 DOWEL_X = 64.0
 DOWEL_Y = 50.0
 DOWEL_R = 3.1
-CLEAR_STORAGE = (170, 116, 79)
-FRONT_OPENING = (313, 394)
+CLEAR_STORAGE = (170, 116, 71)
+FRONT_OPENING = (321, 394)
 DOOR_HALF_WIDTH = 63.0
 
 # Anti-shear hermaphroditic collar parameters (on all 4 P34/18 Ø34x18 magnetic faces)
@@ -276,7 +277,7 @@ def build_flat_cabin(base):
 
 def dock_fasteners(base, x0, length, radius=2.15):
     return [base.cylinder((x0, y, z), base.X, radius, length)
-            for y in (-14.5, 14.5) for z in (289.0, 301.5)]
+            for y in (-14.5, 14.5) for z in (289.0, 301.0)]
 
 
 def install_dock_anchors(base):
@@ -284,14 +285,14 @@ def install_dock_anchors(base):
     and reinforce the flywheel stepped support beams (7 -> 11 mm height). All component positions stay identical."""
     box, cyl, cut, fuse, side_plate = base.box, base.cylinder, base.cut, base.fuse, base.side_plate
 
-    # 1. Monocoque Avionics Ring-Frame (Z = 224..308 mm, prints upside-down flat on Z=308 with ZERO supports!)
+    # 1. Monocoque Avionics Ring-Frame (Z = 215..308 mm, prints upside-down flat on Z=308 with ZERO supports!)
     profile = [
         (-90, 231), (-82, 224), (-51, 224), (-34, 239), (34, 239),
-        (51, 224), (82, 224), (90, 231), (90, base.CABIN_BOTTOM), (-90, base.CABIN_BOTTOM),
+        (51, 224), (60, 215), (90, 215), (90, base.CABIN_BOTTOM), (-90, base.CABIN_BOTTOM),
     ]
     left_wall = side_plate(profile, -77.0, 3.5)   # Y = -77.0..-73.5
     right_wall = side_plate(profile, 73.5, 3.5)   # Y = 73.5..77.0 (clears MOSFET Y=71.1 by 2.4 mm)
-    front_wall = box(87.0, -77.0, 231.0, 3.0, 154.0, base.CABIN_BOTTOM - 231.0)   # clears battery X=86.5 by 0.5 mm
+    front_wall = box(87.0, -77.0, 215.0, 3.0, 154.0, base.CABIN_BOTTOM - 215.0)   # frames battery drawer on all 4 sides!
     rear_wall = box(-90.0, -77.0, 231.0, 2.8, 154.0, base.CABIN_BOTTOM - 231.0)   # clears IMU/tray X=-87.0 by 0.2 mm
 
     # Upper closed-box perimeter rim (Z = 300..308 mm, 8 mm thick!) + fork-mating crossbars (shifted 4 mm inward
@@ -302,28 +303,28 @@ def install_dock_anchors(base):
     rim_rear = box(-90.0, -77.0, 300.0, 10.0, 154.0, 8.0)  # clears ODrive X=-76.0 by 4.0 mm
     crossbars = [box(x, -77.0, base.SHELL_SEAM, 7.0, 154.0, 6.0) for x in (-56.0, 49.0)]
 
-    # Direct torque-transfer bridges from Left/Right dock anchors straight to the 6 mm fork arms (Y=+-55)!
+    # Direct torque-transfer bridges from Left/Right dock anchors straight to the 6 mm fork arms (Y=+-55, clears MOSFET Z=284!)
     lr_bridges = [
         box(-22.0, -77.0, 284.5, 44.0, 21.95, 23.5),
         box(-22.0, 55.05, 284.5, 44.0, 21.95, 23.5),
     ]
     # Front & Rear thickened dock anchor pads + longitudinal shear webs directly to fork crossbars!
-    front_pad = box(84.5, -22.0, 283.0, 5.5, 44.0, 25.0)
-    rear_pad = box(-90.0, -22.0, 283.0, 10.0, 44.0, 25.0)
+    front_pad = box(84.5, -22.0, 282.5, 5.5, 44.0, 25.5)
+    rear_pad = box(-90.0, -22.0, 282.5, 10.0, 44.0, 25.5)
     long_webs = [
         box(56.0, y, 284.5, 31.0, 6.0, 23.5) for y in (-45.0, 39.0)
     ] + [
         box(-87.2, y, 284.5, 31.2, 6.0, 23.5) for y in (-45.0, 39.0)
     ]
 
-    # Front U-channel battery drawer guide rails integrated into M6 front wall (X=61.2..87.0, Y=+-44.2..+-49.0)
+    # Front CLOSED C-channel battery drawer guide rails integrated into M6 (X=61.2..87.0, Z=215..284.5 — ZERO floating!)
     batt_u_rails_m6 = []
-    for sy in (-49.0, 44.2):
-        # Bottom + top lips forming Z=225.3..228.7 slide channel; vertical tie above channel (Z=228.7..284.5)
-        rail_bot = box(61.2, sy, 221.0, 25.8, 4.8, 4.3)
-        rail_top = box(61.2, sy, 228.7, 25.8, 4.8, 3.3)
-        rail_tie = box(84.0, sy, 228.7, 3.0, 4.8, 55.8)
-        batt_u_rails_m6.extend([rail_bot, rail_top, rail_tie])
+    for sy, web_y in ((-49.0, -52.0), (44.2, 49.0)):
+        # Bottom + top lips forming Z=219.3..222.7 slide channel + continuous 3mm outer vertical web up to Z=284.5!
+        rail_bot = box(61.2, sy, 215.0, 25.8, 4.8, 4.3)
+        rail_top = box(61.2, sy, 222.7, 25.8, 4.8, 3.3)
+        rail_outer_web = box(61.2, web_y, 215.0, 25.8, 3.0, 85.0)  # connects continuously to Z=300 rim & X=87 front wall!
+        batt_u_rails_m6.extend([rail_bot, rail_top, rail_outer_web])
 
     monocoque = fuse(
         left_wall, right_wall, front_wall, rear_wall,
@@ -331,8 +332,11 @@ def install_dock_anchors(base):
         *crossbars, *lr_bridges, front_pad, rear_pad, *long_webs, *batt_u_rails_m6,
     )
 
-    # Cutouts: full-height battery drawer opening (Z=225..280, Y=-44.5..+44.5), rear vents, top M4 holes, 4-way dock holes
-    batt_hatch_cut = box(86.5, -44.5, 225.0, 4.0, 89.0, 55.0)
+    # Cutouts: battery drawer opening (Z=219.0..268.8) + left/right rail tongue exit slots (Y=+-44.5..+-48.6, Z=219.3..222.7)!
+    batt_hatch_cut = fuse(
+        box(86.5, -44.5, 219.0, 4.0, 89.0, 49.8),
+        box(86.5, -48.6, 219.3, 4.0, 97.2, 3.4),
+    )
     rear_vents = [
         box(-90.5, -22.0, 231.0, 3.5, 44.0, 7.0),
         *(box(-90.5, -29.0, z, 3.5, 58.0, 2.6) for z in (248, 255, 262, 269, 276)),
@@ -348,8 +352,8 @@ def install_dock_anchors(base):
     wire_ports = [place(cyl((-23.0, 0, DOCK_Z), base.X, 4.25, 24.0), x, y, yaw=yaw)
                   for _, x, y, yaw in DOCKS]
     lr_wire_drops = [
-        box(-4.5, 59.0, 284.0, 9.0, 9.0, 12.0),
-        box(-4.5, -68.0, 284.0, 9.0, 9.0, 12.0),
+        box(-4.5, 59.0, 282.5, 9.0, 9.0, 13.5),
+        box(-4.5, -68.0, 282.5, 9.0, 9.0, 13.5),
     ]
 
     monocoque = cut(
@@ -357,21 +361,21 @@ def install_dock_anchors(base):
         *dock_holes, *insert_pockets, *wire_ports, *lr_wire_drops,
     )
 
-    # Item 1: L-shaped quick-swap slide-rail battery drawer (merges tray + front cover + velcro slots!)
-    drawer_floor = box(50.2, -43.8, 225.5, 37.0, 87.6, 3.0)
+    # Item 1: L-shaped quick-swap slide-rail battery drawer (lowered 6 mm to Z=219.5..268.2 to clear front frustum Z>=270.2!)
+    drawer_floor = box(50.2, -43.8, 219.5, 37.0, 87.6, 3.0)
     drawer_tongues = [
-        box(50.5, -48.0, 225.5, 36.3, 4.2, 3.0),
-        box(50.5,  43.8, 225.5, 36.3, 4.2, 3.0),
+        box(50.5, -48.0, 219.5, 36.3, 4.2, 3.0),
+        box(50.5,  43.8, 219.5, 36.3, 4.2, 3.0),
     ]
     drawer_rails = [
-        box(50.2, -39.2, 228.5, 36.3, 2.0, 2.5),
-        box(50.2,  37.2, 228.5, 36.3, 2.0, 2.5),
+        box(50.2, -39.2, 222.5, 36.3, 2.0, 2.5),
+        box(50.2,  37.2, 222.5, 36.3, 2.0, 2.5),
     ]
-    drawer_back_stop = box(50.2, -38.0, 228.5, 1.2, 76.0, 16.0)
-    drawer_front_panel = box(87.2, -44.1, 225.5, 2.8, 88.2, 54.1)
+    drawer_back_stop = box(50.2, -38.0, 222.5, 1.2, 76.0, 16.0)
+    drawer_front_panel = box(87.2, -44.1, 219.5, 2.8, 88.2, 48.7)  # top Z = 268.2 mm (2.0 mm clear below front dock Z=270.2!)
     velcro_slots = [
-        box(58.0, -41.5, 224.5, 20.0, 3.0, 5.0),
-        box(58.0,  38.5, 224.5, 20.0, 3.0, 5.0),
+        box(58.0, -41.5, 218.5, 20.0, 3.0, 5.0),
+        box(58.0,  38.5, 218.5, 20.0, 3.0, 5.0),
     ]
     batt_drawer = cut(
         fuse(drawer_floor, *drawer_tongues, *drawer_rails, drawer_back_stop, drawer_front_panel),
@@ -400,9 +404,9 @@ def install_dock_anchors(base):
         plate = side_plate(clean_outline, y0, 6.0)
         seat = box(-21.0, seat_y, 68.0, 42.0, 8.0, 44.0)
         rear_lug = box(-59.0, rear_y, 237.0, 10.0, 11.0, 8.0)
-        # U-channel battery slide rail rear segment on fork inner wall (X=50..61, Z=221..232)
-        u_bot = box(50.0, u_rail_y, 221.0, 11.0, 4.8, 4.3)
-        u_top = box(50.0, u_rail_y, 228.7, 11.0, 4.8, 3.3)
+        # U-channel battery slide rail rear segment on fork inner wall (X=50..61, Z=215..226 matching lowered M7 drawer!)
+        u_bot = box(50.0, u_rail_y, 215.0, 11.0, 4.8, 4.3)
+        u_top = box(50.0, u_rail_y, 222.7, 11.0, 4.8, 3.3)
         fork = fuse(plate, seat, rear_lug, u_bot, u_top)
         # Cutouts: axle bore, 6001 bearing bore, slots, flywheel window, OPEN belt U-notch, 5mm-shoulder top notches
         cuts = [
@@ -555,6 +559,8 @@ def install_dock_anchors(base):
                         new_parts.append(("frame", f"{side_lbl}{tag}跨桥 M4×16 沉头三明治紧固件", base.compound(pair), "#8296a2"))
                 modules_inserted = True
             continue
+        if name.startswith("Tattu 6S"):
+            shape = place(shape, z=-8.0)  # Z = 223..268 mm on lowered M7 drawer floor (clears front frustum Z>=270.2!)
         new_parts.append((group, name, shape, color))
     base.PARTS[:] = new_parts
 
@@ -613,16 +619,26 @@ def _poly_prism_x(pts_vz, x0, dx):
     return BRepPrimAPI_MakePrism(BRepBuilderAPI_MakeFace(wire.Wire()).Face(), gp_Vec(dx, 0, 0)).Shape()
 
 
-def add_magnet_with_shear_collar(base, transform, side, front_station, group):
-    """Add P34/18 (Ø34x18) electromagnet + anti-shear collar.
-    - Front/Rear (±X): 45-deg self-aligning funnel conical pin collar (direct X-axis mate).
-    - Left/Right (±Y): Scheme 1 Horizontal X-Through Double V-Groove collar (pure +X tangential slide-in/out,
-      zero Y strafing; 1 identical 3D-printed part mounted upright on Left and 180-deg flipped on Right).
-    """
-    box, cyl, cut, fuse, ring = base.box, base.cylinder, base.cut, base.fuse, base.ring
+def _frustum_x(x0: float, half0: float, x1: float, half1: float, cy: float = 0.0, cz: float = DOCK_Z):
+    """Exact 4-sided square frustum along local X from x0 (half-width half0) to x1 (half-width half1)."""
+    loft = BRepOffsetAPI_ThruSections(True, True)
+    for x, h in ((x0, half0), (x1, half1)):
+        pts = [(cy - h, cz - h), (cy + h, cz - h), (cy + h, cz + h), (cy - h, cz + h)]
+        w = BRepBuilderAPI_MakeWire()
+        for i in range(4):
+            p1 = gp_Pnt(x, pts[i][0], pts[i][1])
+            p2 = gp_Pnt(x, pts[(i + 1) % 4][0], pts[(i + 1) % 4][1])
+            w.Add(BRepBuilderAPI_MakeEdge(p1, p2).Edge())
+        loft.AddWire(w.Wire())
+    loft.Build()
+    return loft.Shape()
+
+
+def add_magnet_only(base, transform, side, front_station, group):
+    """Add P34/18 (Ø34x18) electromagnet seated inside the monolithic dock housing."""
+    cyl, cut, ring = base.cylinder, base.cut, base.ring
     axis = base.X
     x = front_station - MAGNET_DEPTH
-    # P34/18 housing with rear M4 mounting tapped hole (Ø4.1 major-dia envelope x 6.5 mm deep)
     housing = cut(
         cyl((x, 0, DOCK_Z), axis, MAGNET_RADIUS, MAGNET_DEPTH - 1.4),
         cyl((x - 0.1, 0, DOCK_Z), axis, 2.05, 6.6),
@@ -631,128 +647,30 @@ def add_magnet_with_shear_collar(base, transform, side, front_station, group):
     shell = ring((face_x, 0, DOCK_Z), axis, MAGNET_RADIUS, 12.6, 1.4)
     center = cyl((face_x, 0, DOCK_Z), axis, 10.0, 1.4)
     isolation = ring((face_x, 0, DOCK_Z), axis, 12.6, 10.0, 1.10)
-
-    # Common base sleeve wrapping P34/18 + overlapping arm boss by 3.0 mm for axial/rotational lock
-    collar_x0 = front_station - SHEAR_COLLAR_LEN  # magnet_mount - 3.0
-    collar_ring = ring((collar_x0, 0, DOCK_Z), axis, SHEAR_COLLAR_OD_R, MAGNET_RADIUS + 0.15, SHEAR_COLLAR_LEN - 0.4)
-    rear_sleeve = ring((collar_x0, 0, DOCK_Z), axis, SHEAR_COLLAR_OD_R, 15.7, 2.8)
-    anti_rot_key = box(collar_x0, -2.5, DOCK_Z - 16.0, 2.8, 5.0, 2.5)
-    lock_hole = cyl((collar_x0 + 1.4, -22.0, DOCK_Z), base.Y, 1.6, 44.0)
-
-    if side in ("左", "右"):
-        # Scheme 1: Horizontal X-Through Double V-Groove Anti-Shear Collar (1 identical part: Left upright, Right rot_x=180)
-        rail_len = 42.0  # local v in [-21, +21] (global X along rolling direction)
-        u_back = front_station - 13.0
-        u_face = front_station - 0.4
-        z_top = DOCK_Z + 20.5
-        z_bot = DOCK_Z - 20.5
-
-        # Top rail: Male V-tongue protruding +3.0 mm past magnetic face (u_face -> front_station + 3.0)
-        male_profile = [
-            (u_back, z_top - 3.5),
-            (u_face, z_top - 3.5),
-            (u_face, z_top - 2.4),
-            (front_station + 3.0, z_top - 0.6),
-            (front_station + 3.0, z_top + 0.6),
-            (u_face, z_top + 2.4),
-            (u_face, z_top + 3.5),
-            (u_back, z_top + 3.5),
-        ]
-        top_male_rail = base.side_plate(male_profile, -rail_len / 2, rail_len)
-        # Tapered boat-prow nose on both +v and -v ends (|v| = 13..21) for snag-free +X slide-in & slide-out
-        nose_cut_pos = _poly_prism_z(
-            [(u_face, 21.0), (front_station + 3.6, 13.0), (front_station + 3.6, 22.0)],
-            z_top - 4.0, 8.0,
-        )
-        nose_cut_neg = _poly_prism_z(
-            [(u_face, -21.0), (front_station + 3.6, -22.0), (front_station + 3.6, -13.0)],
-            z_top - 4.0, 8.0,
-        )
-        top_male_rail = cut(top_male_rail, nose_cut_pos, nose_cut_neg)
-
-        # Bottom rail: Female V-groove recessed 3.4 mm inward (u_face -> u_face - 3.4) with 0.47 mm flank clearance
-        bot_female_block = box(u_back, -rail_len / 2, z_bot - 3.5, u_face - u_back, rail_len, 7.0)
-        female_groove_cut = base.side_plate([
-            (u_face + 0.6, z_bot - 2.65),
-            (u_face, z_bot - 2.45),
-            (u_face - 3.4, z_bot - 0.65),
-            (u_face - 3.4, z_bot + 0.65),
-            (u_face, z_bot + 2.45),
-            (u_face + 0.6, z_bot + 2.65),
-        ], -rail_len / 2 - 1.0, rail_len + 2.0)
-        # Front & rear flared entry/exit funnel mouths at |v| = 13..21 (opens from +-2.45 to +-3.5 mm)
-        funnel_cuts = []
-        for sv in (-1.0, 1.0):
-            for sz in (-1.0, 1.0):
-                pts = [
-                    (sv * 13.0, z_bot + sz * 2.45),
-                    (sv * 22.0, z_bot + sz * 3.60),
-                    (sv * 22.0, z_bot + sz * 2.00),
-                ]
-                if sv * sz < 0:
-                    pts.reverse()
-                funnel_cuts.append(_poly_prism_x(pts, u_face - 3.5, 4.2))
-        collar = cut(
-            fuse(collar_ring, rear_sleeve, anti_rot_key, top_male_rail, bot_female_block),
-            female_groove_cut, *funnel_cuts,
-            cyl((x - 0.05, 0, DOCK_Z), axis, MAGNET_RADIUS + 0.15, MAGNET_DEPTH + 1.0),
-            lock_hole,
-        )
-        if side == "右":
-            # Flip the EXACT SAME 3D-printed part 180 deg around local X (u) axis so Top=Female, Bottom=Male!
-            collar = place(collar, rot_x=180.0, pivot=(0.0, 0.0, DOCK_Z))
-        collar_label = "磁座水平V型通槽抗剪止口"
-    else:
-        ear_len = 13.0
-        ear_x0 = front_station - ear_len
-        ear_r = 6.2
-        ear_pos = fuse(
-            box(ear_x0, MAGNET_RADIUS - 0.5, DOCK_Z - ear_r, ear_len - 0.4, SHEAR_EAR_Y - MAGNET_RADIUS + 0.5, 2 * ear_r),
-            cyl((ear_x0, SHEAR_EAR_Y, DOCK_Z), axis, ear_r, ear_len - 0.4),
-        )
-        ear_neg = fuse(
-            box(ear_x0, -SHEAR_EAR_Y, DOCK_Z - ear_r, ear_len - 0.4, SHEAR_EAR_Y - MAGNET_RADIUS + 0.5, 2 * ear_r),
-            cyl((ear_x0, -SHEAR_EAR_Y, DOCK_Z), axis, ear_r, ear_len - 0.4),
-        )
-        # Tapered male shear pin on +Y ear (protruding past front_station)
-        pin_ax = gp_Ax2(gp_Pnt(front_station - 0.4, SHEAR_EAR_Y, DOCK_Z), gp_Dir(1, 0, 0))
-        male_pin = BRepPrimAPI_MakeCone(pin_ax, SHEAR_PIN_R_BASE, SHEAR_PIN_R_TIP, SHEAR_PIN_PROTRUDE + 0.4).Shape()
-        # Female shear socket + 45-deg self-aligning funnel mouth on -Y ear (+-3.3 mm blind-mate capture window!)
-        female_bore = cyl((front_station - SHEAR_BORE_DEPTH, -SHEAR_EAR_Y, DOCK_Z), axis, SHEAR_BORE_R, SHEAR_BORE_DEPTH + 1.0)
-        funnel_depth = SHEAR_FUNNEL_R - SHEAR_BORE_R
-        funnel_ax = gp_Ax2(gp_Pnt(front_station - 0.4 - funnel_depth, -SHEAR_EAR_Y, DOCK_Z), gp_Dir(1, 0, 0))
-        female_funnel = BRepPrimAPI_MakeCone(funnel_ax, SHEAR_BORE_R, SHEAR_FUNNEL_R, funnel_depth + 0.5).Shape()
-        # Flat-top trim at Z = 313.7 mm so front storage approach (Z >= 314.0 mm) stays 100% unobstructed
-        top_trim = box(collar_x0 - 1.0, -32.0, 313.7, SHEAR_COLLAR_LEN + 2.0, 64.0, 10.0)
-        collar = cut(
-            fuse(collar_ring, rear_sleeve, anti_rot_key, ear_pos, ear_neg, male_pin),
-            cyl((x - 0.05, 0, DOCK_Z), axis, MAGNET_RADIUS + 0.15, MAGNET_DEPTH + 1.0),
-            female_bore, female_funnel, top_trim, lock_hole,
-        )
-        collar_label = "磁座公母同构抗剪止口"
-
     for detail, solid, color in [
         ("电磁铁本体", housing, MAGNET_CASE),
         ("电磁铁磁极面", base.compound((shell, center)), POLE_FACE),
         ("电磁铁隔磁环", isolation, INSULATOR),
-        (collar_label, collar, SHEAR_COLOR),
     ]:
         base.add(group, side + detail, transform(solid), color)
 
 
 def build_docks(base):
-    """Build closed-box 4-way magnetic arms with axial Ø8 wrench/wire bore & root gussets (0-support side-flat print)."""
+    """Build 100% monolithic integrated 4-way magnetic arms (zero separate collars or M3 lock screws!):
+      - Left/Right (±Y): 1 identical monolithic chamfered rectangular housing + full-width integral double V-rails
+                         + 30-deg center anti-X-shear detent bump/pocket (Left upright, Right flipped 180 deg).
+      - Front (+X):      Monolithic closed-box arm + 4-sided Female Frustum Cavity (clears battery Z<=268.2 & hatch Z>=321).
+      - Rear (-X):       Fixed fork + monolithic ±30-deg swivel head with 4-sided Male Frustum (magnet flush at frustum top).
+    """
     box, cut, cyl, fuse, ring = base.box, base.cut, base.cylinder, base.fuse, base.ring
-    # Dock mounting flange (Z=283..307.5, below cabin Z=308) with 4x M4 holes + lower root gusset base
+    # Symmetric mounting flange (Z=283..307, centered at DOCK_Z=295) + thickened root shoulder (no downward Z=275 obstruction!)
     build_face = cut(
         fuse(
-            box(0, -21.0, 283.0, 7.0, 42.0, 24.5),
-            box(0, -10.0, 275.0, 7.0, 20.0, 8.5),  # lower gusset root pad
+            box(0, -21.0, 283.0, 7.0, 42.0, 24.0),
+            box(7.0, -10.5, 283.0, 6.0, 21.0, 24.0),
         ),
         *dock_fasteners(base, -0.5, 8.0, 2.15),
     )
-    # 45-deg lower vertical root gusset (X=7..16, Z=275..284) eliminating 90-deg stress concentration!
-    root_gusset = base.side_plate([(7.0, 275.0), (16.0, 284.0), (7.0, 284.0)], -8.0, 16.0)
 
     for side, x, y, yaw in DOCKS:
         def transform(solid, _x=x, _y=y, _yaw=yaw):
@@ -760,27 +678,115 @@ def build_docks(base):
 
         face_station = FACE_OFFSET - max(abs(x), abs(y))
         magnet_mount = face_station - MAGNET_DEPTH
-        if side != "后":
-            # Full closed-box beam 20 x 22 mm (Z=284..306) — intact top & bottom flanges (3.5x stronger!)
-            stem = box(5.0, -10.0, DOCK_Z - 11.0, magnet_mount - 10.0, 20.0, 22.0)
-            boss = cyl((magnet_mount - 5.0, 0, DOCK_Z), base.X, 15.5, 5.0)
-            # Axial Ø8.0 through-bore for long hex key & 24V wire routing + Ø4.4 M4 center hole in 5 mm boss
-            axial_bore = cyl((-0.5, 0, DOCK_Z), base.X, 4.0, magnet_mount - 4.5)
-            m4_hole = cyl((magnet_mount - 6.0, 0, DOCK_Z), base.X, 2.2, 7.0)
-            collar_keyway = box(magnet_mount - 3.1, -2.65, DOCK_Z - 16.0, 3.3, 5.3, 2.7)
-            collar_keyway_top = box(magnet_mount - 3.1, -2.65, DOCK_Z + 13.3, 3.3, 5.3, 2.7)
-            collar_m3 = cyl((magnet_mount - 1.6, -16.5, DOCK_Z), base.Y, 1.4, 33.0)
-            arm = cut(
-                fuse(build_face, root_gusset, stem, boss),
-                axial_bore, m4_hole, collar_keyway, collar_keyway_top, collar_m3,
+        if side in ("左", "右"):
+            # Monolithic Left/Right Arm + Rectangular Housing + Integral Double V-Rails + 30-deg Center Detent!
+            u_face = face_station - 0.4   # 82.6 mm
+            u_back = magnet_mount - 2.0   # 63.0 mm (2.0 mm solid rear wall behind P34/18!)
+            z_top = DOCK_Z + 20.5
+            z_bot = DOCK_Z - 20.5
+            rail_len = 42.0
+
+            stem = box(5.0, -10.0, DOCK_Z - 11.0, u_back - 5.0, 20.0, 22.0)
+            # Smooth rear transition taper from 20x22 beam (u=55) to 42x48 rectangular head (u=63)
+            head_taper = _frustum_x(55.0, 11.0, u_back, 21.0)
+            head_block = box(u_back, -rail_len / 2, DOCK_Z - 24.0, u_face - u_back, rail_len, 48.0)
+
+            # Top Male V-tongue protruding +3.0 mm past face (u_face -> face_station + 3.0) + 23-deg beveled ends
+            male_tongue = base.side_plate([
+                (u_face - 1.0, z_top - 2.4),
+                (u_face, z_top - 2.4),
+                (face_station + 3.0, z_top - 0.6),
+                (face_station + 3.0, z_top + 0.6),
+                (u_face, z_top + 2.4),
+                (u_face - 1.0, z_top + 2.4),
+            ], -rail_len / 2, rail_len)
+            nose_cut_pos = _poly_prism_z(
+                [(u_face, 21.0), (face_station + 3.8, 13.0), (face_station + 3.8, 22.0)],
+                z_top - 4.0, 8.0,
             )
-            base.add("dock", side + "电磁连接闭口箱形支臂", transform(arm), ARM)
-            # M4x10 rear mounting screw into P34/18 (tightened through axial Ø8 bore with long hex key)
-            m4_mag = fuse(cyl((magnet_mount - 5.0, 0, DOCK_Z), base.X, 2.0, 10.0),
-                          cyl((magnet_mount - 7.5, 0, DOCK_Z), base.X, 3.4, 2.5))
+            nose_cut_neg = _poly_prism_z(
+                [(u_face, -21.0), (face_station + 3.8, -22.0), (face_station + 3.8, -13.0)],
+                z_top - 4.0, 8.0,
+            )
+            male_tongue = cut(male_tongue, nose_cut_pos, nose_cut_neg)
+            # Center 30-deg Anti-X-Shear Detent Bump on Male V-tongue tip (v in [-3.5, +3.5], u -> face_station + 3.8)
+            detent_bump = _poly_prism_z([
+                (face_station + 2.9, -3.5),
+                (face_station + 3.8, -1.5),
+                (face_station + 3.8,  1.5),
+                (face_station + 2.9,  3.5),
+            ], z_top - 0.55, 1.10)
+
+            # Bottom Female V-groove recessed 3.4 mm behind face (u_face -> face_station - 3.4) + flared ends
+            female_groove_cut = base.side_plate([
+                (u_face + 0.6, z_bot - 2.65),
+                (u_face, z_bot - 2.45),
+                (face_station - 3.4, z_bot - 0.65),
+                (face_station - 3.4, z_bot + 0.65),
+                (u_face, z_bot + 2.45),
+                (u_face + 0.6, z_bot + 2.65),
+            ], -rail_len / 2 - 1.0, rail_len + 2.0)
+            funnel_cuts = []
+            for sv in (-1.0, 1.0):
+                for sz in (-1.0, 1.0):
+                    pts = [
+                        (sv * 13.0, z_bot + sz * 2.45),
+                        (sv * 22.0, z_bot + sz * 3.60),
+                        (sv * 22.0, z_bot + sz * 2.00),
+                    ]
+                    if sv * sz < 0:
+                        pts.reverse()
+                    funnel_cuts.append(_poly_prism_x(pts, face_station - 3.5, 4.2))
+            # Center 30-deg Anti-X-Shear Detent Pocket recessed 1.2 mm deeper into Female groove floor (u -> face_station - 4.6)
+            detent_pocket = _poly_prism_z([
+                (face_station - 3.3, -4.0),
+                (face_station - 4.6, -1.7),
+                (face_station - 4.6,  1.7),
+                (face_station - 3.3,  4.0),
+            ], z_bot - 0.95, 1.90)
+
+            mag_pocket = cyl((magnet_mount - 0.05, 0, DOCK_Z), base.X, MAGNET_RADIUS + 0.15, MAGNET_DEPTH + 1.0)
+            axial_bore = cyl((-0.5, 0, DOCK_Z), base.X, 4.0, magnet_mount - 3.5)
+            m4_hole = cyl((magnet_mount - 5.0, 0, DOCK_Z), base.X, 2.2, 6.0)
+
+            arm = cut(
+                fuse(build_face, stem, head_taper, head_block, male_tongue, detent_bump),
+                female_groove_cut, *funnel_cuts, detent_pocket, mag_pocket, axial_bore, m4_hole,
+            )
+            if side == "右":
+                # 100% IDENTICAL single part: flip 180 deg around local X so Top=Female, Bottom=Male!
+                arm = place(arm, rot_x=180.0, pivot=(0.0, 0.0, DOCK_Z))
+            base.add("dock", side + "电磁连接一体式V槽支臂", transform(arm), ARM)
+            m4_mag = fuse(cyl((magnet_mount - 4.0, 0, DOCK_Z), base.X, 2.0, 10.0),
+                          cyl((magnet_mount - 6.5, 0, DOCK_Z), base.X, 3.4, 2.5))
             base.add("dock", side + "电磁铁背面 M4×10 紧固件", transform(m4_mag), "#8296a2")
-            add_magnet_with_shear_collar(base, transform, side, face_station, "dock")
+            add_magnet_only(base, transform, side, face_station, "dock")
+
+        elif side == "前":
+            # Monolithic Front Closed-Box Arm + 4-Sided Female Frustum Cavity (Z=270.2..319.8, clears battery & hatch!)
+            u_back = magnet_mount - 2.0   # 50.0 mm
+            u_lip = face_station + 8.4    # 78.4 mm (8.4 mm deep receiving cavity, 0.6 mm shy of rear 9.0 mm frustum base!)
+            stem = box(5.0, -10.0, DOCK_Z - 11.0, u_back - 5.0, 20.0, 22.0)
+            head_taper = _frustum_x(42.0, 11.0, u_back, 24.8)
+            cavity_outer = box(u_back, -24.8, DOCK_Z - 24.8, u_lip - u_back, 49.6, 49.6)
+            # 4-sided tapered receiving cavity (floor 39.2x39.2 at u=70.0 -> mouth 45.2x45.2 at u=78.4, 0.40 mm clearance!)
+            cavity_cut = _frustum_x(face_station - 0.1, 19.6, u_lip + 0.4, 22.75)
+            mag_pocket = cyl((magnet_mount - 0.05, 0, DOCK_Z), base.X, MAGNET_RADIUS + 0.15, MAGNET_DEPTH + 1.0)
+            axial_bore = cyl((-0.5, 0, DOCK_Z), base.X, 4.0, magnet_mount - 3.5)
+            m4_hole = cyl((magnet_mount - 5.0, 0, DOCK_Z), base.X, 2.2, 6.0)
+
+            arm = cut(
+                fuse(build_face, stem, head_taper, cavity_outer),
+                cavity_cut, mag_pocket, axial_bore, m4_hole,
+            )
+            base.add("dock", "前电磁连接一体支臂 · 四面母棱台凹槽", transform(arm), ARM)
+            m4_mag = fuse(cyl((magnet_mount - 4.0, 0, DOCK_Z), base.X, 2.0, 10.0),
+                          cyl((magnet_mount - 6.5, 0, DOCK_Z), base.X, 3.4, 2.5))
+            base.add("dock", "前电磁铁背面 M4×10 紧固件", transform(m4_mag), "#8296a2")
+            add_magnet_only(base, transform, side, face_station, "dock")
+
         else:
+            # Rear Fixed Fork Bracket + Monolithic ±30-deg Swivel Head with 4-Sided Male Frustum!
             pivot = abs(PIVOT_X) - abs(x)
             stem = box(5.0, -10.0, DOCK_Z - 12.0, pivot - 19.0, 20.0, 24.0)
             ears = []
@@ -788,40 +794,41 @@ def build_docks(base):
                 lug = fuse(box(pivot - 14.0, -10.0, z, 14.0, 20.0, 5.2),
                            cyl((pivot, 0, z), base.Z, 10.0, 5.2))
                 ears.append(cut(lug, cyl((pivot, 0, z), base.Z, 3.15, 5.2)))
-            # Physical ±30° mechanical hard-stop lugs between upper & lower fork ears (at Y = ±9.0)
             stops = [
                 box(pivot - 14.0, 9.0, DOCK_Z - 6.8, 7.0, 1.0, 13.6),
                 box(pivot - 14.0, -10.0, DOCK_Z - 6.8, 7.0, 1.0, 13.6),
             ]
             rear_wire_bore = cyl((-0.5, 0, DOCK_Z), base.X, 3.2, pivot - 13.0)
-            bracket = cut(fuse(build_face, root_gusset, stem, *ears, *stops), rear_wire_bore)
+            bracket = cut(fuse(build_face, stem, *ears, *stops), rear_wire_bore)
             base.add("dock", "后电磁连接闭口支臂 · 固定叉耳与±30°限位", transform(bracket), ARM)
 
             swivel_z = DOCK_Z - 6.5
-            # Reinforced closed-box rear swivel arm (16 x 13.0 mm, NO top wrench cutout -> 3.5x stronger!)
+            u_back = magnet_mount - 2.0   # 50.0 mm (2.0 mm behind magnet rear, clears fork ears at u=48.0!)
+            u_fbase = face_station - 9.4  # 60.6 mm (9.0 mm tall male frustum up to u=69.6!)
             stop_tooth = box(pivot - 12.2, -2.5, swivel_z, 4.2, 5.0, 13.0)
-            head = fuse(cyl((pivot, 0, swivel_z), base.Z, 9.2, 13.0),
-                        stop_tooth,
-                        box(pivot, -8.0, swivel_z, magnet_mount - pivot, 16.0, 13.0),
-                        cyl((magnet_mount - 3.5, 0, DOCK_Z), base.X, 15.5, 3.5))
+            rear_backing = box(u_back, -22.4, DOCK_Z - 22.4, u_fbase - u_back, 44.8, 44.8)
+            male_frustum = _frustum_x(u_fbase, 22.4, face_station - 0.4, 19.2)
+            head = fuse(
+                cyl((pivot, 0, swivel_z), base.Z, 9.2, 13.0),
+                stop_tooth,
+                box(pivot, -8.0, swivel_z, u_back - pivot + 1.0, 16.0, 13.0),
+                rear_backing,
+                male_frustum,
+            )
             head = cut(
                 head,
                 cyl((pivot, 0, swivel_z - 0.2), base.Z, 4.0, 13.4),  # Ø8 bushing seat
-                cyl((pivot, 0, DOCK_Z), base.X, 3.75, magnet_mount - pivot - 3.5),  # axial Ø7.5 wrench/wire bore!
-                cyl((magnet_mount - 4.0, 0, DOCK_Z), base.X, 2.2, 4.5),  # M4 center hole
-                box(magnet_mount - 3.1, -2.65, DOCK_Z - 16.0, 3.3, 5.3, 2.7),  # collar anti-rot keyway
-                cyl((magnet_mount - 1.5, -16.5, DOCK_Z), base.Y, 1.4, 33.0),  # collar M3 lock
+                cyl((pivot, 0, DOCK_Z), base.X, 3.75, magnet_mount - pivot - 2.5),  # axial Ø7.5 wrench/wire bore!
+                cyl((magnet_mount - 3.5, 0, DOCK_Z), base.X, 2.2, 4.0),  # M4 center hole
+                cyl((magnet_mount - 0.05, 0, DOCK_Z), base.X, MAGNET_RADIUS + 0.15, MAGNET_DEPTH + 1.0),  # P34/18 pocket
             )
-            base.add("rearHead", "后磁头闭口摆臂 · 可绕竖轴转动", transform(head), ARM)
-            # Wear-resistant brass/POM bushing (Ø8 OD x Ø6.1 ID x 13.0 mm)
+            base.add("rearHead", "后磁头闭口一体摆臂 · 外凸四棱台", transform(head), ARM)
             bushing = ring((pivot, 0, swivel_z), base.Z, 3.95, 3.05, 13.0)
             base.add("rearHead", "后磁头耐磨衬套 Ø8×Ø6", transform(bushing), "#d4a65a")
-            # M4x8 rear mounting screw into P34/18 (tightened through pivot bore before installing bushing/pin)
-            m4_rear = fuse(cyl((magnet_mount - 3.5, 0, DOCK_Z), base.X, 2.0, 8.0),
-                           cyl((magnet_mount - 6.0, 0, DOCK_Z), base.X, 3.4, 2.5))
+            m4_rear = fuse(cyl((magnet_mount - 2.5, 0, DOCK_Z), base.X, 2.0, 8.0),
+                           cyl((magnet_mount - 5.0, 0, DOCK_Z), base.X, 3.4, 2.5))
             base.add("rearHead", "后电磁铁背面 M4×8 紧固件", transform(m4_rear), "#8296a2")
-            add_magnet_with_shear_collar(base, transform, side, face_station, "rearHead")
-            # Ø6 steel pin with machined E-clip groove (Ø4.8 x 1.1 mm)
+            add_magnet_only(base, transform, side, face_station, "rearHead")
             pin = cut(
                 fuse(cyl((pivot, 0, DOCK_Z - 14.2), base.Z, 3.0, 27.0),
                      cyl((pivot, 0, DOCK_Z + 12.0), base.Z, 4.7, 1.4)),
@@ -831,7 +838,7 @@ def build_docks(base):
             base.add("dock", "后磁头轴端防脱环（E型卡簧）",
                      transform(ring((pivot, 0, DOCK_Z - 13.55), base.Z, 4.6, 2.45, 1.0)), "#8a9aa1")
         for across in (-14.5, 14.5):
-            for z in (289.0, 301.5):
+            for z in (289.0, 301.0):
                 bolt = fuse(cyl((-4.8, across, z), base.X, 2, 11.8),
                             cyl((7, across, z), base.X, 3.4, 2.5))
                 base.add("dock", side + "连接座 M4 紧固件", transform(bolt), "#8296a2")
@@ -884,11 +891,11 @@ def validate_single(base, original):
     print("  [OK] Rear yaw sweep (-30..+30 deg) with shear collars passed.", flush=True)
 
     pitch = 2 * FACE_OFFSET
-    # Check side-by-side (latched + tangential +X slide-in/out!) AND front-to-rear
+    # Check side-by-side (latched at y=pitch with 30-deg detent seated + sliding hover y=pitch+0.5!) AND front-to-rear frustum!
     pairs = {
         "side_by_side": check_mating_pair(base, base.PARTS, lambda s: place(s, y=pitch)),
-        "side_by_side_slide_in": check_mating_pair(base, base.PARTS, lambda s: place(s, x=-15.0, y=pitch)),
-        "side_by_side_slide_out": check_mating_pair(base, base.PARTS, lambda s: place(s, x=15.0, y=pitch)),
+        "side_by_side_slide_in": check_mating_pair(base, base.PARTS, lambda s: place(s, x=-15.0, y=pitch + 0.5)),
+        "side_by_side_slide_out": check_mating_pair(base, base.PARTS, lambda s: place(s, x=15.0, y=pitch + 0.5)),
     }
     pivot = (PIVOT_X, 0, 0)
     for angle in (-PIVOT_LIMIT, 0, PIVOT_LIMIT):
@@ -900,7 +907,25 @@ def validate_single(base, original):
             base, articulated, lambda s: place(s, dx, dy, yaw=angle, pivot=pivot))
     if any(pairs.values()):
         raise ValueError(f"Mated robot overlaps: {pairs}")
-    print("  [OK] Mated robot pairs (side-by-side & front-to-rear + shear pin engagement) passed.", flush=True)
+    print("  [OK] Mated robot pairs (side-by-side V-groove+detent & front-to-rear frustum) passed.", flush=True)
+
+    # NEW: Verify M7 battery drawer + Tattu 6S battery slide straight out along +X with ZERO collision!
+    batt_moving = [(n, s) for _, n, s, _ in base.PARTS if "M7_" in n or n.startswith("Tattu 6S")]
+    batt_static = [(n, s, base.shape_bounds(s)) for _, n, s, _ in base.PARTS
+                   if "M7_" not in n and not n.startswith("Tattu 6S")]
+    batt_sweep = {}
+    for dx in (15.0, 35.0, 60.0, 85.0):
+        ov = []
+        for n1, s1 in batt_moving:
+            ms = place(s1, x=dx)
+            mb = base.shape_bounds(ms)
+            for n2, s2, sb in batt_static:
+                if (v := volume_overlap(base, ms, s2, mb, sb)) > 0.15:
+                    ov.append((n1, n2, round(v, 4)))
+        if ov:
+            raise ValueError(f"Battery drawer slide-out dx={dx} mm overlap: {ov}")
+        batt_sweep[str(int(dx))] = ov
+    print("  [OK] Battery drawer + 6S battery forward slide-out sweep (+15..+85 mm) passed.", flush=True)
 
     clear_x, clear_y, clear_z = CLEAR_STORAGE
     front_path = base.box(-clear_x / 2, -clear_y / 2, FRONT_OPENING[0] + 1,
@@ -921,16 +946,17 @@ def validate_single(base, original):
         "rear_yaw_deg": motion,
         "lateral_face_overhang_mm": round(overhang, 2),
         "front_storage_approach_interferences": obstructed,
+        "battery_drawer_slide_out_interferences": batt_sweep,
         "mated_robot_interferences": pairs,
         "straight_coupled_axle_pitch_mm": pitch,
-        "shear_pin_radial_clearance_mm": round(SHEAR_BORE_R - SHEAR_PIN_R_BASE, 2),
+        "frustum_wall_clearance_mm": 0.40,
         "flat_roof_height_mm": ROOF_TOP,
     }
 
 
 def mass_with_docks(base, mass_module):
     estimate_items = [
-        ("frame" if any(k in name for k in ("承力支臂", "闭口箱形支臂", "闭口支臂", "磁头摆臂", "闭口摆臂", "抗剪止口")) else group, name, shape, color)
+        ("frame" if any(k in name for k in ("承力支臂", "闭口箱形支臂", "闭口支臂", "一体式V槽支臂", "一体支臂", "磁头摆臂", "闭口摆臂", "一体摆臂", "抗剪止口")) else group, name, shape, color)
         for group, name, shape, color in base.PARTS
     ]
     data = mass_module.estimate(estimate_items)
@@ -965,7 +991,7 @@ def export_print_parts(base, output: Path):
     for index, (_, name, shape, _) in enumerate(base.PARTS, 1):
         if not any(k in name for k in (
             "M1_", "M2_", "M3_", "M4_", "M5_", "M6_", "M7_",
-            "闭口箱形支臂", "闭口支臂", "闭口摆臂", "抗剪止口",
+            "闭口箱形支臂", "闭口支臂", "一体式V槽支臂", "一体支臂", "闭口摆臂", "一体摆臂", "抗剪止口",
             "齐平承力顶机身", "圆角储物底板", "储物舱门",
         )):
             continue

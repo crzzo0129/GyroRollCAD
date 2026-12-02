@@ -17,6 +17,12 @@
   },
   "lateral_face_overhang_mm": 20.0,
   "front_storage_approach_interferences": [],
+  "battery_drawer_slide_out_interferences": {
+    "15": [],
+    "35": [],
+    "60": [],
+    "85": []
+  },
   "mated_robot_interferences": {
     "side_by_side": [],
     "side_by_side_slide_in": [],
@@ -26,6 +32,6 @@
     "front_to_rear_+30": []
   },
   "straight_coupled_axle_pitch_mm": 320.0,
-  "shear_pin_radial_clearance_mm": 0.25,
+  "frustum_wall_clearance_mm": 0.4,
   "flat_roof_height_mm": 400.0
 }

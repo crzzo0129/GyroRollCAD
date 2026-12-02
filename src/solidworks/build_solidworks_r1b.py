@@ -331,8 +331,8 @@ def build_a03(ctx: SWContext) -> Path:
         pb.extrude(y0, 6.0, "叉臂6mm对称竖直主轮廓拉伸")
         pb.sketch("Y").rect(-21.0, 68.0, 42.0, 44.0)
         pb.extrude(seat_y, 8.0, "轮轴承座齐平一体凸台")
-        pb.box_boss(50.0, u_rail_y, 221.0, 11.0, 4.8, 4.3, "电池滑槽下导轨")
-        pb.box_boss(50.0, u_rail_y, 228.7, 11.0, 4.8, 3.3, "电池滑槽上防脱导轨")
+        pb.box_boss(50.0, u_rail_y, 215.0, 11.0, 4.8, 4.3, "电池滑槽下导轨")
+        pb.box_boss(50.0, u_rail_y, 222.7, 11.0, 4.8, 3.3, "电池滑槽上防脱导轨")
         pb.box_boss(-59.0, rear_y, 237.0, 10.0, 11.0, 8.0, "后设备托盘8mm一体支承耳")
         pb.cyl_cut("Y", 0.0, WHEEL_Z, min(y0, seat_y) - 1.0, 10.0, 16.0, "Ø20轮轴过孔切除")
         pb.cyl_cut("Y", 0.0, WHEEL_Z, seat_y - 0.5, 14.0, 8.5, "Ø28_6001轴承孔切除")
@@ -491,13 +491,13 @@ def build_a03(ctx: SWContext) -> Path:
     pb = ctx.new_part()
     prof = [
         (-90, 231), (-82, 224), (-51, 224), (-34, 239), (34, 239),
-        (51, 224), (82, 224), (90, 231), (90, CABIN_BOTTOM), (-90, CABIN_BOTTOM),
+        (51, 224), (60, 215), (90, 215), (90, CABIN_BOTTOM), (-90, CABIN_BOTTOM),
     ]
     pb.sketch("Y").polygon(prof)
     pb.extrude(-77.0, 3.5, "左承载侧壁_3.5mm")
     pb.sketch("Y").polygon(prof)
     pb.extrude(73.5, 3.5, "右承载侧壁_3.5mm")
-    pb.box_boss(87.0, -77.0, 231.0, 3.0, 154.0, CABIN_BOTTOM - 231.0, "前承载端壁_3.0mm")
+    pb.box_boss(87.0, -77.0, 215.0, 3.0, 154.0, CABIN_BOTTOM - 215.0, "前承载端壁_3.0mm")
     pb.box_boss(-90.0, -77.0, 231.0, 2.8, 154.0, CABIN_BOTTOM - 231.0, "后承载端壁_2.8mm")
     pb.box_boss(-90.0, -77.0, 300.0, 180.0, 10.0, 8.0, "左顶沿8mm闭口箱梁")
     pb.box_boss(-90.0, 67.0, 300.0, 180.0, 10.0, 8.0, "右顶沿8mm闭口箱梁")
@@ -507,16 +507,17 @@ def build_a03(ctx: SWContext) -> Path:
     pb.box_boss(49.0, -77.0, SHELL_SEAM, 7.0, 154.0, 6.0, "前叉臂定位跨梁(内移4mm)")
     pb.box_boss(-22.0, -77.0, 284.5, 44.0, 21.95, 23.5, "左磁座直连叉臂抗扭箱桥")
     pb.box_boss(-22.0, 55.05, 284.5, 44.0, 21.95, 23.5, "右磁座直连叉臂抗扭箱桥")
-    pb.box_boss(84.5, -22.0, 283.0, 5.5, 44.0, 25.0, "前磁座加厚锚座")
-    pb.box_boss(-90.0, -22.0, 283.0, 10.0, 44.0, 25.0, "后磁座加厚锚座")
+    pb.box_boss(84.5, -22.0, 282.5, 5.5, 44.0, 25.5, "前磁座加厚锚座")
+    pb.box_boss(-90.0, -22.0, 282.5, 10.0, 44.0, 25.5, "后磁座加厚锚座")
     for ly in (-45.0, 39.0):
         pb.box_boss(56.0, ly, 284.5, 31.0, 6.0, 23.5, f"前纵肋_{'左' if ly<0 else '右'}")
         pb.box_boss(-87.2, ly, 284.5, 31.2, 6.0, 23.5, f"后纵肋_{'左' if ly<0 else '右'}")
-    for sy, lbl in ((-49.0, "左"), (44.2, "右")):
-        pb.box_boss(61.2, sy, 221.0, 25.8, 4.8, 4.3, f"{lbl}电池滑槽前段下导轨")
-        pb.box_boss(61.2, sy, 228.7, 25.8, 4.8, 3.3, f"{lbl}电池滑槽前段上导轨")
-        pb.box_boss(84.0, sy, 228.7, 3.0, 4.8, 55.8, f"{lbl}电池滑槽前壁立肋")
-    pb.box_cut(86.5, -44.5, 225.0, 4.0, 89.0, 55.0, "前电池快换抽屉贯通口切除")
+    for sy, web_y, lbl in ((-49.0, -52.0, "左"), (44.2, 49.0, "右")):
+        pb.box_boss(61.2, sy, 215.0, 25.8, 4.8, 4.3, f"{lbl}电池滑槽前段下导轨")
+        pb.box_boss(61.2, sy, 222.7, 25.8, 4.8, 3.3, f"{lbl}电池滑槽前段上导轨")
+        pb.box_boss(61.2, web_y, 215.0, 25.8, 3.0, 85.0, f"{lbl}电池滑槽封闭外侧竖向腹板")
+    pb.box_cut(86.5, -44.5, 219.0, 4.0, 89.0, 49.8, "前电池快换抽屉贯通口切除")
+    pb.box_cut(86.5, -48.6, 219.3, 4.0, 97.2, 3.4, "前壁电池滑轨舌片穿出槽切除")
     sk = pb.sketch("X")
     sk.rect(-22.0, 231.0, 44.0, 7.0)
     for vz in (248, 255, 262, 269, 276):
@@ -530,28 +531,28 @@ def build_a03(ctx: SWContext) -> Path:
         for ty in (-70, 70):
             sk.circle(tx, ty, 2.2)
     pb.cut(299.0, 10.0, "顶面舱体M4安装孔切除")
-    # 4-way dock M4 holes + heat-set insert pockets + center wire ports
+    # 4-way dock M4 holes (symmetric about DOCK_Z=295: 289.0 / 301.0) + center wire ports
     sk = pb.sketch("X")
     for dy in (-14.5, 14.5):
-        for dz in (289.0, 301.5):
+        for dz in (289.0, 301.0):
             sk.circle(dy, dz, 2.15)
     sk.circle(0.0, DOCK_Z, 4.25)
     pb.cut(-91.0, 12.0, "后磁座M4与过线孔切除")
     sk = pb.sketch("X")
     for dy in (-14.5, 14.5):
-        for dz in (289.0, 301.5):
+        for dz in (289.0, 301.0):
             sk.circle(dy, dz, 2.15)
     sk.circle(0.0, DOCK_Z, 4.25)
     pb.cut(83.5, 7.5, "前磁座M4与过线孔切除")
     sk = pb.sketch("Y")
     for dx in (-14.5, 14.5):
-        for dz in (289.0, 301.5):
+        for dz in (289.0, 301.0):
             sk.circle(dx, dz, 2.15)
     sk.circle(0.0, DOCK_Z, 4.25)
     pb.cut(-78.0, 24.0, "左磁座M4与过线孔切除")
     sk = pb.sketch("Y")
     for dx in (-14.5, 14.5):
-        for dz in (289.0, 301.5):
+        for dz in (289.0, 301.0):
             sk.circle(dx, dz, 2.15)
     sk.circle(0.0, DOCK_Z, 4.25)
     pb.cut(54.0, 24.0, "右磁座M4与过线孔切除")
@@ -561,20 +562,20 @@ def build_a03(ctx: SWContext) -> Path:
     pb.set_props("MF-022", "M6 一体化承载式电子舱环框", "PETG", "3D打印 (倒扣0支撑)", sub)
     pb.save_and_close(p_m6)
 
-    # Item 1: L-shaped quick-swap slide-rail battery drawer (replaces old flat cover + tray!)
+    # Item 1: L-shaped quick-swap slide-rail battery drawer (lowered 6 mm to Z=219.5..268.2 to clear front frustum!)
     p_bcover = reg("MF-023", "M7_L型滑槽快换电池抽屉", "PETG (85%实心)", "3D打印 (底面平放0支撑)", sub, 1)
     pb = ctx.new_part()
-    pb.box_boss(50.2, -43.8, 225.5, 37.0, 87.6, 3.0, "抽屉3mm承力底板")
-    pb.box_boss(50.5, -48.0, 225.5, 36.3, 4.2, 3.0, "左侧U型滑轨舌片")
-    pb.box_boss(50.5,  43.8, 225.5, 36.3, 4.2, 3.0, "右侧U型滑轨舌片")
-    pb.box_boss(50.2, -39.2, 228.5, 36.3, 2.0, 2.5, "左电池限位条")
-    pb.box_boss(50.2,  37.2, 228.5, 36.3, 2.0, 2.5, "右电池限位条")
-    pb.box_boss(50.2, -38.0, 228.5, 1.2, 76.0, 16.0, "后端防滑挡板")
-    pb.box_boss(87.2, -44.1, 225.5, 2.8, 88.2, 54.1, "一体齐平前盖面板")
+    pb.box_boss(50.2, -43.8, 219.5, 37.0, 87.6, 3.0, "抽屉3mm承力底板")
+    pb.box_boss(50.5, -48.0, 219.5, 36.3, 4.2, 3.0, "左侧U型滑轨舌片")
+    pb.box_boss(50.5,  43.8, 219.5, 36.3, 4.2, 3.0, "右侧U型滑轨舌片")
+    pb.box_boss(50.2, -39.2, 222.5, 36.3, 2.0, 2.5, "左电池限位条")
+    pb.box_boss(50.2,  37.2, 222.5, 36.3, 2.0, 2.5, "右电池限位条")
+    pb.box_boss(50.2, -38.0, 222.5, 1.2, 76.0, 16.0, "后端防滑挡板")
+    pb.box_boss(87.2, -44.1, 219.5, 2.8, 88.2, 48.7, "一体齐平前盖面板")
     sk = pb.sketch("Z")
     sk.rect(58.0, -41.5, 20.0, 3.0)
     sk.rect(58.0,  38.5, 20.0, 3.0)
-    pb.cut(224.5, 5.0, "2×电池魔术贴绑带槽")
+    pb.cut(218.5, 5.0, "2×电池魔术贴绑带槽")
     pb.set_color("#3d6a82")
     pb.set_props("MF-023", "M7 L型滑槽快换电池抽屉 (含绑带槽)", "PETG", "3D打印 (0支撑)", sub)
     pb.save_and_close(p_bcover)
@@ -879,7 +880,7 @@ def build_a06(ctx: SWContext) -> Path:
 
     p_batt = reg("MF-040", "Tattu_6S_1300mAh_动力电池", "锂聚合物电池", "外购标准件 (225g)", sub, 1)
     pb = ctx.new_part()
-    pb.box_boss(51.5, -37.0, 231.0, 35.0, 74.0, 45.0, "6S电池包络")
+    pb.box_boss(51.5, -37.0, 223.0, 35.0, 74.0, 45.0, "6S电池包络")
     pb.set_color("#755d9e")
     pb.set_props("MF-040", "Tattu FunFly 6S 1300mAh 电池", "LiPo", "外购标准件", sub)
     pb.save_and_close(p_batt)
@@ -969,7 +970,7 @@ def build_a07(ctx: SWContext) -> Path:
     pb.extrude(CABIN_FLOOR, ROOF_TOP - CABIN_FLOOR, "圆角机身外轮廓拉伸")
     pb.sketch("Z").rounded_rect(0.0, 0.0, 87.5, 74.5, 9.5)
     pb.cut(CABIN_FLOOR - 1.0, ROOF_TOP - 6.0 - (CABIN_FLOOR - 1.0), "内部中空储物舱切除")
-    pb.box_cut(86.9, -63.0, 313.0, 4.0, 126.0, 81.0, "前储物舱门开口切除")
+    pb.box_cut(86.9, -63.0, 321.0, 4.0, 126.0, 73.0, "前储物舱门开口切除")
     pb.sketch("Z").rounded_rect(0.0, 0.0, 72.0, 59.0, 8.0)
     pb.cut(ROOF_TOP - 2.5, 3.5, "顶部144×118×2.5快拆载荷沉槽")
     # 4 corner dowel bosses + 4 lower M4 pads + front door fastener bosses
@@ -997,7 +998,7 @@ def build_a07(ctx: SWContext) -> Path:
 
     p_door = reg("MF-049", "齐平储物舱门_内嵌指槽", "PETG", "3D打印 (平放0支撑)", sub, 1)
     pb = ctx.new_part()
-    pb.box_boss(87.75, -62.7, 313.3, 2.25, 125.4, 80.4, "前舱门主板")
+    pb.box_boss(87.75, -62.7, 321.3, 2.25, 125.4, 72.4, "前舱门主板")
     sk = pb.sketch("X")
     sk.slot_a(0.0, 370.0, 4.0, 28.0)
     for dy in (-60.4, 60.4):
@@ -1043,71 +1044,6 @@ def build_a08_a09(ctx: SWContext) -> tuple[Path, Path]:
     pb.set_props("MF-051", "P34/18 DC24V 吸盘电磁铁 (Ø34×18)", "纯铁/铜线", "外购标准件", sub8)
     pb.save_and_close(p_mag)
 
-    # Shared Hermaphroditic Anti-Shear Collar with 45-deg self-aligning funnel (Front & Rear docks, 2x)
-    # Local frame: magnet rear face at X=0, magnetic face at X=18, centered Y=0, Z=0 (so Z_top_trim = 313.7-295 = +18.7)
-    p_col = reg("MF-052", "磁座公母同构抗剪止口_大喇叭口", "PETG (85%实心)", "3D打印 (平放0支撑)", sub8, 2)
-    pb = ctx.new_part()
-    c_x0 = MAGNET_DEPTH - SHEAR_COLLAR_LEN  # -3.0 mm
-    pb.ring_boss("X", 0.0, 0.0, c_x0, SHEAR_COLLAR_OD, MAGNET_R + 0.15, SHEAR_COLLAR_LEN - 0.4, "主体防剪套环")
-    pb.ring_boss("X", 0.0, 0.0, c_x0, SHEAR_COLLAR_OD, 15.7, 2.8, "后端3mm防脱套筒")
-    pb.box_boss(c_x0, -2.5, -16.0, 2.8, 5.0, 2.5, "底部止转键")
-    ear_len = 13.0
-    ear_x0 = MAGNET_DEPTH - ear_len  # +5.0 mm
-    ear_r = 6.2
-    pb.box_boss(ear_x0, MAGNET_R - 0.5, -ear_r, ear_len - 0.4, SHEAR_EAR_Y - MAGNET_R + 0.5, 2 * ear_r, "公侧连接耳臂")
-    pb.cyl_boss("X", SHEAR_EAR_Y, 0.0, ear_x0, ear_r, ear_len - 0.4, "公侧圆耳座")
-    pb.box_boss(ear_x0, -SHEAR_EAR_Y, -ear_r, ear_len - 0.4, SHEAR_EAR_Y - MAGNET_R + 0.5, 2 * ear_r, "母侧连接耳臂")
-    pb.cyl_boss("X", -SHEAR_EAR_Y, 0.0, ear_x0, ear_r, ear_len - 0.4, "母侧圆耳座")
-    pb.cone_boss("X", SHEAR_EAR_Y, 0.0, MAGNET_DEPTH - 0.4, SHEAR_PIN_R_BASE, SHEAR_PIN_R_TIP, SHEAR_PIN_PROTRUDE + 0.4, "公侧锥形抗剪销")
-    pb.cyl_cut("X", -SHEAR_EAR_Y, 0.0, MAGNET_DEPTH - SHEAR_BORE_DEPTH, SHEAR_BORE_R, SHEAR_BORE_DEPTH + 1.0, "母侧Ø5.3抗剪定位孔")
-    f_depth = SHEAR_FUNNEL_R - SHEAR_BORE_R
-    pb.cone_cut("X", -SHEAR_EAR_Y, 0.0, MAGNET_DEPTH - 0.4 - f_depth, SHEAR_BORE_R, SHEAR_FUNNEL_R, f_depth + 0.5, "45度大喇叭口自定心锥面")
-    pb.box_cut(c_x0 - 1.0, -32.0, 18.7, SHEAR_COLLAR_LEN + 2.0, 64.0, 10.0, "顶面Z313.7削平让位")
-    pb.cyl_cut("Y", c_x0 + 1.4, 0.0, -22.0, 1.6, 44.0, "2×M3径向防脱锁紧孔")
-    pb.set_color("#648396")
-    pb.set_props("MF-052", "前后磁座公母同构抗剪止口 (大喇叭口自定心)", "PETG", "3D打印", sub8)
-    pb.save_and_close(p_col)
-
-    # Scheme 1: Horizontal X-Through Double V-Groove Anti-Shear Collar (Left upright, Right 180-deg rolled, 2x!)
-    p_col_lr = reg("MF-052b", "左右磁座水平V型通槽抗剪止口", "PETG (85%实心)", "3D打印 (左正装/右倒装180度)", sub8, 2)
-    pb = ctx.new_part()
-    pb.ring_boss("X", 0.0, 0.0, c_x0, SHEAR_COLLAR_OD, MAGNET_R + 0.15, SHEAR_COLLAR_LEN - 0.4, "主体防剪套环")
-    pb.ring_boss("X", 0.0, 0.0, c_x0, SHEAR_COLLAR_OD, 15.7, 2.8, "后端3mm防脱套筒")
-    pb.box_boss(c_x0, -2.5, -16.0, 2.8, 5.0, 2.5, "底部止转键")
-    u_back = MAGNET_DEPTH - 13.0   # +5.0 mm
-    u_face = MAGNET_DEPTH - 0.4    # +17.6 mm
-    z_top, z_bot = 20.5, -20.5
-    # Top Male V-tongue rail (Y in [-21, +21]) + tapered front/rear boat-prow nose
-    pb.sketch("Y").polygon([
-        (u_back, z_top - 3.5), (u_face, z_top - 3.5), (u_face, z_top - 2.4),
-        (MAGNET_DEPTH + 3.0, z_top - 0.6), (MAGNET_DEPTH + 3.0, z_top + 0.6),
-        (u_face, z_top + 2.4), (u_face, z_top + 3.5), (u_back, z_top + 3.5),
-    ])
-    pb.extrude(-21.0, 42.0, "上公V型水平滑舌导轨")
-    sk = pb.sketch("Z")
-    sk.polygon([(u_face, 21.0), (MAGNET_DEPTH + 3.6, 13.0), (MAGNET_DEPTH + 3.6, 22.0)])
-    sk.polygon([(u_face, -21.0), (MAGNET_DEPTH + 3.6, -22.0), (MAGNET_DEPTH + 3.6, -13.0)])
-    pb.cut(z_top - 4.0, 8.0, "公V滑舌前后30度导引削尖")
-    # Bottom Female V-groove rail + recessed V-groove + flared front/rear entry/exit funnels
-    pb.box_boss(u_back, -21.0, z_bot - 3.5, u_face - u_back, 42.0, 7.0, "下母V型导轨基座")
-    pb.sketch("Y").polygon([
-        (u_face + 0.6, z_bot - 2.65), (u_face, z_bot - 2.45),
-        (u_face - 3.4, z_bot - 0.65), (u_face - 3.4, z_bot + 0.65),
-        (u_face, z_bot + 2.45), (u_face + 0.6, z_bot + 2.65),
-    ])
-    pb.cut(-22.0, 44.0, "下母V型贯穿滑槽切除")
-    sk = pb.sketch("X")
-    for sv in (-1.0, 1.0):
-        for sz in (-1.0, 1.0):
-            pts = [(sv * 13.0, z_bot + sz * 2.45), (sv * 22.0, z_bot + sz * 3.60), (sv * 22.0, z_bot + sz * 2.00)]
-            sk.polygon(pts)
-    pb.cut(u_face - 3.5, 4.2, "母V槽前后双向导引喇叭口")
-    pb.cyl_cut("X", 0.0, 0.0, -0.05, MAGNET_R + 0.15, MAGNET_DEPTH + 1.0, "电磁铁内孔让位精修")
-    pb.cyl_cut("Y", c_x0 + 1.4, 0.0, -22.0, 1.6, 44.0, "2×M3径向防脱锁紧孔")
-    pb.set_color("#648396")
-    pb.set_props("MF-052b", "左右磁座水平V型通槽抗剪止口 (无侧移对接)", "PETG", "3D打印", sub8)
-    pb.save_and_close(p_col_lr)
-
     # Shared M4 Flange Bolt (16x)
     p_bolt = reg("MF-053", "M4×12_连接座紧固螺钉", "304 不锈钢", "外购标准件", sub8, 16)
     pb = ctx.new_part()
@@ -1117,64 +1053,113 @@ def build_a08_a09(ctx: SWContext) -> tuple[Path, Path]:
     pb.set_props("MF-053", "M4×12 连接座紧固螺钉", "304 不锈钢", "外购标准件", sub8)
     pb.save_and_close(p_bolt)
 
-    # Closed-Box Magnetic Arms: Left/Right (face_station=83 -> magnet_mount=65, 2x) and Front (face_station=70 -> magnet_mount=52, 1x)
-    def make_box_arm(pno: str, fname: str, face_st: float, qty: int) -> Path:
-        p = reg(pno, fname, "PETG (85%实心)", "3D打印 (侧放层纹顺悬臂0支撑)", sub8, qty)
-        mm = face_st - MAGNET_DEPTH
-        pb = ctx.new_part()
-        pb.box_boss(0.0, -21.0, 283.0, 7.0, 42.0, 24.5, "安装法兰主板")
-        pb.box_boss(0.0, -10.0, 275.0, 7.0, 20.0, 8.5, "下加强筋根部底座")
-        pb.sketch("Y").polygon([(7.0, 275.0), (16.0, 284.0), (7.0, 284.0)])
-        pb.extrude(-8.0, 16.0, "45度下三角加强筋")
-        pb.box_boss(5.0, -10.0, DOCK_Z - 11.0, mm - 10.0, 20.0, 22.0, "20×22闭口箱形承力主梁")
-        pb.cyl_boss("X", 0.0, DOCK_Z, mm - 5.0, 15.5, 5.0, "电磁铁安装定位圆台")
-        sk = pb.sketch("X")
-        for dy in (-14.5, 14.5):
-            for dz in (289.0, 301.5):
-                sk.circle(dy, dz, 2.15)
-        pb.cut(-0.5, 8.0, "4×M4法兰安装过孔")
-        pb.cyl_cut("X", 0.0, DOCK_Z, -0.5, 4.0, mm - 4.5, "轴向Ø8扳手与走线贯穿孔")
-        pb.cyl_cut("X", 0.0, DOCK_Z, mm - 6.0, 2.2, 7.0, "背面M4中心过孔")
-        pb.box_cut(mm - 3.1, -2.65, DOCK_Z - 16.0, 3.3, 5.3, 2.7, "抗剪止口底部止转键槽")
-        pb.box_cut(mm - 3.1, -2.65, DOCK_Z + 13.3, 3.3, 5.3, 2.7, "抗剪止口顶部对称止转键槽")
-        pb.cyl_cut("Y", mm - 1.6, DOCK_Z, -16.5, 1.4, 33.0, "2×M3止口锁紧底孔")
-        pb.set_color("#426176")
-        pb.set_props(pno, fname, "PETG", "3D打印 (侧放0支撑)", sub8)
-        return pb.save_and_close(p)
+    # 1. Monolithic Left/Right Integrated V-Groove Magnetic Arm (1 identical part: Left upright, Right rot_x=180!)
+    # Local frame centered at Z=0 (=DOCK_Z=295) so roll_x_deg=180 flips cleanly around dock axis!
+    p_arm_lr = reg("MF-054", "左右闭口箱形一体式V槽磁吸支臂", "PETG (85%实心)", "3D打印 (一体成型/左正右倒)", sub8, 2)
+    fs_lr, mm_lr = 83.0, 83.0 - MAGNET_DEPTH  # 65.0
+    u_face, u_back = fs_lr - 0.4, mm_lr - 2.0  # 82.6, 63.0
+    z_top, z_bot = 20.5, -20.5
+    pb = ctx.new_part()
+    pb.box_boss(0.0, -21.0, -12.0, 7.0, 42.0, 24.0, "对称安装法兰主板")
+    pb.box_boss(7.0, -10.5, -12.0, 6.0, 21.0, 24.0, "根部加厚抗扭肩台")
+    pb.box_boss(5.0, -10.0, -11.0, u_back - 5.0, 20.0, 22.0, "20×22闭口箱形承力主梁")
+    # Smooth tapered rear transition from 22x22 to 42x42 -> monolithic 42x48 rectangular magnet housing!
+    pb.sketch("X").rect(-11.0, -11.0, 22.0, 22.0)
+    pb.extrude(55.0, 8.0, "后端四棱台过渡颈", draft_rad=math.atan2(10.0, 8.0), draft_outward=True)
+    pb.box_boss(u_back, -21.0, -24.0, u_face - u_back, 42.0, 48.0, "42×48一体化矩形磁座主体")
+    # Top integral Male V-tongue + 23-deg beveled ends + 30-deg center anti-X-shear detent bump
+    pb.sketch("Y").polygon([
+        (u_face - 1.0, z_top - 2.4), (u_face, z_top - 2.4),
+        (fs_lr + 3.0, z_top - 0.6), (fs_lr + 3.0, z_top + 0.6),
+        (u_face, z_top + 2.4), (u_face - 1.0, z_top + 2.4),
+    ])
+    pb.extrude(-21.0, 42.0, "上公V型一体滑舌")
+    sk = pb.sketch("Z")
+    sk.polygon([(u_face, 21.0), (fs_lr + 3.8, 13.0), (fs_lr + 3.8, 22.0)])
+    sk.polygon([(u_face, -21.0), (fs_lr + 3.8, -22.0), (fs_lr + 3.8, -13.0)])
+    pb.cut(z_top - 4.0, 8.0, "公V滑舌两端导引削尖")
+    pb.sketch("Z").polygon([(fs_lr + 2.9, -3.5), (fs_lr + 3.8, -1.5), (fs_lr + 3.8, 1.5), (fs_lr + 2.9, 3.5)])
+    pb.extrude(z_top - 0.55, 1.10, "中点30度防X向错动定位凸点")
+    # Bottom integral Female V-groove + flared ends + 30-deg center detent pocket
+    pb.sketch("Y").polygon([
+        (u_face + 0.6, z_bot - 2.65), (u_face, z_bot - 2.45),
+        (fs_lr - 3.4, z_bot - 0.65), (fs_lr - 3.4, z_bot + 0.65),
+        (u_face, z_bot + 2.45), (u_face + 0.6, z_bot + 2.65),
+    ])
+    pb.cut(-22.0, 44.0, "下母V型贯穿滑槽切除")
+    sk = pb.sketch("X")
+    for sv in (-1.0, 1.0):
+        for sz in (-1.0, 1.0):
+            sk.polygon([(sv * 13.0, z_bot + sz * 2.45), (sv * 22.0, z_bot + sz * 3.60), (sv * 22.0, z_bot + sz * 2.00)])
+    pb.cut(fs_lr - 3.5, 4.2, "母V槽两端双向导引喇叭口")
+    pb.sketch("Z").polygon([(fs_lr - 3.3, -4.0), (fs_lr - 4.6, -1.7), (fs_lr - 4.6, 1.7), (fs_lr - 3.3, 4.0)])
+    pb.cut(z_bot - 0.95, 1.90, "中点30度防X向错动定位凹窝")
+    # Magnet pocket, axial Ø8 bore, M4 hole, 4x flange holes
+    pb.cyl_cut("X", 0.0, 0.0, mm_lr - 0.05, MAGNET_R + 0.15, MAGNET_DEPTH + 1.0, "Ø34.3电磁铁一体沉孔")
+    pb.cyl_cut("X", 0.0, 0.0, -0.5, 4.0, mm_lr - 3.5, "轴向Ø8扳手与走线贯穿孔")
+    pb.cyl_cut("X", 0.0, 0.0, mm_lr - 5.0, 2.2, 6.0, "背面M4中心过孔")
+    sk = pb.sketch("X")
+    for dy in (-14.5, 14.5):
+        for dz in (-6.0, 6.0):
+            sk.circle(dy, dz, 2.15)
+    pb.cut(-0.5, 8.0, "4×M4法兰安装过孔")
+    pb.set_color("#426176")
+    pb.set_props("MF-054", "左右闭口箱形一体式V槽磁吸支臂 (含30°中点防错动定位)", "PETG", "3D打印 (左正/右倒180°)", sub8)
+    pb.save_and_close(p_arm_lr)
 
-    p_arm_lr = make_box_arm("MF-054", "左右闭口箱形磁吸支臂", 83.0, 2)
-    p_arm_fr = make_box_arm("MF-055", "前闭口箱形磁吸支臂", 70.0, 1)
+    # 2. Monolithic Front Closed-Box Arm + 4-Sided Female Frustum Cavity (Z=270.2..319.8, clears battery & hatch!)
+    p_arm_fr = reg("MF-055", "前闭口箱形一体支臂_四面母棱台凹槽", "PETG (85%实心)", "3D打印 (一体成型)", sub8, 1)
+    fs_fr, mm_fr = 70.0, 70.0 - MAGNET_DEPTH  # 52.0
+    u_back_f, u_lip_f = mm_fr - 2.0, fs_fr + 8.4  # 50.0, 78.4
+    pb = ctx.new_part()
+    pb.box_boss(0.0, -21.0, 283.0, 7.0, 42.0, 24.0, "对称安装法兰主板")
+    pb.box_boss(7.0, -10.5, 283.0, 6.0, 21.0, 24.0, "根部加厚抗扭肩台")
+    pb.box_boss(5.0, -10.0, DOCK_Z - 11.0, u_back_f - 5.0, 20.0, 22.0, "20×22闭口箱形承力主梁")
+    pb.sketch("X").rect(-11.0, DOCK_Z - 11.0, 22.0, 22.0)
+    pb.extrude(42.0, 8.0, "后端四棱台过渡颈", draft_rad=math.atan2(13.8, 8.0), draft_outward=True)
+    pb.box_boss(u_back_f, -24.8, DOCK_Z - 24.8, u_lip_f - u_back_f, 49.6, 49.6, "49.6×49.6母棱台外壳主体")
+    # 8.4 mm deep 4-sided tapered receiving cavity (floor 39.2x39.2 at X=70 -> mouth 45.2x45.2 at X=78.4)
+    pb.sketch("X").rect(-19.6, DOCK_Z - 19.6, 39.2, 39.2)
+    pb.cut(fs_fr - 0.1, 8.9, "四面母棱台导向凹槽切除", draft_rad=math.atan2(3.15, 8.9), draft_outward=True)
+    pb.cyl_cut("X", 0.0, DOCK_Z, mm_fr - 0.05, MAGNET_R + 0.15, MAGNET_DEPTH + 1.0, "槽底Ø34.3电磁铁沉孔")
+    pb.cyl_cut("X", 0.0, DOCK_Z, -0.5, 4.0, mm_fr - 3.5, "轴向Ø8扳手与走线贯穿孔")
+    pb.cyl_cut("X", 0.0, DOCK_Z, mm_fr - 5.0, 2.2, 6.0, "背面M4中心过孔")
+    sk = pb.sketch("X")
+    for dy in (-14.5, 14.5):
+        for dz in (289.0, 301.0):
+            sk.circle(dy, dz, 2.15)
+    pb.cut(-0.5, 8.0, "4×M4法兰安装过孔")
+    pb.set_color("#426176")
+    pb.set_props("MF-055", "前闭口箱形一体支臂 (四面母棱台凹槽)", "PETG", "3D打印", sub8)
+    pb.save_and_close(p_arm_fr)
 
     asm8 = ctx.new_assembly()
-    for side, ox, oy, yaw, p_arm, fs, col_p, col_roll in [
-        ("左", 0.0, -77.0, -90.0, p_arm_lr, 83.0, p_col_lr,   0.0),
-        ("右", 0.0,  77.0,  90.0, p_arm_lr, 83.0, p_col_lr, 180.0),
-        ("前", 90.0,  0.0,   0.0, p_arm_fr, 70.0, p_col,      0.0),
+    for side, ox, oy, yaw, p_arm, fs, az, aroll in [
+        ("左", 0.0, -77.0, -90.0, p_arm_lr, 83.0, DOCK_Z,   0.0),
+        ("右", 0.0,  77.0,  90.0, p_arm_lr, 83.0, DOCK_Z, 180.0),
+        ("前", 90.0,  0.0,   0.0, p_arm_fr, 70.0,    0.0,   0.0),
     ]:
-        asm8.add(p_arm, ox, oy, 0.0, yaw)
+        asm8.add(p_arm, ox, oy, az, yaw, roll_x_deg=aroll)
         mm = fs - MAGNET_DEPTH
         rad = math.radians(yaw)
         mx = ox + mm * math.cos(rad)
         my = oy + mm * math.sin(rad)
         asm8.add(p_mag, mx, my, DOCK_Z, yaw)
-        asm8.add(col_p, mx, my, DOCK_Z, yaw, roll_x_deg=col_roll)
         for across in (-14.5, 14.5):
-            for bz in (289.0, 301.5):
+            for bz in (289.0, 301.0):
                 bx = ox - across * math.sin(rad)
                 by = oy + across * math.cos(rad)
                 asm8.add(p_bolt, bx, by, bz, yaw)
     path_a08 = asm8.save_and_close(SUBASM_DIR / f"{sub8}.SLDASM")
 
-    # A09: Rear Articulated Magnetic Head
+    # A09: Rear Articulated Magnetic Head (Monolithic ±30-deg Swivel Arm + 4-Sided Male Frustum!)
     pivot = abs(PIVOT_X) - 90.0  # 38.0 mm
     mm_r = 70.0 - MAGNET_DEPTH   # 52.0 mm
 
     p_rfork = reg("MF-056", "后电磁连接闭口支臂_固定叉耳与限位", "PETG (85%实心)", "3D打印", sub9, 1)
     pb = ctx.new_part()
-    pb.box_boss(0.0, -21.0, 283.0, 7.0, 42.0, 24.5, "安装法兰主板")
-    pb.box_boss(0.0, -10.0, 275.0, 7.0, 20.0, 8.5, "下加强筋根部底座")
-    pb.sketch("Y").polygon([(7.0, 275.0), (16.0, 284.0), (7.0, 284.0)])
-    pb.extrude(-8.0, 16.0, "45度下三角加强筋")
+    pb.box_boss(0.0, -21.0, 283.0, 7.0, 42.0, 24.0, "对称安装法兰主板")
+    pb.box_boss(7.0, -10.5, 283.0, 6.0, 21.0, 24.0, "根部加厚抗扭肩台")
     pb.box_boss(5.0, -10.0, DOCK_Z - 12.0, pivot - 19.0, 20.0, 24.0, "后闭口承力主干")
     for z_ear, lbl in ((DOCK_Z - 12.0, "下叉耳"), (DOCK_Z + 6.8, "上叉耳")):
         pb.box_boss(pivot - 14.0, -10.0, z_ear, 14.0, 20.0, 5.2, f"{lbl}矩形段")
@@ -1183,7 +1168,7 @@ def build_a08_a09(ctx: SWContext) -> tuple[Path, Path]:
     pb.box_boss(pivot - 14.0, -10.0, DOCK_Z - 6.8, 7.0, 1.0, 13.6, "右侧-30度机械限位块")
     sk = pb.sketch("X")
     for dy in (-14.5, 14.5):
-        for dz in (289.0, 301.5):
+        for dz in (289.0, 301.0):
             sk.circle(dy, dz, 2.15)
     pb.cut(-0.5, 8.0, "4×M4法兰安装过孔")
     pb.cyl_cut("Z", pivot, 0.0, DOCK_Z - 13.0, 3.15, 26.0, "Ø6.3竖直销轴孔")
@@ -1192,20 +1177,23 @@ def build_a08_a09(ctx: SWContext) -> tuple[Path, Path]:
     pb.set_props("MF-056", "后电磁连接闭口支臂 (固定叉耳+±30°限位)", "PETG", "3D打印", sub9)
     pb.save_and_close(p_rfork)
 
-    p_rhead = reg("MF-057", "后磁头闭口摆臂", "PETG (85%实心)", "3D打印 (侧放0支撑)", sub9, 1)
+    p_rhead = reg("MF-057", "后磁头闭口一体摆臂_外凸四棱台", "PETG (85%实心)", "3D打印 (一体成型)", sub9, 1)
     swivel_z = DOCK_Z - 6.5
+    u_back_r, u_fbase_r = mm_r - 2.0, 70.0 - 9.4  # 50.0, 60.6
     pb = ctx.new_part()
     pb.cyl_boss("Z", pivot, 0.0, swivel_z, 9.2, 13.0, "铰链主圆筒")
     pb.box_boss(pivot - 12.2, -2.5, swivel_z, 4.2, 5.0, 13.0, "±30度限位止挡齿")
-    pb.box_boss(pivot, -8.0, swivel_z, mm_r - pivot, 16.0, 13.0, "16×13闭口摆臂主梁")
-    pb.cyl_boss("X", 0.0, DOCK_Z, mm_r - 3.5, 15.5, 3.5, "电磁铁安装圆台")
+    pb.box_boss(pivot, -8.0, swivel_z, u_back_r - pivot + 1.0, 16.0, 13.0, "16×13闭口摆臂主梁")
+    pb.box_boss(u_back_r, -22.4, DOCK_Z - 22.4, u_fbase_r - u_back_r, 44.8, 44.8, "四棱台后承力基座")
+    # 9.0 mm tall 4-sided Male Frustum (base 44.8x44.8 at X=60.6 -> top 38.4x38.4 at X=69.6!)
+    pb.sketch("X").rect(-22.4, DOCK_Z - 22.4, 44.8, 44.8)
+    pb.extrude(u_fbase_r, 9.0, "外凸四棱台抗剪定心体", draft_rad=math.atan2(3.2, 9.0), draft_outward=False)
     pb.cyl_cut("Z", pivot, 0.0, swivel_z - 0.5, 4.0, 14.0, "Ø8耐磨衬套安装孔")
-    pb.cyl_cut("X", 0.0, DOCK_Z, pivot, 3.75, mm_r - pivot - 3.5, "轴向Ø7.5扳手与走线孔")
-    pb.cyl_cut("X", 0.0, DOCK_Z, mm_r - 4.0, 2.2, 4.5, "背面M4中心过孔")
-    pb.box_cut(mm_r - 3.1, -2.65, DOCK_Z - 16.0, 3.3, 5.3, 2.7, "抗剪止口底部止转键槽")
-    pb.cyl_cut("Y", mm_r - 1.5, DOCK_Z, -16.5, 1.4, 33.0, "2×M3止口锁紧底孔")
+    pb.cyl_cut("X", 0.0, DOCK_Z, pivot, 3.75, mm_r - pivot - 2.5, "轴向Ø7.5扳手与走线孔")
+    pb.cyl_cut("X", 0.0, DOCK_Z, mm_r - 3.5, 2.2, 4.0, "背面M4中心过孔")
+    pb.cyl_cut("X", 0.0, DOCK_Z, mm_r - 0.05, MAGNET_R + 0.15, MAGNET_DEPTH + 1.0, "台顶Ø34.3电磁铁嵌入沉孔")
     pb.set_color("#426176")
-    pb.set_props("MF-057", "后磁头闭口摆臂 (±30°)", "PETG", "3D打印 (0支撑)", sub9)
+    pb.set_props("MF-057", "后磁头闭口一体摆臂 (外凸四棱台 ±30°)", "PETG", "3D打印", sub9)
     pb.save_and_close(p_rhead)
 
     p_bush = reg("MF-058", "后磁头耐磨衬套_Ø8×Ø6×13", "无油铜套/POM", "外购标准件", sub9, 1)
@@ -1239,9 +1227,8 @@ def build_a08_a09(ctx: SWContext) -> tuple[Path, Path]:
     asm9.add(p_pin, PIVOT_X, 0.0, 0.0, 0.0)
     asm9.add(p_eclip, PIVOT_X, 0.0, DOCK_Z - 13.55, 0.0)
     asm9.add(p_mag, -90.0 - mm_r, 0.0, DOCK_Z, 180.0)
-    asm9.add(p_col, -90.0 - mm_r, 0.0, DOCK_Z, 180.0)
     for across in (-14.5, 14.5):
-        for bz in (289.0, 301.5):
+        for bz in (289.0, 301.0):
             asm9.add(p_bolt, -90.0, -across, bz, 180.0)
     path_a09 = asm9.save_and_close(SUBASM_DIR / f"{sub9}.SLDASM")
 
