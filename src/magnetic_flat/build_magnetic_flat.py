@@ -763,14 +763,14 @@ def build_docks(base):
             add_magnet_only(base, transform, side, face_station, "dock")
 
         elif side == "前":
-            # Monolithic Front Closed-Box Arm + 4-Sided Female Frustum Cavity (Z=270.2..319.8, clears battery & hatch!)
+            # Monolithic Front Closed-Box Arm + Deep 15.0 mm 4-Sided Female Frustum Cavity (Z=270.2..319.8!)
             u_back = magnet_mount - 2.0   # 50.0 mm
-            u_lip = face_station + 8.4    # 78.4 mm (8.4 mm deep receiving cavity, 0.6 mm shy of rear 9.0 mm frustum base!)
+            u_lip = face_station + 15.0   # 85.0 mm (15.0 mm deep receiving cavity, 1.0 mm shy of rear 16.0 mm frustum base!)
             stem = box(5.0, -10.0, DOCK_Z - 11.0, u_back - 5.0, 20.0, 22.0)
             head_taper = _frustum_x(42.0, 11.0, u_back, 24.8)
             cavity_outer = box(u_back, -24.8, DOCK_Z - 24.8, u_lip - u_back, 49.6, 49.6)
-            # 4-sided tapered receiving cavity (floor 39.2x39.2 at u=70.0 -> mouth 45.2x45.2 at u=78.4, 0.40 mm clearance!)
-            cavity_cut = _frustum_x(face_station - 0.1, 19.6, u_lip + 0.4, 22.75)
+            # 15.0 mm deep 4-sided tapered receiving cavity (floor 38.8x38.8 at u=70 -> mouth 45.6x45.6 at u=85, 0.40 mm clearance!)
+            cavity_cut = _frustum_x(face_station - 0.1, 19.4, u_lip + 0.4, 22.9)
             mag_pocket = cyl((magnet_mount - 0.05, 0, DOCK_Z), base.X, MAGNET_RADIUS + 0.15, MAGNET_DEPTH + 1.0)
             axial_bore = cyl((-0.5, 0, DOCK_Z), base.X, 4.0, magnet_mount - 3.5)
             m4_hole = cyl((magnet_mount - 5.0, 0, DOCK_Z), base.X, 2.2, 6.0)
@@ -786,7 +786,7 @@ def build_docks(base):
             add_magnet_only(base, transform, side, face_station, "dock")
 
         else:
-            # Rear Fixed Fork Bracket + Monolithic ±30-deg Swivel Head with 4-Sided Male Frustum!
+            # Rear Fixed Fork Bracket + Monolithic ±30-deg Swivel Head with Deep 16.0 mm 4-Sided Male Frustum!
             pivot = abs(PIVOT_X) - abs(x)
             stem = box(5.0, -10.0, DOCK_Z - 12.0, pivot - 19.0, 20.0, 24.0)
             ears = []
@@ -803,11 +803,11 @@ def build_docks(base):
             base.add("dock", "后电磁连接闭口支臂 · 固定叉耳与±30°限位", transform(bracket), ARM)
 
             swivel_z = DOCK_Z - 6.5
-            u_back = magnet_mount - 2.0   # 50.0 mm (2.0 mm behind magnet rear, clears fork ears at u=48.0!)
-            u_fbase = face_station - 9.4  # 60.6 mm (9.0 mm tall male frustum up to u=69.6!)
+            u_back = magnet_mount - 2.0    # 50.0 mm (clears fork ears at u=48.0!)
+            u_fbase = face_station - 16.4  # 53.6 mm (16.0 mm deep male frustum up to u=69.6!)
             stop_tooth = box(pivot - 12.2, -2.5, swivel_z, 4.2, 5.0, 13.0)
-            rear_backing = box(u_back, -22.4, DOCK_Z - 22.4, u_fbase - u_back, 44.8, 44.8)
-            male_frustum = _frustum_x(u_fbase, 22.4, face_station - 0.4, 19.2)
+            rear_backing = box(u_back, -22.6, DOCK_Z - 22.6, u_fbase - u_back, 45.2, 45.2)
+            male_frustum = _frustum_x(u_fbase, 22.6, face_station - 0.4, 19.0)
             head = fuse(
                 cyl((pivot, 0, swivel_z), base.Z, 9.2, 13.0),
                 stop_tooth,

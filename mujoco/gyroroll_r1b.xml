@@ -67,7 +67,7 @@
   <worldbody>
     <body name="chassis" pos="0 0 0">
       <freejoint name="root"/>
-      <inertial pos="0.002529 0.000409 0.270215" mass="3.527850" fullinertia="2.74220221e-02 2.84452881e-02 2.41087993e-02 -9.57334039e-06 -1.45242655e-03 -1.26331363e-05"/>
+      <inertial pos="0.002756 0.000409 0.270245" mass="3.532648" fullinertia="2.74277561e-02 2.85836764e-02 2.42448090e-02 -9.24512663e-06 -1.47030138e-03 -1.25894459e-05"/>
 
       <!-- Visual meshes -->
       <geom name="vis_chassis_frame" class="visual" mesh="m_chassis_frame" material="mat_frame"/>
@@ -132,7 +132,7 @@
       <body name="rear_head" pos="-0.128000 0.000000 0.292500">
         <joint name="rear_head_joint" type="hinge" axis="0 0 1"
                limited="true" range="-0.523599 0.523599" damping="0.01" frictionloss="0.005"/>
-        <inertial pos="-0.021277 0.000000 -0.000000" mass="0.112650" fullinertia="2.22842031e-05 1.72959203e-05 1.73218493e-05 -7.99860148e-15 1.31381119e-13 1.50284313e-17"/>
+        <inertial pos="-0.021219 0.000000 -0.000000" mass="0.110742" fullinertia="2.11489935e-05 1.67003200e-05 1.67262490e-05 -8.03556302e-15 1.27248404e-13 -1.96225327e-17"/>
         <geom name="vis_rear_head_arm" class="visual" mesh="m_rear_head_arm" material="mat_dock"/>
         <geom name="vis_rear_head_magnet" class="visual" mesh="m_rear_head_magnet" material="mat_magnet"/>
         <geom name="col_rear_head" class="collision_chassis" type="box" pos="-0.016 0 0" size="0.018 0.024 0.020"/>
