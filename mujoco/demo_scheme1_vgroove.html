@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans, system-ui, sans-serif);
+    color: var(--foreground, #e6edf3);
+    font-size: 12px;
+  }
+  .panel {
+    background: var(--card, #161b22);
+    border: 1px solid var(--border, #30363d);
+    border-radius: var(--radius, 8px);
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+  }
+  button {
+    background: var(--primary, #3b82f6);
+    color: var(--primary-foreground, #ffffff);
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.sec {
+    background: var(--secondary, #21262d);
+    color: var(--foreground, #e6edf3);
+    border: 1px solid var(--border, #30363d);
+  }
+  button.active {
+    background: var(--warning, #d97706);
+    color: #fff;
+  }
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1 1 180px;
+  }
+  .ctrl-group label {
+    white-space: nowrap;
+    color: var(--muted-foreground, #8b949e);
+  }
+  .ctrl-group input[type="range"] {
+    flex: 1;
+    accent-color: var(--primary, #3b82f6);
+  }
+  .val {
+    font-family: var(--font-mono, monospace);
+    min-width: 56px;
+    text-align: right;
+    color: var(--foreground, #e6edf3);
+  }
+  .status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border, #30363d);
+    font-size: 12px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 11px;
+  }
+  .views {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 10px;
+  }
+  @media (max-width: 560px) { .views { grid-template-columns: 1fr; } }
+  .view-card {
+    background: var(--card, #161b22);
+    border: 1px solid var(--border, #30363d);
+    border-radius: var(--radius, 8px);
+    overflow: hidden;
+  }
+  .view-hdr {
+    padding: 7px 10px;
+    font-weight: 600;
+    font-size: 12px;
+    border-bottom: 1px solid var(--border, #30363d);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .view-hdr span.hint {
+    font-weight: 400;
+    font-size: 11px;
+    color: var(--muted-foreground, #8b949e);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 220px;
+  }
+  .full-span {
+    grid-column: 1 / -1;
+  }
+  .full-span canvas {
+    height: 175px;
+  }
+</style>
+</head>
+<body>
+  <div class="panel">
+    <div class="controls">
+      <button id="btnPlay">暂停演示</button>
+      <button id="btnShear" class="sec">叠加 50N 竖向剪力</button>
+      <div class="ctrl-group">
+        <label>相对前移 ΔX:</label>
+        <input id="slX" type="range" min="-85" max="85" step="0.5" value="0">
+        <span id="valX" class="val">0.0 mm</span>
+      </div>
+      <div class="ctrl-group">
+        <label>初始高度差 ΔZ:</label>
+        <input id="slZ" type="range" min="-5.0" max="5.0" step="0.2" value="3.6">
+        <span id="valZ" class="val">+3.6 mm</span>
+      </div>
+    </div>
+    <div class="status-bar">
+      <div>当前阶段：<span id="phaseBadge" class="badge">电磁吸合锁紧</span></div>
+      <div id="infoText" style="color:var(--muted-foreground,#8b949e)">零侧移：仅靠 +X 滚轮前移即可滑入锁紧与滑出解耦</div>
+    </div>
+  </div>
+
+  <div class="views">
+    <div class="view-card">
+      <div class="view-hdr">① 俯视图 (XY) <span class="hint">纯 +X 切向滑入/滑出（零 Y 侧移）</span></div>
+      <canvas id="cvXY" width="420" height="220"></canvas>
+    </div>
+    <div class="view-card">
+      <div class="view-hdr">② 端面咬合剖视 (YZ) <span class="hint">同一打印件：左正装/右倒装 180°</span></div>
+      <canvas id="cvYZ" width="310" height="220"></canvas>
+    </div>
+    <div class="view-card full-span">
+      <div class="view-hdr">③ 侧面导引视图 (XZ) <span class="hint">前后 30° 喇叭坡自动纠正 ±5 mm 高度偏差，Z≤313.7 mm 不挡前舱</span></div>
+      <canvas id="cvXZ" width="720" height="175"></canvas>
+    </div>
+  </div>
+
+<script>
+const slX = document.getElementById('slX');
+const slZ = document.getElementById('slZ');
+const valX = document.getElementById('valX');
+const valZ = document.getElementById('valZ');
+const btnPlay = document.getElementById('btnPlay');
+const btnShear = document.getElementById('btnShear');
+const phaseBadge = document.getElementById('phaseBadge');
+const infoText = document.getElementById('infoText');
+
+const cvXY = document.getElementById('cvXY').getContext('2d');
+const cvYZ = document.getElementById('cvYZ').getContext('2d');
+const cvXZ = document.getElementById('cvXZ').getContext('2d');
+
+let playing = true;
+let showShear = true;
+let tPhase = 0.0; // 0..1 continuous cycle
+btnShear.classList.add('active');
+
+btnPlay.onclick = () => {
+  playing = !playing;
+  btnPlay.textContent = playing ? '暂停演示' : '播放演示';
+};
+btnShear.onclick = () => {
+  showShear = !showShear;
+  btnShear.classList.toggle('active', showShear);
+  draw();
+};
+slX.oninput = () => { playing = false; btnPlay.textContent = '播放演示'; draw(); };
+slZ.oninput = () => { draw(); };
+
+function computeState(dx, dzInit) {
+  // Horizontal V-rail length L = 44 mm (half = 22 mm), lead-in ramp = 10 mm on each end
+  const absX = Math.abs(dx);
+  let engage = 0; // 0 = separate, 0..1 = funnel guidance, 1 = fully engaged
+  if (absX >= 44) engage = 0;
+  else if (absX > 24) engage = (44 - absX) / 20;
+  else engage = 1;
+
+  // Smooth auto-centering of height mismatch by the 30-deg lead-in V-ramps
+  const dzActual = dzInit * (1 - Math.pow(engage, 1.35));
+  // Electromagnet latches when aligned within +-5 mm in X (and turns off for undock when dx > 6)
+  const latched = absX <= 5.5;
+  let phase = '', color = '', desc = '';
+  if (dx < -44) {
+    phase = '1. 切向接近 (+X 前进)';
+    color = '#3b82f6';
+    desc = '机器B沿+X前进擦肩靠近，无需任何Y向侧移';
+  } else if (dx <= -5.5) {
+    phase = '2. 30°喇叭口自动导正';
+    color = '#d97706';
+    desc = `水平V型导坡自动消除 ΔZ=${dzInit.toFixed(1)}mm 偏差 → 当前残余 ${dzActual.toFixed(2)}mm`;
+  } else if (latched) {
+    phase = '3. 24V通电磁吸 + V槽机械抗剪';
+    color = '#10b981';
+    desc = 'P34/18提供法向压紧力，上下双V槽100%硬扛竖向剪力';
+  } else if (dx <= 44) {
+    phase = '4. 断电顺槽滑出解耦 (+X)';
+    color = '#8b5cf6';
+    desc = '切断24V后机器B继续沿+X前开，顺水平通槽丝滑脱离、绝不卡销';
+  } else {
+    phase = '5. 完全分离';
+    color = '#64748b';
+    desc = '已完成无侧移自动分离，可自由机动';
+  }
+  return { dx, dzInit, dzActual, engage, latched, phase, color, desc };
+}
+
+function drawXY(st) {
+  const c = cvXY, W = 420, H = 220;
+  c.clearRect(0, 0, W, H);
+  // Background grid
+  c.strokeStyle = 'rgba(148,163,184,0.12)';
+  c.lineWidth = 1;
+  for (let x = 0; x < W; x += 28) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+  for (let y = 0; y < H; y += 28) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+
+  const cx = W * 0.5, cy = H * 0.5;
+  const sc = 1.35; // px per mm
+
+  // Robot A (top, stationary) at Y = -46 mm visual offset
+  const aX = cx, aY = cy - 48;
+  // Robot B (bottom, moving strictly along +X!)
+  const bX = cx + st.dx * sc, bY = cy + 48;
+
+  // Draw mating line
+  c.setLineDash([4, 4]);
+  c.strokeStyle = 'rgba(148,163,184,0.35)';
+  c.beginPath(); c.moveTo(20, cy); c.lineTo(W - 20, cy); c.stroke();
+  c.setLineDash([]);
+
+  // Robot A body + Right dock arm
+  c.fillStyle = '#334e68';
+  c.strokeStyle = '#627d98';
+  c.lineWidth = 1.5;
+  c.beginPath(); c.roundRect(aX - 58, aY - 36, 116, 48, 8); c.fill(); c.stroke();
+  // Wheel indicator A
+  c.fillStyle = '#1e293b';
+  c.fillRect(aX - 24, aY - 19, 48, 14);
+  c.fillStyle = '#cbd5e1'; c.font = 'bold 11px sans-serif';
+  c.fillText('机器人 A (原地平衡)', aX - 48, aY - 22);
+
+  // Robot A Right dock arm + P34/18 + Horizontal V-rail (facing +Y down)
+  c.fillStyle = '#486581';
+  c.fillRect(aX - 10, aY + 12, 20, 22);
+  // Horizontal V-rail collar (44 mm wide in X, chamfered ends!)
+  c.fillStyle = '#52738c';
+  c.beginPath();
+  c.moveTo(aX - 22 * sc, cy - 14);
+  c.lineTo(aX + 22 * sc, cy - 14);
+  c.lineTo(aX + 18 * sc, cy - 1);
+  c.lineTo(aX - 18 * sc, cy - 1);
+  c.closePath(); c.fill(); c.stroke();
+  // Magnet face A
+  c.fillStyle = st.latched ? '#38bdf8' : '#94a3b8';
+  c.fillRect(aX - 17 * sc, cy - 4, 34 * sc, 3.5);
+
+  // Robot B body + Left dock arm (strictly moving along +X!)
+  c.fillStyle = '#2b5968';
+  c.strokeStyle = '#5694a8';
+  c.beginPath(); c.roundRect(bX - 58, bY - 12, 116, 48, 8); c.fill(); c.stroke();
+  c.fillStyle = '#1e293b';
+  c.fillRect(bX - 24, bY + 5, 48, 14);
+  c.fillStyle = '#e2e8f0'; c.font = 'bold 11px sans-serif';
+  c.fillText('机器人 B (纯+X滚动)', bX - 50, bY + 30);
+
+  // Robot B Left dock arm + Horizontal V-rail (facing -Y up)
+  c.fillStyle = '#486581';
+  c.fillRect(bX - 10, bY - 34, 20, 22);
+  c.fillStyle = '#6088a3';
+  c.beginPath();
+  c.moveTo(bX - 22 * sc, cy + 14);
+  c.lineTo(bX + 22 * sc, cy + 14);
+  c.lineTo(bX + 18 * sc, cy + 1);
+  c.lineTo(bX - 18 * sc, cy + 1);
+  c.closePath(); c.fill(); c.stroke();
+  // Magnet face B
+  c.fillStyle = st.latched ? '#38bdf8' : '#94a3b8';
+  c.fillRect(bX - 17 * sc, cy + 0.5, 34 * sc, 3.5);
+
+  // Direction arrow on Robot B
+  c.strokeStyle = '#38bdf8'; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(bX - 26, bY + 12); c.lineTo(bX + 26, bY + 12); c.stroke();
+  c.beginPath(); c.moveTo(bX + 20, bY + 8); c.lineTo(bX + 28, bY + 12); c.lineTo(bX + 20, bY + 16); c.stroke();
+
+  // Magnetic flux glow when latched
+  if (st.latched) {
+    c.strokeStyle = 'rgba(56,189,248,0.85)';
+    c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(aX - 18, cy); c.lineTo(aX + 18, cy); c.stroke();
+    c.fillStyle = '#38bdf8'; c.font = 'bold 11px sans-serif';
+    c.fillText('⚡ 24V 吸合', aX + 34, cy - 6);
+  }
+}
+
+function drawYZ(st) {
+  const c = cvYZ, W = 310, H = 220;
+  c.clearRect(0, 0, W, H);
+  const cx = W * 0.5, cy = H * 0.52;
+  const sc = 3.2; // px per mm
+
+  // Effective lateral gap in YZ projection (shows approach/engaged state clearly)
+  const gap = 0.8 + (1 - st.engage) * 5.0; // mm visual separation when not overlapped in X
+  const dz = st.dzActual;
+
+  // Left side = Robot A (Right dock: Top=Female V-groove, Bottom=Male V-tongue)
+  const ax = cx - gap * sc;
+  // Magnet A (Ø34 x 18)
+  c.fillStyle = '#3c444d'; c.strokeStyle = '#64748b'; c.lineWidth = 1.2;
+  c.fillRect(ax - 18 * sc, cy - 17 * sc, 18 * sc, 34 * sc);
+  c.strokeRect(ax - 18 * sc, cy - 17 * sc, 18 * sc, 34 * sc);
+  c.fillStyle = st.latched ? '#38bdf8' : '#cbd5e1';
+  c.fillRect(ax - 2 * sc, cy - 17 * sc, 2 * sc, 34 * sc);
+
+  // Collar A (Top Female V-groove + Bottom Male V-tongue)
+  c.fillStyle = '#52738c'; c.strokeStyle = '#93c5fd'; c.lineWidth = 1.3;
+  // Top rib A (Female V-groove: Z from +17 to +24.5, recessed V)
+  c.beginPath();
+  c.moveTo(ax - 18 * sc, cy - 17 * sc);
+  c.lineTo(ax - 18 * sc, cy - 24.5 * sc);
+  c.lineTo(ax - 0.5 * sc, cy - 24.5 * sc);
+  c.lineTo(ax - 0.5 * sc, cy - 23.2 * sc);
+  c.lineTo(ax - 4.2 * sc, cy - 20.5 * sc);
+  c.lineTo(ax - 0.5 * sc, cy - 17.8 * sc);
+  c.lineTo(ax - 0.5 * sc, cy - 17 * sc);
+  c.closePath(); c.fill(); c.stroke();
+
+  // Bottom rib A (Male V-tongue protruding +3.5 mm!)
+  c.beginPath();
+  c.moveTo(ax - 18 * sc, cy + 17 * sc);
+  c.lineTo(ax - 18 * sc, cy + 24.5 * sc);
+  c.lineTo(ax - 0.5 * sc, cy + 24.5 * sc);
+  c.lineTo(ax - 0.5 * sc, cy + 23.0 * sc);
+  c.lineTo(ax + 3.2 * sc, cy + 20.5 * sc);
+  c.lineTo(ax - 0.5 * sc, cy + 18.0 * sc);
+  c.lineTo(ax - 0.5 * sc, cy + 17 * sc);
+  c.closePath(); c.fill(); c.stroke();
+
+  // Right side = Robot B (Left dock: SAME part rotated 180 deg -> Top=Male V-tongue, Bottom=Female V-groove!)
+  const bx = cx + gap * sc;
+  const bcy = cy - dz * sc; // +dz means B is higher -> lower canvas y
+  c.fillStyle = '#3c444d'; c.strokeStyle = '#64748b';
+  c.fillRect(bx, bcy - 17 * sc, 18 * sc, 34 * sc);
+  c.strokeRect(bx, bcy - 17 * sc, 18 * sc, 34 * sc);
+  c.fillStyle = st.latched ? '#38bdf8' : '#cbd5e1';
+  c.fillRect(bx, bcy - 17 * sc, 2 * sc, 34 * sc);
+
+  // Collar B (Top Male V-tongue, Bottom Female V-groove)
+  c.fillStyle = '#6088a3'; c.strokeStyle = '#7dd3fc';
+  // Top rib B (Male V-tongue protruding -3.5 mm left into A's Top Female V-groove!)
+  c.beginPath();
+  c.moveTo(bx + 18 * sc, bcy - 17 * sc);
+  c.lineTo(bx + 18 * sc, bcy - 24.5 * sc);
+  c.lineTo(bx + 0.5 * sc, bcy - 24.5 * sc);
+  c.lineTo(bx + 0.5 * sc, bcy - 23.0 * sc);
+  c.lineTo(bx - 3.2 * sc, bcy - 20.5 * sc);
+  c.lineTo(bx + 0.5 * sc, bcy - 18.0 * sc);
+  c.lineTo(bx + 0.5 * sc, bcy - 17 * sc);
+  c.closePath(); c.fill(); c.stroke();
+
+  // Bottom rib B (Female V-groove mating with A's Bottom Male V-tongue!)
+  c.beginPath();
+  c.moveTo(bx + 18 * sc, bcy + 17 * sc);
+  c.lineTo(bx + 18 * sc, bcy + 24.5 * sc);
+  c.lineTo(bx + 0.5 * sc, bcy + 24.5 * sc);
+  c.lineTo(bx + 0.5 * sc, bcy + 23.2 * sc);
+  c.lineTo(bx + 4.2 * sc, bcy + 20.5 * sc);
+  c.lineTo(bx + 0.5 * sc, bcy + 17.8 * sc);
+  c.lineTo(bx + 0.5 * sc, bcy + 17 * sc);
+  c.closePath(); c.fill(); c.stroke();
+
+  // Labels
+  c.fillStyle = '#e2e8f0'; c.font = 'bold 11px sans-serif';
+  c.fillText('A 右磁座', ax - 54, cy + 4);
+  c.fillText('B 左磁座', bx + 8, bcy + 4);
+
+  // Force arrows when shear load enabled & engaged
+  if (showShear && st.engage > 0.7) {
+    // Vertical shear load on B (amber downward)
+    c.strokeStyle = '#f59e0b'; c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(bx + 36, bcy - 26); c.lineTo(bx + 36, bcy + 24); c.stroke();
+    c.beginPath(); c.moveTo(bx + 31, bcy + 16); c.lineTo(bx + 36, bcy + 25); c.lineTo(bx + 41, bcy + 16); c.stroke();
+    c.fillStyle = '#fbbf24'; c.font = 'bold 11px sans-serif';
+    c.fillText('50N 剪力', bx + 20, bcy - 30);
+    // Mechanical shear lock highlight at V-ribs
+    c.fillStyle = '#f59e0b';
+    c.beginPath(); c.arc(cx, cy - 20.5 * sc, 4, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(cx, cy + 20.5 * sc, 4, 0, Math.PI * 2); c.fill();
+    c.fillText('双V槽硬抗剪', cx - 34, 16);
+  }
+}
+
+function drawXZ(st) {
+  const c = cvXZ, W = 720, H = 175;
+  c.clearRect(0, 0, W, H);
+  const cx = W * 0.5, cy = H * 0.54;
+  const sc = 2.6;
+
+  // Storage clearance line Z = 314 mm (top of collar trimmed to Z = 313.7 mm -> +18.7 mm above dock center)
+  const z314 = cy - 25.5 * sc;
+  c.setLineDash([5, 4]);
+  c.strokeStyle = 'rgba(248,113,113,0.55)';
+  c.beginPath(); c.moveTo(20, z314); c.lineTo(W - 20, z314); c.stroke();
+  c.setLineDash([]);
+  c.fillStyle = '#f87171'; c.font = '11px sans-serif';
+  c.textAlign = 'right';
+  c.fillText('前储物舱通道下沿 Z=314 mm（止口削平不遮挡）', W - 22, z314 - 5);
+  c.textAlign = 'left';
+
+  // Robot A (Stationary): Top Female V-groove with 30-deg entry/exit flared ramps!
+  const ax = cx;
+  // Magnet A circle
+  c.fillStyle = 'rgba(74,85,94,0.45)'; c.strokeStyle = '#64748b'; c.lineWidth = 1.3;
+  c.beginPath(); c.arc(ax, cy, 17 * sc, 0, Math.PI * 2); c.fill(); c.stroke();
+
+  // A's Top Female V-groove rail (wider mouth at +-22 mm flaring to +-14 mm straight channel)
+  c.fillStyle = 'rgba(82,115,140,0.85)'; c.strokeStyle = '#93c5fd';
+  // Upper flange of female groove
+  c.beginPath();
+  c.moveTo(ax - 22 * sc, cy - 24.5 * sc);
+  c.lineTo(ax + 22 * sc, cy - 24.5 * sc);
+  c.lineTo(ax + 22 * sc, cy - 23.0 * sc);
+  c.lineTo(ax + 13 * sc, cy - 21.8 * sc);
+  c.lineTo(ax - 13 * sc, cy - 21.8 * sc);
+  c.lineTo(ax - 22 * sc, cy - 23.0 * sc);
+  c.closePath(); c.fill(); c.stroke();
+  // Lower flange of female groove
+  c.beginPath();
+  c.moveTo(ax - 22 * sc, cy - 17.0 * sc);
+  c.lineTo(ax + 22 * sc, cy - 17.0 * sc);
+  c.lineTo(ax + 22 * sc, cy - 18.0 * sc);
+  c.lineTo(ax + 13 * sc, cy - 19.2 * sc);
+  c.lineTo(ax - 13 * sc, cy - 19.2 * sc);
+  c.lineTo(ax - 22 * sc, cy - 18.0 * sc);
+  c.closePath(); c.fill(); c.stroke();
+
+  // Robot B (Moving along +X): Top Male V-tongue with tapered nose/tail!
+  const bx = cx + st.dx * sc;
+  const bcy = cy - st.dzActual * sc;
+  // Dashed ghost of B magnet
+  c.setLineDash([3, 3]);
+  c.strokeStyle = st.latched ? '#38bdf8' : '#7dd3fc';
+  c.lineWidth = st.latched ? 2.2 : 1.3;
+  c.beginPath(); c.arc(bx, bcy, 17 * sc, 0, Math.PI * 2); c.stroke();
+  c.setLineDash([]);
+
+  // B's Male V-tongue bar (tapered both ends so it slides IN from -X and OUT to +X!)
+  c.fillStyle = 'rgba(245,158,11,0.88)'; c.strokeStyle = '#fde68a'; c.lineWidth = 1.5;
+  c.beginPath();
+  c.moveTo(bx - 21 * sc, bcy - 20.5 * sc);
+  c.lineTo(bx - 13 * sc, bcy - 21.6 * sc);
+  c.lineTo(bx + 13 * sc, bcy - 21.6 * sc);
+  c.lineTo(bx + 21 * sc, bcy - 20.5 * sc);
+  c.lineTo(bx + 13 * sc, bcy - 19.4 * sc);
+  c.lineTo(bx - 13 * sc, bcy - 19.4 * sc);
+  c.closePath(); c.fill(); c.stroke();
+
+  // Centerline & labels
+  c.fillStyle = '#cbd5e1'; c.font = '11px sans-serif';
+  c.textAlign = 'center';
+  c.fillText('A 固定母V槽 (前后双30°导引喇叭口)', ax, cy + 26 * sc);
+  c.fillStyle = '#fde68a'; c.font = 'bold 11px sans-serif';
+  c.fillText('B 公V滑舌', bx, bcy + 4);
+  c.textAlign = 'left';
+}
+
+function draw() {
+  const dx = parseFloat(slX.value);
+  const dz = parseFloat(slZ.value);
+  valX.textContent = (dx >= 0 ? '+' : '') + dx.toFixed(1) + ' mm';
+  valZ.textContent = (dz >= 0 ? '+' : '') + dz.toFixed(1) + ' mm';
+  const st = computeState(dx, dz);
+  phaseBadge.textContent = st.phase;
+  phaseBadge.style.background = st.color;
+  phaseBadge.style.color = '#fff';
+  infoText.textContent = st.desc;
+  drawXY(st);
+  drawYZ(st);
+  drawXZ(st);
+}
+
+let lastTs = 0;
+function tick(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  if (playing) {
+    // 10-second loop: -85 -> 0 (pause 2.2s while latched!) -> +85
+    tPhase = (tPhase + dt / 9.5) % 1.0;
+    let dx;
+    if (tPhase < 0.38) {
+      dx = -85 + (tPhase / 0.38) * 85;
+    } else if (tPhase < 0.62) {
+      dx = 0;
+    } else {
+      dx = ((tPhase - 0.62) / 0.38) * 85;
+    }
+    slX.value = dx.toFixed(1);
+    draw();
+  }
+  requestAnimationFrame(tick);
+}
+
+draw();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

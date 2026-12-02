@@ -1,32 +1,32 @@
 {
-  "mass_kg_mujoco": 5.744527,
-  "mass_kg_cad": 5.744528,
+  "mass_kg_mujoco": 5.77298,
+  "mass_kg_cad": 5.772981,
   "com_mm_mujoco": [
-    -0.892,
-    -0.353,
-    216.903
+    -0.907,
+    -0.351,
+    216.873
   ],
   "com_mm_cad": [
-    -0.892,
-    -0.353,
-    216.903
+    -0.907,
+    -0.351,
+    216.873
   ],
-  "max_inertia_tensor_error_kg_m2": 1.1670630568894058e-07,
-  "pitch_omega_np_mujoco_rad_s": 8.7437,
+  "max_inertia_tensor_error_kg_m2": 7.496061707153775e-08,
+  "pitch_omega_np_mujoco_rad_s": 8.7521,
   "pitch_omega_np_analytical_rad_s": 9.363,
-  "pitch_omega_error_pct": -6.61,
-  "roll_omega_nr_mujoco_rad_s": 5.9207,
+  "pitch_omega_error_pct": -6.52,
+  "roll_omega_nr_mujoco_rad_s": 5.9206,
   "roll_omega_nr_analytical_rad_s": 5.65,
   "roll_omega_error_pct": 4.79,
   "lqr_3d_balance_pass": true,
-  "lqr_final_pitch_deg": 0.3462,
-  "lqr_final_roll_deg": -0.0932,
+  "lqr_final_pitch_deg": 0.3499,
+  "lqr_final_roll_deg": -0.0928,
   "lqr_peak_dd9015_torque_Nm": 0.502,
   "lqr_peak_m6c12_torque_Nm": 1.6,
   "max_belt_constraint_err_rad": {
-    "wheel_3to1": 3.344514891835855e-05,
-    "flywheel_left_2to1": 6.246778462945524e-05,
-    "flywheel_right_2to1": 6.246926782053908e-05
+    "wheel_3to1": 3.346636869484224e-05,
+    "flywheel_left_2to1": 6.246780587015888e-05,
+    "flywheel_right_2to1": 6.24692890998993e-05
   },
   "preview_rendered": true
 }

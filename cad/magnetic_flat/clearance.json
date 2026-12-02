@@ -19,6 +19,8 @@
   "front_storage_approach_interferences": [],
   "mated_robot_interferences": {
     "side_by_side": [],
+    "side_by_side_slide_in": [],
+    "side_by_side_slide_out": [],
     "front_to_rear_-30": [],
     "front_to_rear_+0": [],
     "front_to_rear_+30": []

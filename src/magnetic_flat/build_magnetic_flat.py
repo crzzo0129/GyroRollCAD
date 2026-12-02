@@ -503,11 +503,14 @@ def install_dock_anchors(base):
                 box(bx, rise_y, base.LOWER_SUPPORT_TOP, dx, 8.0, base.FLY_BEAM_TOP - base.LOWER_SUPPORT_TOP),
                 loc_boss,
             )
+            cbore_y = rise_y - 0.1 if side_lbl == "左" else rise_y + 4.4
             step = cut(
                 step,
                 *[cyl((bolt_x, shaft_y + offset, base.LOWER_SUPPORT_TOP - 11.0), base.Z, 1.25, 11.0)
                   for offset in (-20, 20)],
                 *[cyl((bolt_x, rise_y - 2.0, bz), base.Y, 2.15, 12.0) for bz in (174.5, 184.5)],
+                # Flush Ø7.4 x 3.7 mm counterbore so M4x16 socket head sits flush at Y=+-63 (clears flywheel pillow block!)
+                *[cyl((bolt_x, cbore_y, bz), base.Y, 3.7, 3.7) for bz in (174.5, 184.5)],
             )
             fly_outer_brackets.append((f"M4_{side_lbl}{tag}飞轮外伸加厚托架 10×11mm", step))
 
@@ -540,6 +543,16 @@ def install_dock_anchors(base):
                 new_parts.append(("frame", "M5_DD9015一体化滑动电机座", dd_mount_mod, "#527696"))
                 for b_name, b_shape in fly_outer_brackets:
                     new_parts.append(("frame", b_name, b_shape, "#4b6f8c"))
+                # 8x M4x16 flush-counterbored sandwich socket-head bolts clamping M4 brackets + M1 forks + M2/M3 bridges
+                for bolt_x, tag in ((-39.0, "后"), (28.5, "前")):
+                    for side_lbl, shank_y0, head_y0 in (("左", -59.5, -63.0), ("右", 43.5, 59.5)):
+                        pair = []
+                        for bz in (174.5, 184.5):
+                            pair.append(fuse(
+                                cyl((bolt_x, shank_y0, bz), base.Y, 2.0, 16.0),
+                                cyl((bolt_x, head_y0, bz), base.Y, 3.5, 3.5),
+                            ))
+                        new_parts.append(("frame", f"{side_lbl}{tag}跨桥 M4×16 沉头三明治紧固件", base.compound(pair), "#8296a2"))
                 modules_inserted = True
             continue
         new_parts.append((group, name, shape, color))
@@ -580,8 +593,32 @@ def add_mosfet_driver_board(base):
              box(-31.0, 59.6, 244.0, 62.0, 11.5, 38.0), "#3f5b69")
 
 
+def _poly_prism_z(pts_uv, z0, dz):
+    wire = BRepBuilderAPI_MakeWire()
+    n = len(pts_uv)
+    for i in range(n):
+        p1 = gp_Pnt(pts_uv[i][0], pts_uv[i][1], z0)
+        p2 = gp_Pnt(pts_uv[(i + 1) % n][0], pts_uv[(i + 1) % n][1], z0)
+        wire.Add(BRepBuilderAPI_MakeEdge(p1, p2).Edge())
+    return BRepPrimAPI_MakePrism(BRepBuilderAPI_MakeFace(wire.Wire()).Face(), gp_Vec(0, 0, dz)).Shape()
+
+
+def _poly_prism_x(pts_vz, x0, dx):
+    wire = BRepBuilderAPI_MakeWire()
+    n = len(pts_vz)
+    for i in range(n):
+        p1 = gp_Pnt(x0, pts_vz[i][0], pts_vz[i][1])
+        p2 = gp_Pnt(x0, pts_vz[(i + 1) % n][0], pts_vz[(i + 1) % n][1])
+        wire.Add(BRepBuilderAPI_MakeEdge(p1, p2).Edge())
+    return BRepPrimAPI_MakePrism(BRepBuilderAPI_MakeFace(wire.Wire()).Face(), gp_Vec(dx, 0, 0)).Shape()
+
+
 def add_magnet_with_shear_collar(base, transform, side, front_station, group):
-    """Add P34/18 (Ø34x18) electromagnet + axially/rotationally locked hermaphroditic anti-shear collar."""
+    """Add P34/18 (Ø34x18) electromagnet + anti-shear collar.
+    - Front/Rear (±X): 45-deg self-aligning funnel conical pin collar (direct X-axis mate).
+    - Left/Right (±Y): Scheme 1 Horizontal X-Through Double V-Groove collar (pure +X tangential slide-in/out,
+      zero Y strafing; 1 identical 3D-printed part mounted upright on Left and 180-deg flipped on Right).
+    """
     box, cyl, cut, fuse, ring = base.box, base.cylinder, base.cut, base.fuse, base.ring
     axis = base.X
     x = front_station - MAGNET_DEPTH
@@ -595,46 +632,110 @@ def add_magnet_with_shear_collar(base, transform, side, front_station, group):
     center = cyl((face_x, 0, DOCK_Z), axis, 10.0, 1.4)
     isolation = ring((face_x, 0, DOCK_Z), axis, 12.6, 10.0, 1.10)
 
-    # Hermaphroditic anti-shear collar wrapping P34/18 + overlapping arm boss by 3.0 mm for axial/rotational lock
+    # Common base sleeve wrapping P34/18 + overlapping arm boss by 3.0 mm for axial/rotational lock
     collar_x0 = front_station - SHEAR_COLLAR_LEN  # magnet_mount - 3.0
     collar_ring = ring((collar_x0, 0, DOCK_Z), axis, SHEAR_COLLAR_OD_R, MAGNET_RADIUS + 0.15, SHEAR_COLLAR_LEN - 0.4)
-    # Rear retention sleeve overlapping boss (boss R=15.5, sleeve ID=15.7) + bottom anti-rotation key
     rear_sleeve = ring((collar_x0, 0, DOCK_Z), axis, SHEAR_COLLAR_OD_R, 15.7, 2.8)
     anti_rot_key = box(collar_x0, -2.5, DOCK_Z - 16.0, 2.8, 5.0, 2.5)
-    ear_len = 13.0
-    ear_x0 = front_station - ear_len
-    ear_r = 6.2
-    ear_pos = fuse(
-        box(ear_x0, MAGNET_RADIUS - 0.5, DOCK_Z - ear_r, ear_len - 0.4, SHEAR_EAR_Y - MAGNET_RADIUS + 0.5, 2 * ear_r),
-        cyl((ear_x0, SHEAR_EAR_Y, DOCK_Z), axis, ear_r, ear_len - 0.4),
-    )
-    ear_neg = fuse(
-        box(ear_x0, -SHEAR_EAR_Y, DOCK_Z - ear_r, ear_len - 0.4, SHEAR_EAR_Y - MAGNET_RADIUS + 0.5, 2 * ear_r),
-        cyl((ear_x0, -SHEAR_EAR_Y, DOCK_Z), axis, ear_r, ear_len - 0.4),
-    )
-    # Tapered male shear pin on +Y ear (protruding past front_station)
-    pin_ax = gp_Ax2(gp_Pnt(front_station - 0.4, SHEAR_EAR_Y, DOCK_Z), gp_Dir(1, 0, 0))
-    male_pin = BRepPrimAPI_MakeCone(pin_ax, SHEAR_PIN_R_BASE, SHEAR_PIN_R_TIP, SHEAR_PIN_PROTRUDE + 0.4).Shape()
-    # Female shear socket + 45-deg self-aligning funnel mouth on -Y ear (+-3.3 mm blind-mate capture window!)
-    female_bore = cyl((front_station - SHEAR_BORE_DEPTH, -SHEAR_EAR_Y, DOCK_Z), axis, SHEAR_BORE_R, SHEAR_BORE_DEPTH + 1.0)
-    funnel_depth = SHEAR_FUNNEL_R - SHEAR_BORE_R
-    funnel_ax = gp_Ax2(gp_Pnt(front_station - 0.4 - funnel_depth, -SHEAR_EAR_Y, DOCK_Z), gp_Dir(1, 0, 0))
-    female_funnel = BRepPrimAPI_MakeCone(funnel_ax, SHEAR_BORE_R, SHEAR_FUNNEL_R, funnel_depth + 0.5).Shape()
-    # Flat-top trim at Z = 313.7 mm so front storage approach (Z >= 314.0 mm) stays 100% unobstructed
-    top_trim = box(collar_x0 - 1.0, -32.0, 313.7, SHEAR_COLLAR_LEN + 2.0, 64.0, 10.0)
-    # 2x M3 radial lock screw holes at ±Y on rear retention sleeve (X = collar_x0 + 1.4)
     lock_hole = cyl((collar_x0 + 1.4, -22.0, DOCK_Z), base.Y, 1.6, 44.0)
-    collar = cut(
-        fuse(collar_ring, rear_sleeve, anti_rot_key, ear_pos, ear_neg, male_pin),
-        cyl((x - 0.05, 0, DOCK_Z), axis, MAGNET_RADIUS + 0.15, MAGNET_DEPTH + 1.0),
-        female_bore, female_funnel, top_trim, lock_hole,
-    )
+
+    if side in ("左", "右"):
+        # Scheme 1: Horizontal X-Through Double V-Groove Anti-Shear Collar (1 identical part: Left upright, Right rot_x=180)
+        rail_len = 42.0  # local v in [-21, +21] (global X along rolling direction)
+        u_back = front_station - 13.0
+        u_face = front_station - 0.4
+        z_top = DOCK_Z + 20.5
+        z_bot = DOCK_Z - 20.5
+
+        # Top rail: Male V-tongue protruding +3.0 mm past magnetic face (u_face -> front_station + 3.0)
+        male_profile = [
+            (u_back, z_top - 3.5),
+            (u_face, z_top - 3.5),
+            (u_face, z_top - 2.4),
+            (front_station + 3.0, z_top - 0.6),
+            (front_station + 3.0, z_top + 0.6),
+            (u_face, z_top + 2.4),
+            (u_face, z_top + 3.5),
+            (u_back, z_top + 3.5),
+        ]
+        top_male_rail = base.side_plate(male_profile, -rail_len / 2, rail_len)
+        # Tapered boat-prow nose on both +v and -v ends (|v| = 13..21) for snag-free +X slide-in & slide-out
+        nose_cut_pos = _poly_prism_z(
+            [(u_face, 21.0), (front_station + 3.6, 13.0), (front_station + 3.6, 22.0)],
+            z_top - 4.0, 8.0,
+        )
+        nose_cut_neg = _poly_prism_z(
+            [(u_face, -21.0), (front_station + 3.6, -22.0), (front_station + 3.6, -13.0)],
+            z_top - 4.0, 8.0,
+        )
+        top_male_rail = cut(top_male_rail, nose_cut_pos, nose_cut_neg)
+
+        # Bottom rail: Female V-groove recessed 3.4 mm inward (u_face -> u_face - 3.4) with 0.47 mm flank clearance
+        bot_female_block = box(u_back, -rail_len / 2, z_bot - 3.5, u_face - u_back, rail_len, 7.0)
+        female_groove_cut = base.side_plate([
+            (u_face + 0.6, z_bot - 2.65),
+            (u_face, z_bot - 2.45),
+            (u_face - 3.4, z_bot - 0.65),
+            (u_face - 3.4, z_bot + 0.65),
+            (u_face, z_bot + 2.45),
+            (u_face + 0.6, z_bot + 2.65),
+        ], -rail_len / 2 - 1.0, rail_len + 2.0)
+        # Front & rear flared entry/exit funnel mouths at |v| = 13..21 (opens from +-2.45 to +-3.5 mm)
+        funnel_cuts = []
+        for sv in (-1.0, 1.0):
+            for sz in (-1.0, 1.0):
+                pts = [
+                    (sv * 13.0, z_bot + sz * 2.45),
+                    (sv * 22.0, z_bot + sz * 3.60),
+                    (sv * 22.0, z_bot + sz * 2.00),
+                ]
+                if sv * sz < 0:
+                    pts.reverse()
+                funnel_cuts.append(_poly_prism_x(pts, u_face - 3.5, 4.2))
+        collar = cut(
+            fuse(collar_ring, rear_sleeve, anti_rot_key, top_male_rail, bot_female_block),
+            female_groove_cut, *funnel_cuts,
+            cyl((x - 0.05, 0, DOCK_Z), axis, MAGNET_RADIUS + 0.15, MAGNET_DEPTH + 1.0),
+            lock_hole,
+        )
+        if side == "右":
+            # Flip the EXACT SAME 3D-printed part 180 deg around local X (u) axis so Top=Female, Bottom=Male!
+            collar = place(collar, rot_x=180.0, pivot=(0.0, 0.0, DOCK_Z))
+        collar_label = "磁座水平V型通槽抗剪止口"
+    else:
+        ear_len = 13.0
+        ear_x0 = front_station - ear_len
+        ear_r = 6.2
+        ear_pos = fuse(
+            box(ear_x0, MAGNET_RADIUS - 0.5, DOCK_Z - ear_r, ear_len - 0.4, SHEAR_EAR_Y - MAGNET_RADIUS + 0.5, 2 * ear_r),
+            cyl((ear_x0, SHEAR_EAR_Y, DOCK_Z), axis, ear_r, ear_len - 0.4),
+        )
+        ear_neg = fuse(
+            box(ear_x0, -SHEAR_EAR_Y, DOCK_Z - ear_r, ear_len - 0.4, SHEAR_EAR_Y - MAGNET_RADIUS + 0.5, 2 * ear_r),
+            cyl((ear_x0, -SHEAR_EAR_Y, DOCK_Z), axis, ear_r, ear_len - 0.4),
+        )
+        # Tapered male shear pin on +Y ear (protruding past front_station)
+        pin_ax = gp_Ax2(gp_Pnt(front_station - 0.4, SHEAR_EAR_Y, DOCK_Z), gp_Dir(1, 0, 0))
+        male_pin = BRepPrimAPI_MakeCone(pin_ax, SHEAR_PIN_R_BASE, SHEAR_PIN_R_TIP, SHEAR_PIN_PROTRUDE + 0.4).Shape()
+        # Female shear socket + 45-deg self-aligning funnel mouth on -Y ear (+-3.3 mm blind-mate capture window!)
+        female_bore = cyl((front_station - SHEAR_BORE_DEPTH, -SHEAR_EAR_Y, DOCK_Z), axis, SHEAR_BORE_R, SHEAR_BORE_DEPTH + 1.0)
+        funnel_depth = SHEAR_FUNNEL_R - SHEAR_BORE_R
+        funnel_ax = gp_Ax2(gp_Pnt(front_station - 0.4 - funnel_depth, -SHEAR_EAR_Y, DOCK_Z), gp_Dir(1, 0, 0))
+        female_funnel = BRepPrimAPI_MakeCone(funnel_ax, SHEAR_BORE_R, SHEAR_FUNNEL_R, funnel_depth + 0.5).Shape()
+        # Flat-top trim at Z = 313.7 mm so front storage approach (Z >= 314.0 mm) stays 100% unobstructed
+        top_trim = box(collar_x0 - 1.0, -32.0, 313.7, SHEAR_COLLAR_LEN + 2.0, 64.0, 10.0)
+        collar = cut(
+            fuse(collar_ring, rear_sleeve, anti_rot_key, ear_pos, ear_neg, male_pin),
+            cyl((x - 0.05, 0, DOCK_Z), axis, MAGNET_RADIUS + 0.15, MAGNET_DEPTH + 1.0),
+            female_bore, female_funnel, top_trim, lock_hole,
+        )
+        collar_label = "磁座公母同构抗剪止口"
 
     for detail, solid, color in [
         ("电磁铁本体", housing, MAGNET_CASE),
         ("电磁铁磁极面", base.compound((shell, center)), POLE_FACE),
         ("电磁铁隔磁环", isolation, INSULATOR),
-        ("磁座公母同构抗剪止口", collar, SHEAR_COLOR),
+        (collar_label, collar, SHEAR_COLOR),
     ]:
         base.add(group, side + detail, transform(solid), color)
 
@@ -667,10 +768,11 @@ def build_docks(base):
             axial_bore = cyl((-0.5, 0, DOCK_Z), base.X, 4.0, magnet_mount - 4.5)
             m4_hole = cyl((magnet_mount - 6.0, 0, DOCK_Z), base.X, 2.2, 7.0)
             collar_keyway = box(magnet_mount - 3.1, -2.65, DOCK_Z - 16.0, 3.3, 5.3, 2.7)
+            collar_keyway_top = box(magnet_mount - 3.1, -2.65, DOCK_Z + 13.3, 3.3, 5.3, 2.7)
             collar_m3 = cyl((magnet_mount - 1.6, -16.5, DOCK_Z), base.Y, 1.4, 33.0)
             arm = cut(
                 fuse(build_face, root_gusset, stem, boss),
-                axial_bore, m4_hole, collar_keyway, collar_m3,
+                axial_bore, m4_hole, collar_keyway, collar_keyway_top, collar_m3,
             )
             base.add("dock", side + "电磁连接闭口箱形支臂", transform(arm), ARM)
             # M4x10 rear mounting screw into P34/18 (tightened through axial Ø8 bore with long hex key)
@@ -782,8 +884,12 @@ def validate_single(base, original):
     print("  [OK] Rear yaw sweep (-30..+30 deg) with shear collars passed.", flush=True)
 
     pitch = 2 * FACE_OFFSET
-    # Check side-by-side AND front-to-rear (including hermaphroditic shear pin engagement!)
-    pairs = {"side_by_side": check_mating_pair(base, base.PARTS, lambda s: place(s, y=pitch))}
+    # Check side-by-side (latched + tangential +X slide-in/out!) AND front-to-rear
+    pairs = {
+        "side_by_side": check_mating_pair(base, base.PARTS, lambda s: place(s, y=pitch)),
+        "side_by_side_slide_in": check_mating_pair(base, base.PARTS, lambda s: place(s, x=-15.0, y=pitch)),
+        "side_by_side_slide_out": check_mating_pair(base, base.PARTS, lambda s: place(s, x=15.0, y=pitch)),
+    }
     pivot = (PIVOT_X, 0, 0)
     for angle in (-PIVOT_LIMIT, 0, PIVOT_LIMIT):
         articulated = [*fixed, *(("rearHead", name, place(shape, yaw=angle, pivot=pivot), color)

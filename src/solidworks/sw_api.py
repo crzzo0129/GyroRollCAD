@@ -55,14 +55,15 @@ class SWContext:
         return AsmBuilder(self, doc)
 
     @staticmethod
-    def transform_array(x_mm: float = 0.0, y_mm: float = 0.0, z_mm: float = 0.0, yaw_deg: float = 0.0):
-        """Return SolidWorks 16-double VARIANT for rotation about Z (yaw_deg) followed by translation (mm)."""
-        rad = math.radians(yaw_deg)
-        c, s = math.cos(rad), math.sin(rad)
+    def transform_array(x_mm: float = 0.0, y_mm: float = 0.0, z_mm: float = 0.0,
+                        yaw_deg: float = 0.0, roll_x_deg: float = 0.0):
+        """Return SolidWorks 16-double VARIANT for local roll about X, then yaw about Z, then translation (mm)."""
+        cy, sy = math.cos(math.radians(yaw_deg)), math.sin(math.radians(yaw_deg))
+        cr, sr = math.cos(math.radians(roll_x_deg)), math.sin(math.radians(roll_x_deg))
         arr = [
-            float(c), float(s), 0.0,
-            float(-s), float(c), 0.0,
-            0.0, 0.0, 1.0,
+            float(cy), float(sy), 0.0,
+            float(-sy * cr), float(cy * cr), float(sr),
+            float(sy * sr), float(-cy * sr), float(cr),
             float(x_mm * 1e-3), float(y_mm * 1e-3), float(z_mm * 1e-3),
             1.0, 0.0, 0.0, 0.0,
         ]
@@ -312,7 +313,8 @@ class AsmBuilder:
         self.doc = doc
         self._opened_titles: list[str] = []
 
-    def add(self, comp_path: Path, x_mm: float = 0.0, y_mm: float = 0.0, z_mm: float = 0.0, yaw_deg: float = 0.0):
+    def add(self, comp_path: Path, x_mm: float = 0.0, y_mm: float = 0.0, z_mm: float = 0.0,
+            yaw_deg: float = 0.0, roll_x_deg: float = 0.0):
         comp_path = comp_path.resolve()
         doc_type = 2 if comp_path.suffix.lower() == ".sldasm" else 1
         opened = self.ctx.sw.OpenDoc(str(comp_path), doc_type)
@@ -323,7 +325,7 @@ class AsmBuilder:
             raise RuntimeError(f"AddComponent5 failed for {comp_path}")
         # Always set exact origin-to-origin transform cleanly via existing IMathTransform
         t = comp.Transform2
-        t.ArrayData = self.ctx.transform_array(x_mm, y_mm, z_mm, yaw_deg)
+        t.ArrayData = self.ctx.transform_array(x_mm, y_mm, z_mm, yaw_deg, roll_x_deg)
         comp.Transform2 = t
         return comp
 

@@ -446,9 +446,22 @@ def build_a03(ctx: SWContext) -> Path:
     for bz in (174.5, 184.5):
         sk.circle(5.0, bz, 2.15)
     pb.cut(-2.0, 11.0, "2×M4三明治贯通螺栓孔")
+    sk = pb.sketch("Y")
+    for bz in (174.5, 184.5):
+        sk.circle(5.0, bz, 3.7)
+    pb.cut(4.4, 3.7, "2×Ø7.4沉头让位孔")
     pb.set_color("#e0b833")
-    pb.set_props("MF-020", "M4 飞轮外伸加厚托架 (带定位止口与M4孔)", "PETG", "3D打印 (0支撑)", sub)
+    pb.set_props("MF-020", "M4 飞轮外伸加厚托架 (带定位止口与沉头M4孔)", "PETG", "3D打印 (0支撑)", sub)
     pb.save_and_close(p_m4)
+
+    # 8x M4x16 flush-counterbored sandwich socket-head bolts (M4 brackets + M1 forks + M2/M3 bridges)
+    p_m4_16 = reg("MF-020b", "M4×16_沉头三明治贯通螺钉", "304 不锈钢", "外购标准件", sub, 8)
+    pb = ctx.new_part()
+    pb.cyl_boss("Y", 0.0, 0.0, -16.0, 2.0, 16.0, "M4×16螺杆")
+    pb.cyl_boss("Y", 0.0, 0.0, 0.0, 3.5, 3.5, "内六角圆柱头")
+    pb.set_color("#8296a2")
+    pb.set_props("MF-020b", "M4×16 内六角沉头三明治贯通螺钉 DIN 912", "304 不锈钢", "外购标准件", sub)
+    pb.save_and_close(p_m4_16)
 
     # M5 Integrated DD9015 Sliding Tensioner Motor Mount
     p_m5 = reg("MF-021", "M5_DD9015一体化滑动电机座", "PETG (85%实心)", "3D打印 (背面贴床0支撑)", sub, 1)
@@ -609,6 +622,11 @@ def build_a03(ctx: SWContext) -> Path:
     asm.add(p_m4,  23.5, 55.0, 0.0, 0.0)
     asm.add(p_m4, -34.0, -55.0, 0.0, 180.0)
     asm.add(p_m4,  33.5, -55.0, 0.0, 180.0)
+    # 8x M4x16 flush-counterbored sandwich bolts clamping M4 brackets + M1 forks + M2/M3 bridges
+    for bx in (-39.0, 28.5):
+        for bz in (174.5, 184.5):
+            asm.add(p_m4_16, bx,  59.5, bz,   0.0)
+            asm.add(p_m4_16, bx, -59.5, bz, 180.0)
     # 4x Adjustable flywheel bearing blocks
     for fx in (-42.0, 25.0):
         for fy in (-FLY_OFFSET, FLY_OFFSET):
@@ -1025,9 +1043,9 @@ def build_a08_a09(ctx: SWContext) -> tuple[Path, Path]:
     pb.set_props("MF-051", "P34/18 DC24V 吸盘电磁铁 (Ø34×18)", "纯铁/铜线", "外购标准件", sub8)
     pb.save_and_close(p_mag)
 
-    # Shared Hermaphroditic Anti-Shear Collar with 45-deg self-aligning funnel (4x!)
+    # Shared Hermaphroditic Anti-Shear Collar with 45-deg self-aligning funnel (Front & Rear docks, 2x)
     # Local frame: magnet rear face at X=0, magnetic face at X=18, centered Y=0, Z=0 (so Z_top_trim = 313.7-295 = +18.7)
-    p_col = reg("MF-052", "磁座公母同构抗剪止口_大喇叭口", "PETG (85%实心)", "3D打印 (平放0支撑)", sub8, 4)
+    p_col = reg("MF-052", "磁座公母同构抗剪止口_大喇叭口", "PETG (85%实心)", "3D打印 (平放0支撑)", sub8, 2)
     pb = ctx.new_part()
     c_x0 = MAGNET_DEPTH - SHEAR_COLLAR_LEN  # -3.0 mm
     pb.ring_boss("X", 0.0, 0.0, c_x0, SHEAR_COLLAR_OD, MAGNET_R + 0.15, SHEAR_COLLAR_LEN - 0.4, "主体防剪套环")
@@ -1047,8 +1065,48 @@ def build_a08_a09(ctx: SWContext) -> tuple[Path, Path]:
     pb.box_cut(c_x0 - 1.0, -32.0, 18.7, SHEAR_COLLAR_LEN + 2.0, 64.0, 10.0, "顶面Z313.7削平让位")
     pb.cyl_cut("Y", c_x0 + 1.4, 0.0, -22.0, 1.6, 44.0, "2×M3径向防脱锁紧孔")
     pb.set_color("#648396")
-    pb.set_props("MF-052", "磁座公母同构抗剪止口 (大喇叭口自定心)", "PETG", "3D打印", sub8)
+    pb.set_props("MF-052", "前后磁座公母同构抗剪止口 (大喇叭口自定心)", "PETG", "3D打印", sub8)
     pb.save_and_close(p_col)
+
+    # Scheme 1: Horizontal X-Through Double V-Groove Anti-Shear Collar (Left upright, Right 180-deg rolled, 2x!)
+    p_col_lr = reg("MF-052b", "左右磁座水平V型通槽抗剪止口", "PETG (85%实心)", "3D打印 (左正装/右倒装180度)", sub8, 2)
+    pb = ctx.new_part()
+    pb.ring_boss("X", 0.0, 0.0, c_x0, SHEAR_COLLAR_OD, MAGNET_R + 0.15, SHEAR_COLLAR_LEN - 0.4, "主体防剪套环")
+    pb.ring_boss("X", 0.0, 0.0, c_x0, SHEAR_COLLAR_OD, 15.7, 2.8, "后端3mm防脱套筒")
+    pb.box_boss(c_x0, -2.5, -16.0, 2.8, 5.0, 2.5, "底部止转键")
+    u_back = MAGNET_DEPTH - 13.0   # +5.0 mm
+    u_face = MAGNET_DEPTH - 0.4    # +17.6 mm
+    z_top, z_bot = 20.5, -20.5
+    # Top Male V-tongue rail (Y in [-21, +21]) + tapered front/rear boat-prow nose
+    pb.sketch("Y").polygon([
+        (u_back, z_top - 3.5), (u_face, z_top - 3.5), (u_face, z_top - 2.4),
+        (MAGNET_DEPTH + 3.0, z_top - 0.6), (MAGNET_DEPTH + 3.0, z_top + 0.6),
+        (u_face, z_top + 2.4), (u_face, z_top + 3.5), (u_back, z_top + 3.5),
+    ])
+    pb.extrude(-21.0, 42.0, "上公V型水平滑舌导轨")
+    sk = pb.sketch("Z")
+    sk.polygon([(u_face, 21.0), (MAGNET_DEPTH + 3.6, 13.0), (MAGNET_DEPTH + 3.6, 22.0)])
+    sk.polygon([(u_face, -21.0), (MAGNET_DEPTH + 3.6, -22.0), (MAGNET_DEPTH + 3.6, -13.0)])
+    pb.cut(z_top - 4.0, 8.0, "公V滑舌前后30度导引削尖")
+    # Bottom Female V-groove rail + recessed V-groove + flared front/rear entry/exit funnels
+    pb.box_boss(u_back, -21.0, z_bot - 3.5, u_face - u_back, 42.0, 7.0, "下母V型导轨基座")
+    pb.sketch("Y").polygon([
+        (u_face + 0.6, z_bot - 2.65), (u_face, z_bot - 2.45),
+        (u_face - 3.4, z_bot - 0.65), (u_face - 3.4, z_bot + 0.65),
+        (u_face, z_bot + 2.45), (u_face + 0.6, z_bot + 2.65),
+    ])
+    pb.cut(-22.0, 44.0, "下母V型贯穿滑槽切除")
+    sk = pb.sketch("X")
+    for sv in (-1.0, 1.0):
+        for sz in (-1.0, 1.0):
+            pts = [(sv * 13.0, z_bot + sz * 2.45), (sv * 22.0, z_bot + sz * 3.60), (sv * 22.0, z_bot + sz * 2.00)]
+            sk.polygon(pts)
+    pb.cut(u_face - 3.5, 4.2, "母V槽前后双向导引喇叭口")
+    pb.cyl_cut("X", 0.0, 0.0, -0.05, MAGNET_R + 0.15, MAGNET_DEPTH + 1.0, "电磁铁内孔让位精修")
+    pb.cyl_cut("Y", c_x0 + 1.4, 0.0, -22.0, 1.6, 44.0, "2×M3径向防脱锁紧孔")
+    pb.set_color("#648396")
+    pb.set_props("MF-052b", "左右磁座水平V型通槽抗剪止口 (无侧移对接)", "PETG", "3D打印", sub8)
+    pb.save_and_close(p_col_lr)
 
     # Shared M4 Flange Bolt (16x)
     p_bolt = reg("MF-053", "M4×12_连接座紧固螺钉", "304 不锈钢", "外购标准件", sub8, 16)
@@ -1078,6 +1136,7 @@ def build_a08_a09(ctx: SWContext) -> tuple[Path, Path]:
         pb.cyl_cut("X", 0.0, DOCK_Z, -0.5, 4.0, mm - 4.5, "轴向Ø8扳手与走线贯穿孔")
         pb.cyl_cut("X", 0.0, DOCK_Z, mm - 6.0, 2.2, 7.0, "背面M4中心过孔")
         pb.box_cut(mm - 3.1, -2.65, DOCK_Z - 16.0, 3.3, 5.3, 2.7, "抗剪止口底部止转键槽")
+        pb.box_cut(mm - 3.1, -2.65, DOCK_Z + 13.3, 3.3, 5.3, 2.7, "抗剪止口顶部对称止转键槽")
         pb.cyl_cut("Y", mm - 1.6, DOCK_Z, -16.5, 1.4, 33.0, "2×M3止口锁紧底孔")
         pb.set_color("#426176")
         pb.set_props(pno, fname, "PETG", "3D打印 (侧放0支撑)", sub8)
@@ -1087,10 +1146,10 @@ def build_a08_a09(ctx: SWContext) -> tuple[Path, Path]:
     p_arm_fr = make_box_arm("MF-055", "前闭口箱形磁吸支臂", 70.0, 1)
 
     asm8 = ctx.new_assembly()
-    for side, ox, oy, yaw, p_arm, fs in [
-        ("左", 0.0, -77.0, -90.0, p_arm_lr, 83.0),
-        ("右", 0.0,  77.0,  90.0, p_arm_lr, 83.0),
-        ("前", 90.0,  0.0,   0.0, p_arm_fr, 70.0),
+    for side, ox, oy, yaw, p_arm, fs, col_p, col_roll in [
+        ("左", 0.0, -77.0, -90.0, p_arm_lr, 83.0, p_col_lr,   0.0),
+        ("右", 0.0,  77.0,  90.0, p_arm_lr, 83.0, p_col_lr, 180.0),
+        ("前", 90.0,  0.0,   0.0, p_arm_fr, 70.0, p_col,      0.0),
     ]:
         asm8.add(p_arm, ox, oy, 0.0, yaw)
         mm = fs - MAGNET_DEPTH
@@ -1098,7 +1157,7 @@ def build_a08_a09(ctx: SWContext) -> tuple[Path, Path]:
         mx = ox + mm * math.cos(rad)
         my = oy + mm * math.sin(rad)
         asm8.add(p_mag, mx, my, DOCK_Z, yaw)
-        asm8.add(p_col, mx, my, DOCK_Z, yaw)
+        asm8.add(col_p, mx, my, DOCK_Z, yaw, roll_x_deg=col_roll)
         for across in (-14.5, 14.5):
             for bz in (289.0, 301.5):
                 bx = ox - across * math.sin(rad)
@@ -1195,10 +1254,11 @@ def write_readme() -> None:
         "",
         "本目录由 [`src/solidworks/build_solidworks_r1b.py`](../../src/solidworks/build_solidworks_r1b.py) 通过 **SolidWorks 2025 原生 COM API** 逐特征建模生成：",
         "- **100% 原生特征树**：所有零件均由草图（Sketch）+ 拉伸/切除/旋转特征构建，**无 `输入1` 不可编辑死体**，每个特征均带中文工程命名，双击草图或特征即可直接修改尺寸；",
-        "- **按物理零件去重复用**：共 **60 个**独立 `.SLDPRT` 零件（如 4 个抗剪止口、4 颗 P34/18 电磁铁、16 颗 M4 连接螺钉、6 个 MSP-8-F 轴环、4 个 M4 飞轮外托架等均单件建档、装配体多实例复用）；",
-        "- **9 个功能子装配体**：打开总装配体 [`GyroRoll_R1B_MagneticFlat.SLDASM`](GyroRoll_R1B_MagneticFlat.SLDASM) 即可按模块展开编辑。",
+        "- **按物理零件去重复用**：共 **64 个**独立 `.SLDPRT` 零件（含 8 颗 M4×16 沉头三明治螺钉、前后 45° 漏斗抗剪止口、左右水平 V 型通槽抗剪止口、4 颗 P34/18 电磁铁、斜置飞轮同步带等均单件建档、装配体多实例复用）；",
+        "- **9 个功能子装配体 + 内置 8 步逻辑爆炸视图**：打开总装配体 [`GyroRoll_R1B_MagneticFlat.SLDASM`](GyroRoll_R1B_MagneticFlat.SLDASM) 即可按模块展开编辑，或在配置管理器中右键 `ExplView1` 一键爆炸/动画演示；",
+        "- **配色与材质规范**：详见 [`配色与材质方案.md`](配色与材质方案.md)。",
         "",
-        "## 零件总清单（60 个独立可编辑 `.SLDPRT`）",
+        f"## 零件总清单（{len(CATALOG)} 个独立可编辑 `.SLDPRT`）",
         "",
         "| 图号 | 零件名称 | 材料 | 制造工艺 | 所属子装配体 | 用量 |",
         "|---|---|---|---|---|---:|",
