@@ -67,7 +67,7 @@
   <worldbody>
     <body name="chassis" pos="0 0 0">
       <freejoint name="root"/>
-      <inertial pos="0.002756 0.000409 0.270245" mass="3.532648" fullinertia="2.74277561e-02 2.85836764e-02 2.42448090e-02 -9.24512663e-06 -1.47030138e-03 -1.25894459e-05"/>
+      <inertial pos="0.004087 0.000457 0.258088" mass="3.161853" fullinertia="2.15013958e-02 2.25073017e-02 2.16765023e-02 -7.32481035e-06 -1.89773557e-03 -3.01387394e-05"/>
 
       <!-- Visual meshes -->
       <geom name="vis_chassis_frame" class="visual" mesh="m_chassis_frame" material="mat_frame"/>

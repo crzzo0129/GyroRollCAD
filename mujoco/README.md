@@ -1,6 +1,9 @@
 # GyroRoll R1B（齐平顶四向磁吸版）MuJoCo 动力学模型
 
-本目录包含直接从最新 181 零件 CAD 总装（[`cad/magnetic_flat/GyroRoll_R1B_magnetic_flat.step`](../cad/magnetic_flat/GyroRoll_R1B_magnetic_flat.step) + [`cad/magnetic_flat/mass_properties.json`](../cad/magnetic_flat/mass_properties.json)）自动生成的高保真 **MuJoCo MJCF 模型**。
+本目录包含直接从最新 167 零件 CAD 总装（[`cad/magnetic_flat/GyroRoll_R1B_magnetic_flat.step`](../cad/magnetic_flat/GyroRoll_R1B_magnetic_flat.step) + [`cad/magnetic_flat/mass_properties.json`](../cad/magnetic_flat/mass_properties.json)，所有 3D 打印支架与外壳按 PETG `1.27 g/cm³ × 85%` / `100%` 统计）自动生成的高保真 **MuJoCo MJCF 模型**。
+
+- **整机质量**：`5.499 kg`（接地系质心 `[+0.91, -0.37, 207.11] mm`）
+- **整机主惯量 `I_com`**：`[0.05933, 0.05894, 0.03428] kg·m²`（MuJoCo 与 CAD 误差 `1.35e-7 kg·m²`）
 
 ## 文件清单
 

@@ -11,9 +11,11 @@ SUPPORT_SOLID_FRACTION = 0.85
 
 
 def print_category(group, name):
+    if any(k in name for k in ("紧固件", "贯通螺杆", "紧定顶丝", "竖直钢销", "防脱环")):
+        return None
     if group in ("cover", "door") or name.endswith(("储物舱外壁", "储物舱后壁")):
         return "shell"
-    if (group in ("frame", "body") or name.startswith("打印轻载平台") or
+    if (group in ("frame", "body", "roof") or name.startswith("打印轻载平台") or
             name in ("前置电池承力底托", "后舱底托", "电池承托条")):
         return "support"
     return None

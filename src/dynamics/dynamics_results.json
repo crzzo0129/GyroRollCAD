@@ -7,23 +7,23 @@
     "N_w": 3.0,
     "N_f": 2.0,
     "m_w": 1.301431,
-    "m_b": 4.443096,
-    "M_tot": 5.744528,
-    "l_b": 0.167305,
-    "h_G": 0.216903,
-    "h_c": 0.191903,
-    "I_b_yy": 0.035991,
+    "m_b": 4.197841,
+    "M_tot": 5.499272,
+    "l_b": 0.156688,
+    "h_G": 0.207108,
+    "h_c": 0.182108,
+    "I_b_yy": 0.030316,
     "I_w_spin": 0.004211,
     "I_wm_spin": 0.000307,
     "I_w_eff": 0.00697,
     "I_w_cross": 0.005131,
-    "I_r_xx_com_free": 0.068447,
-    "I_r_xx_Og_free": 0.33871,
+    "I_r_xx_com_free": 0.058705,
+    "I_r_xx_Og_free": 0.29459,
     "I_f_spin": 0.000623,
     "I_fm_spin": 0.000104,
     "I_f_eff": 0.001037,
     "I_f_cross": 0.00083,
-    "I_zz_com": 0.0346,
+    "I_zz_com": 0.034282,
     "tau_w_max": 5.4,
     "omega_w_max": 20.943951,
     "tau_f_max": 3.2,
@@ -32,12 +32,12 @@
   "pitch_linear": {
     "M0": [
       [
-        0.338944,
-        0.114156
+        0.295105,
+        0.104788
       ],
       [
-        0.114156,
-        0.050952
+        0.104788,
+        0.049074
       ]
     ],
     "A": [
@@ -48,7 +48,7 @@
         0.0
       ],
       [
-        87.6664,
+        90.432,
         0.0,
         0.0,
         0.0
@@ -60,7 +60,7 @@
         1.0
       ],
       [
-        -9.5153,
+        -8.9834,
         0.0,
         0.0,
         0.0
@@ -71,30 +71,30 @@
         0.0
       ],
       [
-        -26.9344
+        -29.9261
       ],
       [
         0.0
       ],
       [
-        4.6408
+        4.7558
       ]
     ],
     "open_loop_poles": [
-      -9.363,
+      -9.5096,
       0.0,
       0.0,
-      9.363
+      9.5096
     ],
-    "omega_np_rad_s": 9.363,
-    "tau_unstable_s": 0.1068,
+    "omega_np_rad_s": 9.51,
+    "tau_unstable_s": 0.1052,
     "theta_max_torque_deg": 90.0,
-    "a_max_torque_m_s2": 10.74
+    "a_max_torque_m_s2": 11.22
   },
   "roll_linear": {
     "M0": [
       [
-        0.339436,
+        0.295316,
         0.00083
       ],
       [
@@ -109,12 +109,12 @@
         0.0
       ],
       [
-        31.9226,
+        33.3423,
         0.0,
         0.0
       ],
       [
-        -25.5486,
+        -26.6848,
         0.0,
         0.0
       ]
@@ -124,24 +124,24 @@
         0.0
       ],
       [
-        -2.3624
+        -2.7162
       ],
       [
-        966.2183
+        966.5014
       ]
     ],
     "open_loop_poles": [
-      -5.65,
+      -5.7743,
       0.0,
-      5.65
+      5.7743
     ],
-    "omega_nr_rad_s": 5.65,
-    "tau_unstable_s": 0.177,
-    "toroidal_gravity_reduction_pct": 11.53,
+    "omega_nr_rad_s": 5.774,
+    "tau_unstable_s": 0.1732,
+    "toroidal_gravity_reduction_pct": 12.07,
     "torque_coupling_eff_M12_M22": 0.8003,
     "effective_body_torque_max_Nm": 2.561,
-    "phi_max_momentum_deg": 3.67,
-    "phi_max_torque_deg": 13.7,
+    "phi_max_momentum_deg": 4.13,
+    "phi_max_torque_deg": 15.11,
     "bottleneck": "flywheel_angular_momentum"
   },
   "parametric_sweep": [
@@ -149,13 +149,13 @@
       "ratio_label": "20T→40T (N_f=2.0, 当前磁吸版)",
       "N_f": 2.0,
       "payload_kg": 0.0,
-      "M_tot_kg": 5.745,
-      "h_G_mm": 216.9,
-      "omega_np_rad_s": 9.363,
+      "M_tot_kg": 5.499,
+      "h_G_mm": 207.1,
+      "omega_np_rad_s": 9.51,
       "theta_max_torque_deg": 90.0,
-      "omega_nr_rad_s": 5.65,
-      "phi_max_momentum_deg": 3.67,
-      "phi_max_torque_deg": 13.7,
+      "omega_nr_rad_s": 5.774,
+      "phi_max_momentum_deg": 4.13,
+      "phi_max_torque_deg": 15.11,
       "omega_f_max_rpm": 1415.0,
       "tau_f_max_Nm": 3.2,
       "bottleneck": "flywheel_angular_momentum"
@@ -164,13 +164,13 @@
       "ratio_label": "20T→40T (N_f=2.0, 当前磁吸版)",
       "N_f": 2.0,
       "payload_kg": 2.0,
-      "M_tot_kg": 7.745,
-      "h_G_mm": 279.0,
-      "omega_np_rad_s": 8.639,
+      "M_tot_kg": 7.499,
+      "h_G_mm": 273.9,
+      "omega_np_rad_s": 8.502,
       "theta_max_torque_deg": 90.0,
-      "omega_nr_rad_s": 5.031,
-      "phi_max_momentum_deg": 1.84,
-      "phi_max_torque_deg": 7.63,
+      "omega_nr_rad_s": 5.048,
+      "phi_max_momentum_deg": 1.94,
+      "phi_max_torque_deg": 8.04,
       "omega_f_max_rpm": 1415.0,
       "tau_f_max_Nm": 3.2,
       "bottleneck": "flywheel_angular_momentum"
@@ -179,13 +179,13 @@
       "ratio_label": "20T→40T (N_f=2.0, 当前磁吸版)",
       "N_f": 2.0,
       "payload_kg": 5.0,
-      "M_tot_kg": 10.745,
-      "h_G_mm": 328.9,
-      "omega_np_rad_s": 9.286,
-      "theta_max_torque_deg": 48.39,
-      "omega_nr_rad_s": 4.786,
-      "phi_max_momentum_deg": 1.05,
-      "phi_max_torque_deg": 4.59,
+      "M_tot_kg": 10.499,
+      "h_G_mm": 326.4,
+      "omega_np_rad_s": 9.151,
+      "theta_max_torque_deg": 50.02,
+      "omega_nr_rad_s": 4.787,
+      "phi_max_momentum_deg": 1.09,
+      "phi_max_torque_deg": 4.73,
       "omega_f_max_rpm": 1415.0,
       "tau_f_max_Nm": 3.2,
       "bottleneck": "flywheel_angular_momentum"
@@ -194,13 +194,13 @@
       "ratio_label": "24T→24T (N_f=1.0, 原1:1比)",
       "N_f": 1.0,
       "payload_kg": 0.0,
-      "M_tot_kg": 5.745,
-      "h_G_mm": 216.9,
-      "omega_np_rad_s": 9.363,
+      "M_tot_kg": 5.499,
+      "h_G_mm": 207.1,
+      "omega_np_rad_s": 9.51,
       "theta_max_torque_deg": 90.0,
-      "omega_nr_rad_s": 5.651,
-      "phi_max_momentum_deg": 6.43,
-      "phi_max_torque_deg": 8.51,
+      "omega_nr_rad_s": 5.775,
+      "phi_max_momentum_deg": 7.23,
+      "phi_max_torque_deg": 9.37,
       "omega_f_max_rpm": 2830.0,
       "tau_f_max_Nm": 1.6,
       "bottleneck": "flywheel_angular_momentum"
@@ -209,13 +209,13 @@
       "ratio_label": "24T→24T (N_f=1.0, 原1:1比)",
       "N_f": 1.0,
       "payload_kg": 2.0,
-      "M_tot_kg": 7.745,
-      "h_G_mm": 279.0,
-      "omega_np_rad_s": 8.639,
+      "M_tot_kg": 7.499,
+      "h_G_mm": 273.9,
+      "omega_np_rad_s": 8.502,
       "theta_max_torque_deg": 90.0,
-      "omega_nr_rad_s": 5.031,
-      "phi_max_momentum_deg": 3.21,
-      "phi_max_torque_deg": 4.76,
+      "omega_nr_rad_s": 5.048,
+      "phi_max_momentum_deg": 3.4,
+      "phi_max_torque_deg": 5.01,
       "omega_f_max_rpm": 2830.0,
       "tau_f_max_Nm": 1.6,
       "bottleneck": "flywheel_angular_momentum"
@@ -224,13 +224,13 @@
       "ratio_label": "24T→24T (N_f=1.0, 原1:1比)",
       "N_f": 1.0,
       "payload_kg": 5.0,
-      "M_tot_kg": 10.745,
-      "h_G_mm": 328.9,
-      "omega_np_rad_s": 9.286,
-      "theta_max_torque_deg": 48.39,
-      "omega_nr_rad_s": 4.786,
-      "phi_max_momentum_deg": 1.84,
-      "phi_max_torque_deg": 2.86,
+      "M_tot_kg": 10.499,
+      "h_G_mm": 326.4,
+      "omega_np_rad_s": 9.151,
+      "theta_max_torque_deg": 50.02,
+      "omega_nr_rad_s": 4.788,
+      "phi_max_momentum_deg": 1.9,
+      "phi_max_torque_deg": 2.95,
       "omega_f_max_rpm": 2830.0,
       "tau_f_max_Nm": 1.6,
       "bottleneck": "flywheel_angular_momentum"
@@ -247,42 +247,42 @@
         "v_m_s": 0.5,
         "R_turn_m": 1.0,
         "psi_dot_rad_s": 0.5,
-        "bank_angle_phi_deg": 1.73,
+        "bank_angle_phi_deg": 1.75,
         "wheel_gyro_roll_Nm": 0.0147
       },
       {
         "v_m_s": 0.5,
         "R_turn_m": 2.0,
         "psi_dot_rad_s": 0.25,
-        "bank_angle_phi_deg": 0.86,
+        "bank_angle_phi_deg": 0.87,
         "wheel_gyro_roll_Nm": 0.0073
       },
       {
         "v_m_s": 1.0,
         "R_turn_m": 1.0,
         "psi_dot_rad_s": 1.0,
-        "bank_angle_phi_deg": 6.93,
+        "bank_angle_phi_deg": 7.0,
         "wheel_gyro_roll_Nm": 0.0586
       },
       {
         "v_m_s": 1.0,
         "R_turn_m": 2.0,
         "psi_dot_rad_s": 0.5,
-        "bank_angle_phi_deg": 3.46,
+        "bank_angle_phi_deg": 3.49,
         "wheel_gyro_roll_Nm": 0.0293
       },
       {
         "v_m_s": 1.5,
         "R_turn_m": 1.0,
         "psi_dot_rad_s": 1.5,
-        "bank_angle_phi_deg": 15.75,
+        "bank_angle_phi_deg": 15.92,
         "wheel_gyro_roll_Nm": 0.1319
       },
       {
         "v_m_s": 1.5,
         "R_turn_m": 2.0,
         "psi_dot_rad_s": 0.75,
-        "bank_angle_phi_deg": 7.8,
+        "bank_angle_phi_deg": 7.88,
         "wheel_gyro_roll_Nm": 0.066
       }
     ]
@@ -291,23 +291,23 @@
     "side_by_side_1x2": {
       "active_DOFs": "Pitch (倒立摆) + 平面 (v, psi_dot); Roll 机械锁死 (0 W 飞轮)",
       "track_width_m": 0.32,
-      "total_mass_kg": 11.489,
-      "I_zz_kg_m2": 0.3633,
+      "total_mass_kg": 10.999,
+      "I_zz_kg_m2": 0.3501,
       "max_yaw_torque_Nm": 19.75,
-      "max_yaw_accel_rad_s2": 54.36
+      "max_yaw_accel_rad_s2": 56.4
     },
     "symmetric_T_4robot": {
       "active_DOFs": "平面差速 (v, psi_dot); Pitch & Roll 全锁死 (0 W 飞轮)",
       "active_motors": "2 / 8 (前排左右外轮)",
       "outer_track_width_m": 0.64,
-      "empty_mass_kg": 22.978,
-      "max_accel_empty_m_s2": 5.37,
-      "max_accel_20kg_cargo_m_s2": 2.87
+      "empty_mass_kg": 21.997,
+      "max_accel_empty_m_s2": 5.61,
+      "max_accel_20kg_cargo_m_s2": 2.94
     },
     "closed_loop_2x2": {
       "active_DOFs": "平面刚性板 (滑移转向); Pitch, Roll & 后置 Yaw 全锁死",
       "active_motors": "4 / 8 (四主轮)",
-      "max_accel_40kg_cargo_m_s2": 3.92
+      "max_accel_40kg_cargo_m_s2": 3.98
     }
   }
 }
