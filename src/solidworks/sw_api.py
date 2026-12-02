@@ -282,7 +282,11 @@ class PartBuilder:
     def set_color(self, hex_color: str):
         r, g, b = hex_to_rgb(hex_color)
         # [R, G, B, Ambient, Diffuse, Specular, Shininess, Transparency, Emission]
-        self.doc.MaterialPropertyValues = [r, g, b, 0.35, 0.85, 0.25, 0.35, 0.0, 0.0]
+        # Must pass VT_ARRAY | VT_R8 (8-byte doubles); a plain Python list marshals as VT_VARIANT and shifts indices!
+        arr = [float(r), float(g), float(b), 0.35, 0.85, 0.25, 0.35, 0.0, 0.0]
+        self.doc.MaterialPropertyValues = win32com.client.VARIANT(
+            pythoncom.VT_ARRAY | pythoncom.VT_R8, arr
+        )
 
     def set_props(self, part_no: str, desc: str, material: str, process: str, sub_asm: str):
         cpm = self.doc.Extension.CustomPropertyManager("")
