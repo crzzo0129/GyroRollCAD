@@ -1,4 +1,4 @@
-"""Add a logical 8-step native SolidWorks Exploded View to GyroRoll_R1B_MagneticFlat.SLDASM.
+"""Add a clean 8-step native SolidWorks Exploded View to GyroRoll_R1B_MagneticFlat.SLDASM.
 
 Disassembly order (keeps A03 Modular Monocoque Fork & Frame as fixed core):
   1. A07 齐平载荷顶机身与前门       -> +Z  +160 mm
@@ -13,12 +13,14 @@ Disassembly order (keeps A03 Modular Monocoque Fork & Frame as fixed core):
 
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 import pythoncom
 import win32com.client
 
 ROOT = Path(__file__).resolve().parents[2]
 MASTER_ASM = ROOT / "cad" / "SolidWorks_R1B_MagneticFlat" / "GyroRoll_R1B_MagneticFlat.SLDASM"
+PREVIEW_DIR = ROOT / "mujoco" / "studio_renders"
 
 EXPLODE_STEPS = [
     # (component_prefix, axis_idx [0=X,1=Y,2=Z], reverse_dir, dist_mm, label)
@@ -33,10 +35,25 @@ EXPLODE_STEPS = [
 ]
 
 
-def add_exploded_view(asm_path: Path = MASTER_ASM) -> None:
+def _clear_all_explode_steps(cfg) -> None:
+    """Delete all explode steps from the active ExplView (including SW's auto-generated linear step)."""
+    while True:
+        n = int(cfg.GetNumberOfExplodeSteps)
+        if n <= 0:
+            break
+        st = cfg.GetExplodeStep(n - 1)
+        if st is None:
+            st = cfg.GetExplodeStep(0)
+        if st is None:
+            break
+        if not cfg.DeleteExplodeStep(st.Name):
+            break
+
+
+def add_exploded_view(asm_path: Path = MASTER_ASM, export_preview: bool = False) -> None:
     asm_path = asm_path.resolve()
     sw = win32com.client.Dispatch("SldWorks.Application")
-    sw.Visible = False
+    sw.Visible = export_preview
     sw.UserControl = False
     try:
         doc = sw.OpenDoc(str(asm_path), 2)
@@ -44,21 +61,12 @@ def add_exploded_view(asm_path: Path = MASTER_ASM) -> None:
             raise RuntimeError(f"Failed to open assembly: {asm_path}")
 
         cfg = doc.GetActiveConfiguration
-        # Remove any existing exploded view so re-running stays idempotent
-        if int(cfg.GetNumberOfExplodeSteps) > 0:
-            doc.ShowExploded2(False, False)
-            # Delete existing ExplView feature if present
-            feat = doc.FirstFeature
-            while feat is not None:
-                if feat.GetTypeName2 == "ExplView":
-                    feat.Select2(False, 0)
-                    doc.EditDelete()
-                    break
-                feat = feat.GetNextFeature
-
-        ok = bool(doc.CreateExplodedView)
-        if not ok:
-            raise RuntimeError("CreateExplodedView() returned False")
+        if int(cfg.GetNumberOfExplodeSteps) == 0:
+            # CreateExplodedView creates an ExplView with 1 auto-explode step; clear it immediately!
+            if not bool(doc.CreateExplodedView):
+                raise RuntimeError("CreateExplodedView returned False")
+        _clear_all_explode_steps(cfg)
+        assert int(cfg.GetNumberOfExplodeSteps) == 0, "Failed to clear existing explode steps"
 
         nothing = win32com.client.VARIANT(pythoncom.VT_DISPATCH, None)
         comps = {c.Name2.rsplit("-", 1)[0]: c for c in doc.GetComponents(True)}
@@ -90,13 +98,24 @@ def add_exploded_view(asm_path: Path = MASTER_ASM) -> None:
             added += 1
             print(f"  [OK] {label}: {comp.Name2} ({'-' if rev else '+'}{'XYZ'[axis_idx]} {dist_mm:.0f} mm)", flush=True)
 
-        # Collapse back to assembled state for default view (user can right-click -> Explode anytime!)
+        # Collapse back to assembled state and save the clean 8-step .SLDASM FIRST!
         doc.ShowExploded2(False, False)
         doc.ForceRebuild3(False)
-        rc = doc.SaveAs3(str(asm_path), 0, 2)
+        rc = doc.Save2(True)
         if rc != 0:
-            raise RuntimeError(f"SaveAs3 failed (rc={rc})")
-        print(f"[OK] Added {added}-step native Exploded View to {asm_path} (steps={int(cfg.GetNumberOfExplodeSteps)})", flush=True)
+            raise RuntimeError(f"Save2 failed (rc={rc})")
+        print(f"[OK] Saved clean {added}-step native Exploded View to {asm_path} (steps={int(cfg.GetNumberOfExplodeSteps)})", flush=True)
+
+        if export_preview:
+            PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
+            doc.ShowExploded2(True, False)
+            doc.ForceRebuild3(False)
+            doc.ShowNamedView2("*等轴测", 7)
+            doc.ViewZoomtofit2()
+            iso_png = str((PREVIEW_DIR / "sw_exploded_iso.png").resolve())
+            doc.SaveAs3(iso_png, 0, 2)
+            print(f"  [OK] Exported preview: {iso_png}", flush=True)
+
         sw.CloseDoc(doc.GetTitle)
     finally:
         try:
@@ -106,4 +125,7 @@ def add_exploded_view(asm_path: Path = MASTER_ASM) -> None:
 
 
 if __name__ == "__main__":
-    add_exploded_view()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--preview", action="store_true")
+    args = ap.parse_args()
+    add_exploded_view(export_preview=args.preview)
