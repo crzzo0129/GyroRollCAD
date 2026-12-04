@@ -972,8 +972,8 @@ def render_panel_grid(ax: plt.Axes) -> None:
     p_gap_r3 = data.site_xpos[s_rR_front].copy()
 
     bg2, fg2, proj2 = render_studio_view(
-        model, data, lookat=(0.01, 0.09, 0.16),
-        distance=2.98, azimuth=90.0, elevation=-64.0,
+        model, data, lookat=(0.01, -0.115, 0.16),
+        distance=3.04, azimuth=90.0, elevation=-64.0,
         width=860, height=800, stat_extent=5.0,
     )
 
@@ -995,8 +995,8 @@ def render_panel_grid(ax: plt.Axes) -> None:
         pts3 = np.column_stack([icr[0] + r * np.cos(ths), icr[1] + r * np.sin(ths), np.full(len(ths), 0.005)])
         return proj2(pts3)
 
-    draw_track_curve(ax2, make_g_arc(fR2, (-0.12, 0.52)), C_TRACK_LEAD, lw=2.3, dashed=False, arrow_at=1.0, head_len=30.0, head_half_w=10.5)
-    draw_track_curve(ax2, make_g_arc(fL2, (-0.14, 0.72)), C_TRACK_LEAD, lw=1.90, dashed=False, arrow_at=1.0, head_len=28.0, head_half_w=9.8)
+    draw_track_curve(ax2, make_g_arc(fR2, (-0.12, 0.44)), C_TRACK_LEAD, lw=2.3, dashed=False, arrow_at=1.0, head_len=29.0, head_half_w=10.2)
+    draw_track_curve(ax2, make_g_arc(fL2, (-0.14, 0.56)), C_TRACK_LEAD, lw=1.90, dashed=False, arrow_at=1.0, head_len=27.0, head_half_w=9.5)
     draw_track_curve(ax2, make_g_arc(rR2, (-0.30, 0.03)), C_TRACK_TAIL, lw=2.15, dashed=True, arrow_at=None)
     draw_track_curve(ax2, make_g_arc(rL2, (-0.34, 0.03)), C_TRACK_TAIL, lw=1.75, dashed=True, arrow_at=None)
 
@@ -1055,21 +1055,21 @@ def render_panel_grid(ax: plt.Axes) -> None:
     draw_callout(
         ax2, "Retained\ninner hinge",
         xy=(piv2[0] - 13, piv2[1] + 4),
-        xytext=(24, 675),
-        color=C_HINGE, ha="left", va="center", rad=-0.34, fontsize=6.9,
+        xytext=(22, 555),
+        color=C_HINGE, ha="left", va="center", rad=-0.30, fontsize=6.9,
     )
     gmid = 0.5 * (gf2 + gr2)
     draw_callout(
         ax2, "Open\nouter gap",
         xy=(gmid[0] + 13, gmid[1]),
-        xytext=(648, 480),
+        xytext=(648, 355),
         color=C_GAP, ha="left", va="center", rad=0.0, fontsize=6.9,
     )
 
     ax2.text(
-        0.52, 0.865, "2. Outer-released (turn)", transform=ax2.transAxes, fontsize=7.2, fontweight="bold",
+        0.52, 0.964, "2. Outer-released (turn)", transform=ax2.transAxes, fontsize=7.2, fontweight="bold",
         color=C_TEXT, ha="center", va="top", zorder=8.5,
-        bbox=dict(boxstyle="round,pad=0.16", facecolor=(1.0, 1.0, 1.0, 0.92), edgecolor=C_SUB_BORDER, lw=0.50),
+        bbox=dict(boxstyle="round,pad=0.16", facecolor=(1.0, 1.0, 1.0, 0.94), edgecolor=C_PILL_BORDER, lw=0.65),
     )
     put_footer(ax2, "Articulated tree · pure rolling", x=0.50, ha="center")
 
@@ -1080,7 +1080,7 @@ def render_panel_grid(ax: plt.Axes) -> None:
     )
 
     # Crisp vector transition arrow across Frame 1 -> Frame 2 seam (sleek custom Polygon head!)
-    x_s0, x_s1, y_sw = 0.405, 0.502, 0.445
+    x_s0, x_s1, y_sw = 0.405, 0.502, 0.425
     hw_x, hh_y = 0.024, 0.026
     tri_sw = np.array([[x_s1, y_sw], [x_s1 - hw_x, y_sw + hh_y], [x_s1 - hw_x, y_sw - hh_y]])
     ax.plot([x_s0, x_s1 - hw_x * 0.82], [y_sw, y_sw], color="#ffffff", lw=4.8, solid_capstyle="round",
@@ -1092,7 +1092,7 @@ def render_panel_grid(ax: plt.Axes) -> None:
     ax.add_patch(Polygon(tri_sw, closed=True, facecolor=C_GAP, edgecolor=C_GAP, lw=0.5,
                          joinstyle="round", transform=ax.transAxes, zorder=14.0))
     ax.text(
-        0.453, 0.502, "Release\nouter link", transform=ax.transAxes,
+        0.453, 0.480, "Release\nouter link", transform=ax.transAxes,
         fontsize=6.8, fontweight="bold", color=C_GAP, ha="center", va="bottom", linespacing=1.08,
         zorder=14.0,
         bbox=dict(boxstyle="round,pad=0.16", facecolor="#ffffff", edgecolor="#f87171", lw=0.80, alpha=0.96),

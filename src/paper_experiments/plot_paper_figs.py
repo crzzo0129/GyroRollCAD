@@ -335,21 +335,23 @@ def fig4() -> dict:
     gap_mm = np.array(O["gap_mm"], dtype=float)[mask]
     hinge_deg = np.abs(np.array(O["h1_deg"], dtype=float)[mask])
 
-    # Exact IEEEtran \columnwidth = 3.50 in, clean 2x2 plots over 3-frame MuJoCo sequence
-    # Put Ground tracks (XY) on Row 2 Left and Gap & hinge (twinx!) on Row 2 Right so Hinge (°) sits on the outer right margin!
-    FIG_W, FIG_H = 3.50, 3.88
+    # Exact IEEEtran \columnwidth = 3.50 in, UNIFORM 2x2 grid (all 4 boxes identical width & height!) over 3-frame sequence
+    FIG_W, FIG_H = 3.50, 3.94
     fig = plt.figure(figsize=(FIG_W, FIG_H), dpi=350)
     fig.patch.set_facecolor("white")
 
     C_L2 = "#ea580c"  # dashed vermilion for matched front-2w locked ablation
 
-    H_BOX = 0.68 / FIG_H
-    Y_R1 = 2.98 / FIG_H
-    Y_R2 = 1.78 / FIG_H
-    a = fig.add_axes([0.140, Y_R1, 0.345, H_BOX])
-    b = fig.add_axes([0.610, Y_R1, 0.345, H_BOX])
-    c = fig.add_axes([0.140, Y_R2, 0.320, H_BOX])
-    d = fig.add_axes([0.595, Y_R2, 0.285, H_BOX])
+    W_BOX = 0.300     # identical width for all 4 panels (1.050 in)
+    H_BOX_IN = 0.74   # identical height for all 4 panels (0.740 in) -> exact aspect W/H = 1.419
+    H_BOX = H_BOX_IN / FIG_H
+    X_L, X_R = 0.140, 0.590
+    Y_R1 = 3.00 / FIG_H
+    Y_R2 = 1.76 / FIG_H
+    a = fig.add_axes([X_L, Y_R1, W_BOX, H_BOX])
+    b = fig.add_axes([X_R, Y_R1, W_BOX, H_BOX])
+    c = fig.add_axes([X_L, Y_R2, W_BOX, H_BOX])
+    d = fig.add_axes([X_R, Y_R2, W_BOX, H_BOX])
 
     # (a) Contact lateral slip
     a.axvspan(t_turn_s, t_turn_e, color=C["shade"], alpha=0.82, lw=0)
@@ -374,7 +376,7 @@ def fig4() -> dict:
     b.plot(t, tau_L2_mean, color=C_L2, ls="--", lw=1.0, label="locked (2w)")
     b.plot(t, tau_O_raw, color=C["outer"], lw=1.2, label="outer-rel.")
     b.axhline(1.8, color="#111827", ls=":", lw=0.75)
-    b.text(0.22, 1.87, "limit", fontsize=PT - 0.7, color="#111827", ha="left", va="bottom")
+    b.text(0.22, 1.87, "limit", fontsize=PT - 0.8, color="#111827", ha="left", va="bottom")
     b.set_xlim(0, float(t[-1]))
     b.set_xticks([0, 2, 4, 6, 8])
     b.set_ylim(-0.08, 2.38)
@@ -385,11 +387,11 @@ def fig4() -> dict:
     b.legend(
         loc="upper right",
         bbox_to_anchor=(0.99, 0.98),
-        fontsize=PT - 1.1,
-        handlelength=0.85,
-        handletextpad=0.25,
+        fontsize=PT - 1.2,
+        handlelength=0.80,
+        handletextpad=0.22,
         labelspacing=0.14,
-        borderpad=0.15,
+        borderpad=0.12,
         borderaxespad=0.05,
         frameon=True,
         facecolor="white",
@@ -398,7 +400,7 @@ def fig4() -> dict:
     )
     b.grid(alpha=0.28)
 
-    # (c) Actual XY ground tracks (front axle midpoint: locked 4w vs locked 2w vs outer-released)
+    # (c) Actual XY ground tracks (exact 1:1 equal meters filling the FULL identical W_BOX x H_BOX!)
     for run, col, ls, lbl in [
         (L, C["locked"], "-", "4w"),
         (L2, C_L2, "--", "2w"),
@@ -410,20 +412,25 @@ def fig4() -> dict:
     x_o = np.array(O["x"], dtype=float)[mask]
     y_o = np.array(O["y"], dtype=float)[mask]
     i_rel = int(np.searchsorted(t, t_relatch))
-    c.plot(x_o[i_rel] - x_o[0], y_o[i_rel] - y_o[0], "o", color=C["pair"], ms=3.8, zorder=6)
-    c.annotate("re-latch", xy=(x_o[i_rel] - x_o[0] - 0.08, y_o[i_rel] - y_o[0]),
-               xytext=(-0.15, 2.35), fontsize=PT - 0.8, color=C["pair"],
-               arrowprops=dict(arrowstyle="->", color=C["pair"], lw=0.75))
+    xr_pt, yr_pt = x_o[i_rel] - x_o[0], y_o[i_rel] - y_o[0]
+    c.plot(xr_pt, yr_pt, "o", color=C["pair"], ms=3.8, zorder=6)
+    c.annotate("re-latch", xy=(xr_pt - 0.12, yr_pt),
+               xytext=(-1.30, 2.10), fontsize=PT - 0.8, color=C["pair"],
+               arrowprops=dict(arrowstyle="->", color=C["pair"], lw=0.8))
+    # Exact 1:1 data aspect matching box ratio W_BOX*FIG_W / H_BOX_IN = 1.050 / 0.740 = 1.4189
+    y_lo, y_hi = -0.35, 4.15   # span = 4.50 m
+    x_span = (y_hi - y_lo) * (W_BOX * FIG_W / H_BOX_IN)  # 6.385 m
+    x_mid = 1.35
+    c.set_xlim(x_mid - 0.5 * x_span, x_mid + 0.5 * x_span)
+    c.set_ylim(y_lo, y_hi)
     c.set_aspect("equal", adjustable="box")
-    c.set_xlim(-0.4, 3.6)
-    c.set_ylim(-0.3, 4.1)
-    c.set_xticks([0, 1, 2, 3])
+    c.set_xticks([-1, 0, 1, 2, 3, 4])
     c.set_yticks([0, 2, 4])
     c.set_xlabel("x (m)", labelpad=1.5)
     c.set_ylabel("y (m)", labelpad=1.5)
     panel(c, "c", "Ground tracks (XY)")
-    c.text(2.95, 0.75, "84.4°", fontsize=PT - 0.9, color=C["locked"], ha="center")
-    c.text(0.85, 3.55, "91.6°", fontsize=PT - 0.9, color=C["outer"], ha="center")
+    c.text(3.35, 1.15, "84.4°", fontsize=PT - 0.9, color=C["locked"], ha="center")
+    c.text(0.55, 3.55, "91.6°", fontsize=PT - 0.9, color=C["outer"], ha="center")
     c.grid(alpha=0.28)
 
     # (d) Port gap & inner hinge angle (dual y-axes cleanly on outer right margin!)
