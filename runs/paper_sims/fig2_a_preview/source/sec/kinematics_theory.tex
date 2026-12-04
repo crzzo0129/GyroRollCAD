@@ -1,0 +1,42 @@
+\section{Modeling: Topology Removes Unstable Modes}
+\label{sec:theory}
+
+\subsection{Solo: Two Unstable Modes and a Critical Turning Speed}
+Solo is a two-axis inverted pendulum without a yaw actuator. For generalized coordinates $\bm{q}=[x_c,y_c,\psi,\phi,\theta,\alpha_w,\alpha_f]^\top$ (contact, yaw, roll, pitch, wheel and flywheel angles), the upright Solo dynamics decouple into pitch--wheel and roll--flywheel subsystems:
+\begin{align}
+\bm{M}_p(\theta)\begin{bmatrix}\ddot\theta\\ \ddot\alpha_w\end{bmatrix} + \bm{C}_p(\theta,\dot\theta) + \bm{G}_p(\theta) &= \begin{bmatrix}0\\ \tau_w\end{bmatrix}, \label{eq:pitch}\\
+\bm{M}_r(\phi)\begin{bmatrix}\ddot\phi\\ \ddot\alpha_f\end{bmatrix} + \bm{C}_r(\phi,\dot\phi) + \bm{G}_r(\phi) &= \begin{bmatrix}0\\ \tau_f\end{bmatrix}, \label{eq:roll}
+\end{align}
+where all inertia matrices come from the CAD assembly and $\tau_w,\tau_f$ are the belt-transmitted motor torques. The toroidal crown shifts the roll pivot from the ground to the crown center, shortening the gravity lever arm to $h_c=h_G-r_c$. Linearizing~\eqref{eq:pitch}--\eqref{eq:roll} yields one unstable real pole per subsystem ($\lambda_p\approx\draft{9.5}$, $\lambda_r\approx\draft{5.8}\text{ rad/s}$) and closed-form LQR gains evaluated at $100$\,Hz. Two physical limits follow.
+
+\textbf{Finite roll momentum.} A single contact cannot push back against a roll disturbance, so its integral must be stored in the flywheels:
+\begin{equation}
+\label{eq:momentum_bound}
+\Bigl|H_f(0)+\!\int_0^t\!\tau_f\,ds\Bigr| \le I_{f,\mathrm{eff}}\,\omega_{f,\max}.
+\end{equation}
+Sustained side loads or floor cross-slopes saturate the flywheels and topple the module.
+
+\textbf{Critical turning speed.} Without a yaw actuator the module turns by leaning: rolling on the tilted toroidal crown induces a camber yaw rate $\omega_{z,\mathrm{tire}}(v,\phi)\approx c(\phi)\,v$, so the lean alone sets the turn radius $1/c(\phi)$. Turning without flywheel drift requires the centripetal moment at $h_G$ to balance gravity about the crown pivot $h_c$,
+\begin{equation}
+\label{eq:vcrit}
+(h_G/h_c)\,v\,\omega_{z,\mathrm{tire}}(v,\phi) \;=\; g\tan\phi.
+\end{equation}
+The left-hand side scales as $v^2$ against speed-independent gravity, and $c(\phi)$ and $\tan\phi$ both grow roughly linearly with $\phi$, so~\eqref{eq:vcrit} holds only near one, weakly lean-dependent critical speed $v_{\mathrm{crit}}$. Away from it the flywheels saturate in either direction (Fig.~\ref{fig:solo}a,b): Solo turns by leaning only in a narrow speed band around $v_{\mathrm{crit}}$. Pitch oscillation could yaw it slowly via gyroscopic coupling with the flywheels ($\tau_z\approx H_f\dot\theta$) but would jolt payloads, so we exclude it for transport.
+
+\subsection{Docking as Constraints}
+Each docking link adds ground contacts along one axis: contacts across the roll axis remove roll, and contacts along the heading remove pitch (H1). Assuming a flat rigid floor and non-slipping latched ports (relaxed to frictional contact in Sec.~\ref{sec:results}), $N$ modules with docking graph $\mathcal{G}=(\mathcal{V},\mathcal{E})$ obey
+\begin{equation}
+\label{eq:dynamics}
+\bm{M}_{\mathcal{G}}(\bm{q})\dot{\bm{v}} + \bm{h}_{\mathcal{G}}(\bm{q},\bm{v}) = \bm{B}\bm{u} + \bm{J}_g^\top\bm{\lambda}_g + \bm{J}_d^{\mathcal{G}\top}\bm{\lambda}_d ,
+\end{equation}
+with motor torques $\bm{u}\in\R^{2N}$, unilateral ground forces $\bm{\lambda}_g$, and docking constraint wrenches $\bm{\lambda}_d$. Each link constrains relative motion and reshapes mobility~\cite{campion1996structural}. A rigid \emph{lateral} link---as in Pair ($1\times 2$)---places two contacts $U$ apart across the roll axis, making roll statically stable so the flywheels switch off; yaw is then commanded differentially, $\omega_z=(v_R-v_L)/U$, down to $v=0$. A \emph{front--rear} link places contacts along the heading, stabilizing pitch so Chain ($3\times 1$) needs only one leading wheel to pull ($4/6$ motors), while leaving collinear contacts that still require roll balance. Formations spanning ground area remove both instabilities (Fig.~\ref{fig:overview}).
+
+\subsection{Four Modules: Cycles Lock, Trees Roll}
+\label{sec:2x2}
+Switching longitudinal links gives four-module Grid ($2\times 2$) three mechanical regimes from the same hardware. Lateral links keep the front and rear rows as two rigid $1\times 2$ axles, joined longitudinally through the front row's passive rear hinges at lever arm $L_b=\draft{192}$\,mm ahead of the rear axle.
+\textbf{Locked cycle.} With all four links latched, the two parallel longitudinal links lock both hinges at $\delta=0$, turning the four wheels into one rigid frame suited to straight cruising and pushing, but forcing lateral tire scrub in any turn.
+\textbf{Outer-link release.} Releasing only the \emph{outer} longitudinal link in a forward turn opens the cycle into an off-axle tractor--trailer~\cite{rouchon1993flatness,altafini2001some} that rolls without lateral slip down to rear-axle radius $R_{\min}=L_b/\tan\delta_{\max}\approx\draft{0.33}$\,m, independent of the retained inner pin's lateral offset. Because a turn stretches the outer side of the joint, the released outer port swings backward by ${\approx}U\delta$ clear of the front row (the $77$\,mm gap in Fig.~\ref{fig:2x2}), whereas releasing the inner link would jam the rows together. On a straight exit ($ds=v\,dt>0$), forward rolling straightens the hinge via $d\delta/ds=-\sin\delta/L_b$, closing and re-latching the port over distance ${\sim}L_b$ without hinge sensing (H2).
+\textbf{Split spin.} At zero speed ($ds=0$) a trailer jackknifes into its $\pm30^\circ$ stop, so for in-place rotation Grid releases both longitudinal links and spins as two independent Pairs before re-docking.
+
+\subsection{T-Formation: A Tree by Construction}
+The T-formation ($3{+}1$) places three modules on a rigid $1\times 3$ front axle and hangs the fourth from the center module's rear hinge. Acyclic by construction, it rolls like the tractor--trailer above ($R_{\min}\approx\draft{0.33}$\,m) without releasing any link and removes both balance modes. Because the center wheel lies on the yaw axis and the tail wheel trails passively, we drive only the two outer front wheels ($2/8$ motors): half a motor per module propels and steers the vehicle (H3), and three modules can tow an unpowered fourth. Sparse drive reduces control dimension and internal force fighting, not copper loss, which ($\propto\tau^2$) favors sharing torque.

@@ -1,0 +1,13 @@
+\section{System Design}
+\label{sec:model}
+
+\subsection{Two-Motor Module}
+Each robot (Fig.~\ref{fig:hardware}, Table~\ref{tab:params}) is a self-contained balancing unicycle with exactly two actuators: (i)~a belt-driven drive wheel with a toroidal rubber crown, which propels the module and balances pitch; and (ii)~a single brushless motor that co-drives a symmetric left/right pair of reaction flywheels on a shared shaft, which balances roll. The top of the module is a flat deck so that coupled modules form a continuous load surface without dedicated fixtures.
+
+\subsection{Asymmetric Magnetic Waist}
+Four docking ports sit on a common horizontal plane, each at distance $d_f$ from the module center, giving a lattice pitch $U=2d_f$; a latched port pair forms a \emph{link}. Each port holds a DC electromagnet; the port geometry carries shear so that the magnet mainly has to resist separation:
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+\item \textbf{Front / rear (frustum pair):} the front port is a female square-frustum cavity; the rear port is a matching male frustum on a swivel head that rotates freely about a vertical pin behind the module center, limited to $\pm\delta_{\max}$; it is the module's only passive joint.
+\item \textbf{Left / right (V-groove pair):} both lateral ports carry a V-tongue above a V-groove that runs along the heading and ends in a central detent, mirrored between the two sides, so any left port mates with any right port. Two modules driven roughly side by side slide along the heading until the detent seats, so lateral docking needs no sideways motion, which a unicycle cannot make.
+\end{itemize}
+Because the funnel geometry self-centers within a capture window, rough low-speed alignment from external motion-capture pose suffices to latch. The current design uses $24$\,V DC electromagnets to validate docking and release, while the shear-bearing seats leave the latch in tension and directly compatible with zero-hold electro-permanent magnets (EPMs)~\cite{tosun2016epface}.

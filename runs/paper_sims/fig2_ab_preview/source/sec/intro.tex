@@ -1,0 +1,53 @@
+\section{Introduction}
+\label{sec:intro}
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.655\textwidth}
+\vspace{0pt}
+\includegraphics[width=\linewidth]{figures/fig2_hardware.pdf}
+\par\vspace{-5pt}
+\caption{\textsc{SwarmCycle} module. The front exploded view shows the drivetrain and battery, and the rear view shows the hinged dock and control electronics.}
+\label{fig:hardware}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.328\textwidth}
+\vspace{0pt}
+\centering
+\makeatletter\def\@captype{table}\makeatother
+\caption{Module specifications}
+\label{tab:params}
+\footnotesize
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}l@{}}
+\toprule
+Mass / CoM height & $\draft{5.50}$\,kg / $\draft{207}$\,mm \\
+Deck height & $\draft{400}$\,mm \\
+Port offset / pitch & $d_f=\draft{160}$ / $U=\draft{320}$\,mm \\
+Rear hinge & $\pm\draft{30}^\circ$, passive \\
+Wheel / crown & $\varnothing\draft{175}$ / $R\draft{25}$\,mm \\
+Wheel motor & DD9015-1, $\draft{1.8}$\,Nm, $\draft{3{:}1}$ belt \\
+Flywheel motor & M6C12, $\draft{1.6}$\,Nm, $\draft{2{:}1}$ belt \\
+Flywheel inertia & 2 disks, $\draft{1.04}\times10^{-3}$\,kg\,m$^2$ \\
+Max. speed & $\draft{1415}$\,rpm at $22.2$\,V \\
+Docking magnets & $4\times$ P34/18, $24$\,V DC \\
+Pull-off force & $\draft{180\text{--}200}$\,N (datasheet) \\
+Magnet power & $\draft{3.5\text{--}5}$\,W full / $\approx\draft{1.2}$\,W PWM \\
+\bottomrule
+\end{tabular*}
+\par\smallskip\raggedright Blue values are from the current CAD model.
+\end{minipage}
+\end{figure*}
+
+Imagine one homogeneous fleet of compact, two-motor rollers serving an entire building or logistics yard: units fan out to deliver light parcels in parallel, thread narrow aisles in single file, and dock on demand into shared-deck vehicles that haul heavy supplies or push bulky loads no individual could budge---then split apart once the job is done. Realizing such fluid task allocation without separate fleets of couriers, tugs, and flatbed carts is a long-standing goal of modular robotics~\cite{yim2007modular}, yet most designs still pack static support and steering into every unit. As a step toward that vision, we ask the converse: how little can each module carry if its connections supply the rest? Unlike compact static bases whose small casters snag floor seams and add dead drag, a reaction-wheel unicycle~\cite{geist2022wheelbot} puts all of its weight on one large drive tire---banking dynamically as an agile roller alone, and becoming a pure load-bearing axle wheel once coupled. Alone, however, it is unstable in pitch and roll, stores every lateral disturbance in a finite flywheel momentum budget, and---lacking a yaw actuator---turns steadily by leaning only near one critical speed. Meanwhile, rigidly docking wheeled modules---balanced or statically stable---into a closed grid forces severe tire scrub in turns unless links can open the cycle into an articulated tree.
+
+\textbf{Related work.} Self-assembling and self-reconfigurable robots usually combine modules that are each complete~\cite{yim2007modular,rubenstein2014programmable,wyder2025metabolism}, from stable tracked s-bots that grip one another~\cite{gross2006autonomous} to modules that dock in midair~\cite{saldana2018modquad} or on water~\cite{mateos2019roboat}. Single-wheel collectives regain mobility by giving every module a steerable omni-wheel~\cite{wang2023aggregating}. A second line shows that mechanical coupling alone can replace sensing or computation: loosely or magnetically coupled units produce locomotion~\cite{li2019particle,savoie2019robot}, stiffness switching~\cite{saintyves2024granulobot}, coherent motion~\cite{pratissoli2023coherent}, cooperative transport~\cite{arbel2025mechanical}, and outdoor adaptation~\cite{zhao2024snail}. We ask whether coupling can replace actuators and static stability instead.
+
+\textbf{Hypothesis.} \emph{Assembly augments capability: for minimal balancing modules, connection geometry and switchable link topology---rather than added per-module actuators---can unlock stability, maneuverability, actuation economy, and transport capacity that no single module possesses.} Specifically, we test three predictions: (H1)~a docking link eliminates the unstable balance mode about its axis, switching flywheels off and raising lateral disturbance tolerance by an order of magnitude; (H2)~releasing one link to open a graph cycle into a tree turns tire scrub into pure rolling, while passive geometry re-closes the link on straights without sensing; and (H3)~coupled collectives drive, steer, and transport heavy loads using fewer active motors per module than a single robot needs. Together, assembly and link switching turn constrained single-wheelers into a multimodal system without adding hardware to any module.
+
+We test this hypothesis with \textsc{SwarmCycle}. Each module has only a drive wheel and a co-driven pair of roll flywheels, plus a waist with \emph{three rigid magnetic ports} and \emph{one passive rear yaw hinge}. Its five formations in Fig.~\ref{fig:overview} ($N\le 4$) together test all three predictions: they cover every reduction of the unstable-mode set and both graph classes. Our contributions are:
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+\item \textbf{The \textsc{SwarmCycle} module} (Sec.~\ref{sec:model}): a two-motor balancing unicycle whose asymmetric ports let the same links either lock a graph cycle or release it into a rolling tree.
+\item \textbf{Mode-reduction and topology analysis} (Sec.~\ref{sec:theory}): how docking links remove the Solo unstable modes (H1), and why releasing only the outer link of Grid ($2\times 2$) turns a scrubbing cycle into a pure-rolling tractor--trailer tree that passively re-latches on straights (H2).
+\item \textbf{Full-CAD evidence and validation plan} (Secs.~\ref{sec:results}--\ref{sec:discussion}): one model-based controller tests H1--H3 across all five formations in simulation, and a four-prototype plan states what would refute each.
+\end{enumerate}
