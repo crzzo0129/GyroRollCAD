@@ -342,21 +342,23 @@ def fig4() -> dict:
     a.axvspan(t_turn_s, t_turn_e, color=C["shade"], alpha=0.82, lw=0)
     a.fill_between(t, tau_L_lo, tau_L_hi, color=C["locked"], alpha=0.22, lw=0)
     a.plot(t, tau_L_mean, color=C["locked"], lw=1.2, label="locked")
-    a.plot(t, tau_O_raw, color=C["outer"], lw=1.15, label="outer off")
+    a.plot(t, tau_O_raw, color=C["outer"], lw=1.15, label="outer-released")
     a.axhline(1.8, color="#111827", ls="--", lw=0.75)
-    a.text(8.75, 1.84, "limit", fontsize=PT, color="#111827", ha="right", va="bottom")
+    a.text(8.75, 1.74, "limit", fontsize=PT, color="#111827", ha="right", va="top")
     a.set_xlim(0, float(t[-1]))
     a.set_xticks([0, 2, 4, 6, 8])
-    a.set_ylim(-0.05, 2.15)
+    a.set_ylim(-0.05, 2.38)
+    a.set_yticks([0.0, 0.5, 1.0, 1.5, 2.0])
     a.set_xlabel("Time (s)", labelpad=2.0)
     a.set_ylabel("Peak torque (Nm)", labelpad=2.0)
     panel(a, "a", "Peak torque")
     a.legend(
         loc="upper right",
-        bbox_to_anchor=(0.99, 0.80),
+        bbox_to_anchor=(0.99, 0.99),
         fontsize=PT,
         handlelength=0.55,
         handletextpad=0.25,
+        labelspacing=0.22,
         borderpad=0.0,
         borderaxespad=0.05,
     )
@@ -416,7 +418,7 @@ def fig4() -> dict:
 
     meta = json.loads((OUT / "grid_2x2_seq_meta.json").read_text(encoding="utf-8"))
     tags = ["locked", "midturn", "relatch"]
-    captions_c = ["1. Locked", "2. Outer off", "3. Re-latched"]
+    captions_c = ["1. Locked", "2. Outer-released", "3. Re-latched"]
 
     CROP = 540  # crop [50..590, 50..590] around center (320, 320)
     X0_C, Y0_C = 50, 50

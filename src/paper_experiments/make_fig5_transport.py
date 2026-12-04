@@ -546,7 +546,7 @@ def make_figure(snaps: dict[str, tuple[np.ndarray, dict]], metrics: dict[str, di
     panels = [
         ("solo_cabin",    "(a) Solo: in-cabin",          "0.8 kg \u00b7 bay",      "bl"),
         ("solo_top",      "(b) Solo: top deck",          "0.8 kg \u00b7 deck",     "bl"),
-        ("t_shape_deck",  "(c) T (3+1): shared deck",    "10 kg \u00b7 2/8 act.",  "tl"),
+        ("t_shape_deck",  "(c) T (3+1): shared deck",    "10 kg \u00b7 2/8 motors", "tl"),
         ("grid_2x2_push", "(d) Grid (2\u00d72): pushing",     "10 kg \u00b7 push",      "tr"),
     ]
 
@@ -588,7 +588,7 @@ def make_figure(snaps: dict[str, tuple[np.ndarray, dict]], metrics: dict[str, di
         elif corner == "bl":
             pill_x, pill_y, pill_ha, pill_va = 0.038, 0.058, "left", "bottom"
         else:
-            pill_x, pill_y, pill_ha, pill_va = 0.038, 0.942, "left", "top"
+            pill_x, pill_y, pill_ha, pill_va = 0.026, 0.958, "left", "top"
         ax.text(
             pill_x, pill_y, badge,
             transform=ax.transAxes, ha=pill_ha, va=pill_va,
