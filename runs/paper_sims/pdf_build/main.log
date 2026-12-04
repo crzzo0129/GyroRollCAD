@@ -507,7 +507,7 @@ urable
 File: figures/fig2_hardware.pdf Graphic file (type pdf)
 <use figures/fig2_hardware.pdf>
 
-Underfull \vbox (badness 10000) has occurred while \output is active []
+Underfull \vbox (badness 6204) has occurred while \output is active []
 
  [1
 
@@ -565,4 +565,4 @@ LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: 2CB452B3981F6ABF9CE5CF8AB214BCD6;3796.
  )
-Output written on main.xdv (7 pages, 61448 bytes).
+Output written on main.xdv (7 pages, 61492 bytes).
