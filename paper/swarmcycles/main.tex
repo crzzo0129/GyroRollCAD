@@ -21,7 +21,7 @@
 
 \hypersetup{
   pdfauthor={Author Names Omitted for Anonymous Review},
-  pdftitle={SwarmCycle: Self-Assembling Balancing Unicycles that Morph from Agile Rollers to Articulated Transporters},
+  pdftitle={SwarmCycle: Self-Assembling Balancing Unicycles, from Agile Rollers to Articulated Transporters},
   pdfsubject={Robotics: Science and Systems (RSS 2027)},
   pdfkeywords={Modular Robotics; Self-Assembly; Balancing Unicycle; Nonholonomic Kinematics}
 }
@@ -48,7 +48,7 @@
     \def\@captype{figure}%
     \includegraphics[width=\textwidth]{figures/fig1_overview.pdf}%
     \vspace{-0.7em}%
-    \caption{\textsc{SwarmCycle} morphology family grouped by unstable modes (top) and ordered by active motors per module (bottom: $2,\,4/3,\,1,\,1,\,1/2$; Grid ($2\times 2$) uses $4/8$ motors in straight/split modes and drops to $2/8$ in outer-released turns). Each formation is shown in its characteristic turn or spin (blue/brass: active wheels/flywheels; grey: unpowered).}%
+    \caption{\textsc{SwarmCycle} morphology family grouped by unstable modes (top) and ordered by active motors per module (bottom: $2,\,4/3,\,1,\,1,\,1/2$; Grid ($2\times 2$) uses $4$ of $8$ motors in straight/split modes and drops to $2$ of $8$ in outer-released turns). Each formation is shown in its characteristic turn or spin (blue/brass: active wheels/flywheels; grey: unpowered).}%
     \label{fig:overview}%
   \end{center}%
   \vspace{0.3em}%
@@ -61,7 +61,7 @@
 \pagestyle{empty}
 
 \begin{abstract}
-Alone, a two-motor balancing unicycle is severely constrained: it is unstable in pitch and roll, bounded by finite flywheel momentum, and able to turn steadily only near one critical speed. Rather than adding steering or static support to every unit, we hypothesize that assembly augments capability: connection geometry and switchable link topology can give minimal modules capabilities none has alone. We test this with \textsc{SwarmCycle}, identical balancing unicycles with a flat load deck and an asymmetric magnetic waist (three rigid ports and one passive rear hinge) whose links latch and release on the fly. Across five formations ($N\le 4$) under one model-based controller in $1$\,kHz full-CAD simulation, paired with a four-prototype hardware validation plan, coupling raises lateral-impulse tolerance $42\times$ with flywheels off while releasing one link cuts closed-grid turning loss $125\times$. Assembly thus yields multimodal locomotion, passive stability, low-speed agility, actuation economy down to half a motor per robot, and $10$--$40$\,kg payload transport.
+Alone, a two-motor balancing unicycle is severely constrained: it is unstable in pitch and roll, bounded by finite flywheel momentum, and able to turn steadily only near one critical speed. Rather than adding steering or static support to every module, we hypothesize that assembly augments capability: connection geometry and switchable link topology can give minimal modules functions none has alone. We test this with \textsc{SwarmCycle}, identical balancing unicycles with a flat load deck and an asymmetric magnetic waist (three rigid ports and one passive rear hinge) whose links latch and release on the fly. Across five formations ($N\le 4$) under one model-based controller in $1$\,kHz full-CAD simulation, paired with a four-prototype hardware validation plan, coupling raises lateral-impulse tolerance $42\times$ with flywheels off while releasing one link cuts closed-grid turning copper loss $125\times$. Assembly thus yields multimodal locomotion, passive stability, low-speed agility, actuation economy down to half a motor per module, and $10$--$40$\,kg payload transport.
 \end{abstract}
 
 \input{sec/intro}

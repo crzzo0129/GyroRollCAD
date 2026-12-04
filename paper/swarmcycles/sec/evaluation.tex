@@ -1,6 +1,5 @@
 \section{Preliminary Evidence in Full-CAD Simulation}
 \label{sec:results}
-Before building hardware, we test H1--H3 in contact-rich simulation of the full CAD model of the current design.
 
 \subsection{One Controller for All Formations}
 \label{sec:ctrl}
@@ -13,18 +12,31 @@ We simulate in MuJoCo ($1$\,kHz physics, $100$\,Hz control) with full CAD meshes
 \centering
 \includegraphics[width=\columnwidth]{figures/fig3_solo.pdf}
 \vspace{-0.9em}
-\caption{Solo motion limits and lateral-impulse capacity (full-CAD MuJoCo). (a)~Steady-lean flywheel torque vs.\ speed ($3^\circ$, $6^\circ$ leans), crossing zero at $v_{\mathrm{crit}}$ (dots) and hitting $-\tau_{\max}$ ($\times$) at high speed for $6^\circ$. (b)~Time to flywheel saturation ($1415$\,rpm), diverging at $v_{\mathrm{crit}}$ (dotted). (c)~Solo flywheel speed under a $40$\,ms impulse at $t=0$: recovers up to $0.10$\,Nms, pins at $1415$\,rpm and tips ($\times$) at $0.12$\,Nms. (d)~Peak roll vs.\ impulse: Pair ($1\times 2$), with flywheels off, survives up to $4.2$\,Nms ($42\times$ Solo).}
+\caption{Solo motion limits and lateral-impulse capacity (full-CAD MuJoCo). (a)~Steady-lean flywheel torque vs.\ speed ($3^\circ$, $6^\circ$ leans), crossing zero at $v_{\mathrm{crit}}$ (dots) and hitting $-\tau_{\max}$ ($\times$) at high speed for $6^\circ$. (b)~Time to flywheel saturation ($1415$\,rpm), diverging at $v_{\mathrm{crit}}$ (dotted). (c)~Solo flywheel speed under a $40$\,ms impulse at $t=0$: recovers up to $0.10$\,Nms, saturates and tips ($\times$) at $0.12$\,Nms. (d)~Peak roll vs.\ impulse: Pair ($1\times 2$), with flywheels off, survives up to $4.2$\,Nms ($42\times$ Solo).}
 \label{fig:solo}
 \vspace{-0.4em}
 \end{figure}
 
 \subsection{Solo Limits and Coupled Impulse Tolerance (H1)}
-Holding a fixed lean at constant speed (Fig.~\ref{fig:solo}a), Solo flywheel torque crosses zero at $v_{\mathrm{crit}}\approx0.83$--$0.93$\,m/s ($6^\circ$--$3^\circ$), and a $0.1$\,m/s speed mismatch drives the flywheel to its $1415$\,rpm ceiling in ${\approx}1$\,s (Fig.~\ref{fig:solo}b). Under a $40$\,ms lateral impulse, Solo recovers up to $0.10$\,Nms before saturating at $1415$\,rpm and tipping at $0.12$\,Nms (Fig.~\ref{fig:solo}c), whereas Pair (flywheels off) survives $4.2$\,Nms ($42\times$, tipping at $4.4$\,Nms) via its wide-stance gravity barrier and lateral tire-slip dissipation (Fig.~\ref{fig:solo}d), as H1 predicts.
+Holding a fixed lean at constant speed (Fig.~\ref{fig:solo}a), Solo flywheel torque crosses zero at $v_{\mathrm{crit}}\approx0.83$--$0.93$\,m/s ($6^\circ$--$3^\circ$), and a $0.1$\,m/s speed mismatch saturates the flywheel in ${\approx}1$\,s (Fig.~\ref{fig:solo}b). Under a $40$\,ms lateral impulse, Solo recovers up to $0.10$\,Nms and tips at $0.12$\,Nms (Fig.~\ref{fig:solo}c), whereas Pair (flywheels off) survives $4.2$\,Nms ($42\times$, tipping at $4.4$\,Nms) via its wide-stance gravity barrier and lateral tire-slip dissipation (Fig.~\ref{fig:solo}d), as H1 predicts.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig4_2x2.pdf}
+\vspace{-0.9em}
+\caption{Grid ($2\times 2$) switching through a $90^\circ$ left turn (shaded; flywheels off). (a)~Peak motor torque (red curve/band: locked mean and chatter, $45.0$\,W; blue: outer off, i.e., outer-released on $2$ of $8$ motors, $0.36$\,W; dashed: $1.80$\,Nm limit). (b)~Port gap (left) and inner hinge angle (right), showing passive re-latching on the straight. (c)~Top-view MuJoCo sequence (rightward then upward): locked (green ring) $\to$ outer off ($14^\circ$ hinge, blue ring; $77$\,mm gap, red caliper) $\to$ re-latched (green ring).}
+\label{fig:2x2}
+\vspace{-0.4em}
+\end{figure}
+
+\subsection{Topology Switching in Grid (H2)}
+\label{sec:2x2_exp}
+Grid cruises at $0.6$\,m/s through a $90^\circ$ left turn and straight exit, comparing all links locked (high-gain skid-steering) against releasing the outer longitudinal link (Fig.~\ref{fig:2x2}). Locked ($4$ of $8$ motors), four scrubbing tires drive peak torque to $1.58$\,Nm (near $1.80$\,Nm; Fig.~\ref{fig:2x2}a) and turning copper loss to $45.0$\,W. Releasing the outer link drops actuation to $2$ of $8$ motors (rear Pair freewheeling), cutting steady-turn peak torque $5.2\times$ to $0.31$\,Nm and copper loss $125\times$ to $0.36$\,W, with inner hinge $<14^\circ$ and a $77$\,mm mid-turn gap (Fig.~\ref{fig:2x2}b,c). On the straight exit the port re-latches (gap $<3$\,mm) $0.58$\,m ($0.98$\,s) after exit, within the $0.63$\,m that Sec.~\ref{sec:2x2} predicts from the $14^\circ$ peak hinge (H2).
 
 \subsection{What Each Formation Costs (H1, H3)}
 \begin{table}[t]
 \centering
-\caption{Formations on the Eight-Command Suite (per robot)}
+\caption{Formations on the Eight-Command Suite (per module)}
 \label{tab:bench}
 \footnotesize
 \renewcommand{\arraystretch}{1.05}
@@ -46,31 +58,18 @@ T ($3{+}1$)$^\ddagger$ & 7/8 & 0.205 & 0 & 1.292 (0.040)$^\ddagger$ & $\draft{0.
 \vspace{-0.8em}
 \end{table}
 
-Coupling removes the flywheel cost of balance (Table~\ref{tab:bench}). Pair and outer-released Grid track all eight commands with $0$\,W flywheel loss and one to two orders of magnitude lower yaw error than Solo (H1). Solo and Chain both steer by leaning and complete the same $4/8$ non-turning commands, missing low-speed turns; Chain still locks pitch within a $1U$ width on $4/6$ motors, and pulling with the rear wheel in reverse keeps its spine in tension ($0.151$\,W/robot flywheel loss, almost all from two sub-$v_{\mathrm{crit}}$ turn attempts). Over its $6/8$ non-spin envelope, the T-formation matches Pair and Grid ($0.040$\,W/robot, $\omega_z\text{ RMSE}\le 0.002$) on $2/8$ motors, as H3 predicts; forcing a spin drags its tail on the $30^\circ$ stop ($21.8$\,W).
+Coupling removes the flywheel cost of balance (Table~\ref{tab:bench}). Pair and Grid, scheduled across its three regimes, track all eight commands with $0$\,W flywheel loss and one to two orders of magnitude lower yaw error than Solo (H1). Solo and Chain both steer by leaning and complete only the same $4/8$ non-turning commands; Chain's flywheel loss comes almost entirely from two sub-$v_{\mathrm{crit}}$ turn attempts, yet it locks pitch within a $1U$ width on $4$ of $6$ motors. Outside zero-radius spin, the T-formation matches Pair and Grid on $2$ of $8$ motors (Table~\ref{tab:bench}, $\ddagger$), as H3 predicts.
 
-Calm-floor numbers understate this: Solo's ideal $1$\,mW hover lasts only while nothing pushes it: $0.12$\,Nms of lateral impulse or a sustained cross-slope saturates its flywheels per~\eqref{eq:momentum_bound}, whereas laterally linked formations hold roll with flywheels off, and outer-released Grid turns without scrub ($45.0\to 0.36$\,W below). Coupling thus replaces disturbance-dependent active balancing with a constant magnet hold cost ($0.6$--$1.2$\,W/robot with DC coils) that zero-hold EPMs remove.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig4_2x2.pdf}
-\vspace{-0.9em}
-\caption{Grid ($2\times 2$) switching through a $90^\circ$ left turn (shaded; flywheels off). (a)~Peak motor torque (red curve/band: locked mean and chatter, $45.0$\,W; blue: outer off on $2/8$ motors, $0.36$\,W; dashed: $1.80$\,Nm limit). (b)~Port gap (left) and inner hinge angle (right), showing passive re-latching on the straight. (c)~Top-view MuJoCo sequence (rightward then upward): locked (green ring) $\to$ outer off ($14^\circ$ hinge, blue ring; $77$\,mm gap, red caliper) $\to$ re-latched (green ring).}
-\label{fig:2x2}
-\vspace{-0.4em}
-\end{figure}
-
-\subsection{Topology Switching in Grid (H2)}
-\label{sec:2x2_exp}
-Grid cruises at $0.6$\,m/s through a $90^\circ$ left turn and straight exit, comparing all links locked (high-gain skid-steering) against releasing the outer longitudinal link (Fig.~\ref{fig:2x2}; inner release is blocked by row collision). Locked ($4/8$ motors), four scrubbing tires drive peak torque to $1.58$\,Nm (near $1.80$\,Nm; Fig.~\ref{fig:2x2}a) and turning copper loss to $45.0$\,W ($84.4^\circ$ turn). Releasing the outer link drops actuation to $2/8$ motors (rear Pair freewheeling), cutting steady-turn peak torque $5.2\times$ to $0.31$\,Nm and turning loss $125\times$ to $0.36$\,W while tracking $91.5^\circ$ with inner hinge $<14^\circ$ and a $77$\,mm mid-turn gap (Fig.~\ref{fig:2x2}b,c). On the straight exit the hinge decays passively as predicted in Sec.~\ref{sec:2x2}, closing below $3$\,mm and re-latching $0.58$\,m ($0.98$\,s) after exit without hinge sensing, as H2 predicts.
+Calm-floor numbers understate this. Solo's ideal $1$\,mW hover lasts only while nothing pushes it: $0.12$\,Nms of lateral impulse or a sustained cross-slope saturates its flywheels per~\eqref{eq:momentum_bound}, whereas laterally linked formations hold roll with flywheels off, and outer-released Grid turns without scrub ($45.0\to 0.36$\,W). Coupling thus replaces disturbance-dependent active balancing with a constant magnet hold cost ($0.6$--$1.2$\,W/module with DC coils) that zero-hold EPMs remove.
 
 \subsection{Direct Payload Transport and Pushing (H3)}
-We test unattached payloads coupled only by unilateral contact and Coulomb friction ($\mu=0.75$ deck/bay, $\mu=0.22$--$0.25$ floor) using the same controllers without load tuning (Fig.~\ref{fig:transport}). At $0.45$\,m/s, Solo carries $0.8$\,kg in its cabin bay or on its $400$\,mm deck (${\le}0.02$\,mm slip, ${\le}0.12^\circ$ roll) with flywheels active. Coupling switches flywheels off: Pair carries $2.5$\,kg through a $0.35$\,rad/s turn ($0.08$\,mm slip) and pushes a $2.0$\,kg crate at $5.7^\circ$ pitch. Locking pitch as well separates two four-module roles: in Grid, opening the outer link eliminates tire scrub when rows are free to articulate, whereas a heavy rigid load spanning both rows resists row articulation (or scrubs on the deck) without turntables, making locked Grid suited to straight transport and upright pushing ($10$\,kg floor crate pushed $1.44$\,m at $-0.01^\circ$ pitch, $0.41$\,Nm peak torque; Fig.~\ref{fig:transport}d). For turning with large rigid deck loads, the T-formation rests the load across its single rigid $1\times 3$ front axle while its unloaded tail pivots freely, carrying $10$\,kg through a $0.40$\,rad/s turn ($14.7^\circ$ peak hinge, $0.09$\,mm slip; Fig.~\ref{fig:transport}c) and---braking below the front-axle tipping limit $g\,x_{\mathrm{com}}/h_{\mathrm{com}}$---hauling $30$--$40$\,kg ($1.4$--$1.8\times$ its $22$\,kg fleet mass) on $2/8$ motors with two modules unpowered (${\le}0.5$\,m/s$^2$; tipping at $30$\,kg under $1.0$\,m/s$^2$), supporting H3.
+We test unattached payloads coupled only by unilateral contact and Coulomb friction ($\mu=0.75$ deck/bay, $\mu=0.22$--$0.25$ floor) using the same controllers without load tuning (Fig.~\ref{fig:transport}). At $0.45$\,m/s, Solo carries $0.8$\,kg in its cabin bay or on its $400$\,mm deck (${\le}0.02$\,mm slip) with flywheels active. Coupling switches flywheels off: Pair carries $2.5$\,kg through a $0.35$\,rad/s turn ($0.08$\,mm slip) and pushes a $2.0$\,kg crate. Locking pitch as well splits two four-module roles. A rigid load spanning both Grid rows would block the row articulation that outer release relies on, so locked Grid takes straight transport and upright pushing ($10$\,kg floor crate pushed $1.44$\,m; Fig.~\ref{fig:transport}d). For turning, the T-formation rests the load on its single rigid $1\times 3$ front axle while its unloaded tail pivots freely, carrying $10$\,kg through a $0.40$\,rad/s turn ($14.7^\circ$ peak hinge, $0.09$\,mm slip; Fig.~\ref{fig:transport}c). In straight-line hauling, braking below the front-axle tipping limit $g\,x_{\mathrm{com}}/h_{\mathrm{com}}$ (${\le}0.5$\,m/s$^2$; $30$\,kg tips at $1.0$\,m/s$^2$), it hauls $30$--$40$\,kg ($1.4$--$1.8\times$ its $22$\,kg fleet mass) on $2$ of $8$ motors with two modules unpowered, supporting H3.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig5_transport.pdf}
 \vspace{-0.9em}
-\caption{Direct object transport and pushing (full-CAD MuJoCo). (a,~b)~Solo carrying $0.8$\,kg in its cabin bay ($Z{=}312$\,mm) or on its flat deck ($Z{=}400$\,mm; flywheels on). (c)~T ($3{+}1$) carrying $10$\,kg on its $1\times 3$ front deck through a $0.40$\,rad/s turn on $2/8$ motors with a free tail hinge. (d)~Locked Grid ($2\times 2$) pushing a $10$\,kg floor crate upright ($\mu{=}0.25$, $0.41$\,Nm peak torque).}
+\caption{Direct object transport and pushing (full-CAD MuJoCo). (a,~b)~Solo carrying $0.8$\,kg in its cabin bay ($Z{=}312$\,mm) or on its flat deck ($Z{=}400$\,mm; flywheels on). (c)~T ($3{+}1$) carrying $10$\,kg on its $1\times 3$ front deck through a $0.40$\,rad/s turn on $2$ of $8$ motors with a free tail hinge. (d)~Locked Grid ($2\times 2$) pushing a $10$\,kg floor crate upright ($\mu{=}0.25$, $0.41$\,Nm peak torque).}
 \label{fig:transport}
 \vspace{-0.4em}
 \end{figure}

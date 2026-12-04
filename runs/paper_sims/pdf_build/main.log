@@ -499,7 +499,7 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 ) (mt-msb.cfg
 File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 ) (sec/intro
-Underfull \hbox (badness 1661) in paragraph at lines 6--7
+Underfull \hbox (badness 1661) in paragraph at lines 8--9
 []\T1/ptm/b/n/10 Related work. \T1/ptm/m/n/10 Self-assembling and self-reconfig
 urable
  []
@@ -514,7 +514,7 @@ Underfull \vbox (badness 6204) has occurred while \output is active []
 
 ])
 (sec/platform_model) (sec/kinematics_theory [2]) (sec/evaluation
-Underfull \hbox (badness 1354) in paragraph at lines 7--8
+Underfull \hbox (badness 1354) in paragraph at lines 6--7
 \T1/ptm/m/n/10 ing only se-lects which blocks are ac-tive. Bal-ance uses
  []
 
@@ -527,14 +527,12 @@ File: figures/fig4_2x2.pdf Graphic file (type pdf)
 File: figures/fig5_transport.pdf Graphic file (type pdf)
 <use figures/fig5_transport.pdf>
 ) (sec/discussion_charter
-Underfull \hbox (badness 10000) in paragraph at lines 14--15
+Underfull \hbox (badness 10000) in paragraph at lines 16--17
 []\T1/ptm/b/n/10 Beyond four mod-ules. \T1/ptm/m/n/10 Be-cause outer-link re-le
 ase
  []
 
-) [5] [6
-
-] (main.bbl
+) [5] (main.bbl
 Underfull \hbox (badness 10000) in paragraph at lines 63--68
 []\T1/ptm/m/n/10 Federico Pratis-soli, An-drea-gio-vanni Reina, Yuri
  []
@@ -556,13 +554,13 @@ Before submitting the final camera ready copy, remember to:
  uses only Type 1 fonts and that every step in the generation
  process uses the appropriate paper size.
 
-[7
+[6
 
 ] (main.aux)
 
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 2CB452B3981F6ABF9CE5CF8AB214BCD6;3796.
+(rerunfilecheck)             Checksum: C6F210A72C7E283C323A8CA1A5B37E4D;3847.
  )
-Output written on main.xdv (7 pages, 61492 bytes).
+Output written on main.xdv (6 pages, 60352 bytes).

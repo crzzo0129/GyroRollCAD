@@ -1,11 +1,13 @@
 \section{Hardware Validation Plan and Discussion}
 \label{sec:discussion}
 
+\textbf{Summary.} In full-CAD simulation, all three predictions hold: docking removes balance modes and raises impulse tolerance $42\times$ with flywheels off (H1), releasing one link turns closed-grid scrub into pure rolling that passively re-latches (H2), and two motors propel and steer four-module transporters with $10$--$40$\,kg payloads (H3).
+
 \textbf{Validation plan.} Four prototypes of the current design, now in fabrication, will test H1--H3 with bus power $\int VI\,dt$, phase currents, IMU, and motion capture. Each test fixes in advance the result that would refute it:
 \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
 \item \emph{H1.} Lateral impulse tests on Solo (also measuring $v_{\mathrm{crit}}$) and on flywheel-off Pair. Refuted if Pair tolerates ${<}10\times$ Solo's impulse (simulation: $42\times$).
-\item \emph{H2.} Repeated $90^\circ$ Grid turns at $0.3$--$0.6$\,m/s on two floors, locked vs.\ outer-released. Refuted if release cuts turning bus power, which unlike simulated copper loss includes inverter losses, by ${<}10\times$ (simulation: $125\times$) or re-latches on ${<}90\%$ of straight exits.
-\item \emph{H3.} T-formation and outer-released Grid on $2/8$ motors with $10$--$20$\,kg deck loads or an unpowered module in tow. Refuted if yaw-rate RMSE exceeds $0.1$\,rad/s (Table~\ref{tab:bench}) for $R\ge R_{\min}$.
+\item \emph{H2.} Repeated $90^\circ$ Grid turns at $0.3$--$0.6$\,m/s on two floors, locked vs.\ outer-released. Refuted if release cuts measured bus power (including inverter losses absent from simulation) by ${<}10\times$ (simulation: $125\times$) or re-latches on ${<}90\%$ of straight exits.
+\item \emph{H3.} T-formation and outer-released Grid on $2$ of $8$ motors with $10$--$20$\,kg deck loads or an unpowered module in tow. Refuted if yaw-rate RMSE exceeds $0.1$\,rad/s (Table~\ref{tab:bench}) for $R\ge R_{\min}$.
 \end{itemize}
 A refutation would still show where real contact (tire relaxation, frustum friction, magnet air gap) limits control by topology.
 
@@ -13,4 +15,4 @@ A refutation would still show where real contact (tire relaxation, frustum frict
 
 \textbf{Beyond four modules.} Because outer-link release (Sec.~\ref{sec:2x2}) is local and independent of pin offset, keeping one inner link between adjacent rows kinematically opens any $m\times n$ grid into a self-aligning multi-axle transporter, though multi-row hinge loads, bolstered deck sharing, and cascaded re-latching remain open.
 
-\textbf{Outlook.} Looking beyond four-module mechanics, we envision homogeneous fleets of minimal rollers that match vehicle morphology to real-time demand rather than sizing every robot for the heaviest load. Equipped with onboard perception and zero-hold EPMs, dozens of units could disperse for parallel last-meter parcel delivery, converge at staging points to assemble custom-sized flatbeds for supply distribution or cooperative handling of bulky cargo, tow disabled teammates back to charge, and dissolve back into individual couriers---turning mechanical capability itself into an online scheduling choice.
+\textbf{Outlook.} We envision homogeneous fleets of minimal rollers that match vehicle morphology to real-time demand rather than sizing every module for the heaviest load. Equipped with onboard perception and zero-hold EPMs, dozens of modules could disperse for parallel last-meter parcel delivery, converge at staging points to assemble custom-sized flatbeds for supply distribution or cooperative handling of bulky cargo, tow disabled teammates back to charge, and dissolve back into individual couriers---turning mechanical capability itself into an online scheduling choice.
