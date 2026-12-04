@@ -28,7 +28,8 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyArrowPatch
+from matplotlib.patches import Circle, FancyArrowPatch, Polygon, Wedge
+import matplotlib.patheffects as pe
 import mujoco
 import numpy as np
 from PIL import Image
@@ -309,6 +310,7 @@ def snapshot_studio(
     z_look: float,
     focus_points: list[np.ndarray],
     arrow_world_pts: tuple[np.ndarray, ...] | None = None,
+    extra_world_pts: dict[str, np.ndarray] | None = None,
     raw_w: int = 1240,
     raw_h: int = 960,
     crop_w: int = 860,
@@ -386,6 +388,7 @@ def snapshot_studio(
         return [u, v]
 
     arr_2d = [project_crop(p) for p in arrow_world_pts] if arrow_world_pts else []
+    extra_2d = {k: project_crop(p) for k, p in extra_world_pts.items()} if extra_world_pts else {}
     meta = {
         "crop_w": crop_w,
         "crop_h": crop_h,
@@ -397,6 +400,7 @@ def snapshot_studio(
         "b_margin": (y_start + crop_h - v1) / crop_h,
         "cargo_xy_m": [float(data.xpos[bc][0]), float(data.xpos[bc][1])],
         "arrow_2d": arr_2d,
+        "extra_2d": extra_2d,
     }
     return cropped, meta
 
@@ -493,6 +497,27 @@ def run_scenario(spec: dict) -> tuple[dict, np.ndarray | None, dict | None]:
                 np.array([p_rob[0], p_rob[1], 0.008]) + R_w @ np.array(lp, dtype=float)
                 for lp in spec["arrow_local"]
             )
+            extra_pts: dict[str, np.ndarray] = {}
+            if spec["key"] == "t_shape_deck":
+                R_c = data.xmat[b_cargo].reshape(3, 3)
+                p_c = np.array(data.xpos[b_cargo], dtype=float)
+                extra_pts["cargo_com"] = p_c
+                extra_pts["cargo_top"] = p_c + R_c @ np.array([0.0, 0.0, spec["cargo_half"][2]])
+                extra_pts["hinge"] = np.array(data.xanchor[h1_id], dtype=float)
+                # Rigid 1x3 front-axle wheel ground contacts (r0, r1, r2) and unloaded rear (r3)
+                for idx in range(4):
+                    pb = np.array(data.xpos[bids[idx]], dtype=float)
+                    extra_pts[f"wheel_gnd_{idx}"] = np.array([pb[0], pb[1], 0.006])
+                # Rigid 1x3 front-deck support zone corners at deck height z = 0.398 m in r1 frame
+                R_1 = data.xmat[bids[1]].reshape(3, 3)
+                p_1 = np.array(data.xpos[bids[1]], dtype=float)
+                for tag, lx, ly in (
+                    ("deck_rl", -0.095, -0.405),
+                    ("deck_rr", -0.095,  0.405),
+                    ("deck_fr",  0.095,  0.405),
+                    ("deck_fl",  0.095, -0.405),
+                ):
+                    extra_pts[tag] = p_1 + R_1 @ np.array([lx, ly, 0.398])
             snap_img, snap_meta = snapshot_studio(
                 model=model,
                 data=data,
@@ -504,6 +529,7 @@ def run_scenario(spec: dict) -> tuple[dict, np.ndarray | None, dict | None]:
                 z_look=spec["z"],
                 focus_points=focus,
                 arrow_world_pts=arrow_pts,
+                extra_world_pts=extra_pts if extra_pts else None,
                 crop_w=spec.get("crop_w", 860),
                 crop_h=spec.get("crop_h", 530),
                 cy_shift=spec.get("cy_shift", -10),
@@ -616,6 +642,73 @@ def make_figure(snaps: dict[str, tuple[np.ndarray, dict]], metrics: dict[str, di
             )
             ax.add_patch(arr_halo)
             ax.add_patch(arr_fg)
+
+        # Panel (c): mark 1x3 front-axle support zone, payload CoM, and unloaded free rear hinge
+        if key == "t_shape_deck" and meta.get("extra_2d"):
+            ex = meta["extra_2d"]
+            halo = [pe.withStroke(linewidth=2.3, foreground="white")]
+
+            # 1) Rigid 1x3 front-axle support span (dashed teal line along front-deck underside)
+            if all(k in ex for k in ("deck_rl", "deck_rr")):
+                p_rl = np.array(ex["deck_rl"], dtype=float)  # right end in image (x~662, y~152)
+                p_rr = np.array(ex["deck_rr"], dtype=float)  # left end in image  (x~266, y~298)
+                ax.plot(
+                    [p_rr[0], p_rl[0]], [p_rr[1], p_rl[1]],
+                    color="white", lw=3.0, solid_capstyle="round", zorder=7.4,
+                )
+                ax.plot(
+                    [p_rr[0], p_rl[0]], [p_rr[1], p_rl[1]],
+                    color="#0f766e", lw=1.55, ls="--", dash_capstyle="round", zorder=7.8,
+                )
+                for pt in (p_rr, p_rl):
+                    ax.plot(pt[0], pt[1], "o", ms=2.6, mfc="#0f766e", mec="white", mew=0.6, zorder=8.2)
+                # Two-line label cleanly inside clear left margin (u < 177 px), short leader to left end
+                lbl_sup = (14.0, 362.0)
+                ax.plot([142.0, p_rr[0] - 8.0], [344.0, p_rr[1] + 4.0],
+                        color="white", lw=2.1, zorder=7.5)
+                ax.plot([142.0, p_rr[0] - 8.0], [344.0, p_rr[1] + 4.0],
+                        color="#0f766e", lw=0.85, zorder=8.0)
+                ax.text(
+                    lbl_sup[0], lbl_sup[1], "1\u00d73\nsupport",
+                    ha="left", va="center", fontsize=6.5, linespacing=1.05, color="#0f766e",
+                    fontweight="bold", path_effects=halo, zorder=9.0,
+                )
+
+            # 2) Payload CoM (quartered black/white CoM marker at exact projected 3D CoM)
+            if "cargo_com" in ex:
+                cx_m, cy_m = ex["cargo_com"]
+                r_com = 15.0
+                ax.add_patch(Circle((cx_m, cy_m), r_com + 3.0, facecolor="white", edgecolor="none", zorder=8.3))
+                ax.add_patch(Circle((cx_m, cy_m), r_com, facecolor="white", edgecolor="#0f172a", lw=0.75, zorder=8.4))
+                ax.add_patch(Wedge((cx_m, cy_m), r_com, 0, 90, facecolor="#0f172a", edgecolor="none", zorder=8.5))
+                ax.add_patch(Wedge((cx_m, cy_m), r_com, 180, 270, facecolor="#0f172a", edgecolor="none", zorder=8.5))
+                # Two-line label in clear upper-right margin (u > 685 px)
+                lbl_com = (844.0, 66.0)
+                ax.plot([cx_m + 14.0, 738.0], [cy_m - 10.0, 66.0],
+                        color="white", lw=2.1, zorder=8.1)
+                ax.plot([cx_m + 14.0, 738.0], [cy_m - 10.0, 66.0],
+                        color="#0f172a", lw=0.80, zorder=8.2)
+                ax.text(
+                    lbl_com[0], lbl_com[1], "Load\nCoM",
+                    ha="right", va="center", fontsize=6.5, linespacing=1.05, color="#0f172a",
+                    fontweight="bold", path_effects=halo, zorder=9.0,
+                )
+
+            # 3) Free unloaded rear hinge (exact projected 3D r1_rear_head_joint)
+            if "hinge" in ex:
+                hx_m, hy_m = ex["hinge"]
+                ax.plot(hx_m, hy_m, "o", ms=4.8, mfc="#ea580c", mec="white", mew=0.95, zorder=8.6)
+                # Two-line label in clear mid-right floor margin (u > 685 px), above blue turn arrow
+                lbl_h = (844.0, 244.0)
+                ax.plot([hx_m + 10.0, 724.0], [hy_m - 2.0, 244.0],
+                        color="white", lw=2.1, zorder=8.1)
+                ax.plot([hx_m + 10.0, 724.0], [hy_m - 2.0, 244.0],
+                        color="#c2410c", lw=0.85, zorder=8.2)
+                ax.text(
+                    lbl_h[0], lbl_h[1], "Free\nhinge",
+                    ha="right", va="center", fontsize=6.5, linespacing=1.05, color="#c2410c",
+                    fontweight="bold", path_effects=halo, zorder=9.0,
+                )
 
     OUT_FIG.mkdir(parents=True, exist_ok=True)
     OUT_SIM.mkdir(parents=True, exist_ok=True)
@@ -753,6 +846,16 @@ def main() -> None:
     ]
 
     OUT_SIM.mkdir(parents=True, exist_ok=True)
+    if "--plot-only" in sys.argv:
+        all_metrics = json.loads((OUT_SIM / "transport_demo.json").read_text(encoding="utf-8"))
+        snaps = {}
+        for k in ("solo_cabin", "solo_top", "t_shape_deck", "grid_2x2_push"):
+            rgb = np.array(Image.open(OUT_SIM / f"fig5_{k}.png"))
+            snaps[k] = (rgb, all_metrics[k]["snap_meta"])
+        make_figure(snaps, all_metrics)
+        print("Re-plotted", OUT_FIG / "fig5_transport.pdf", "and", OUT_SIM / "fig5_transport.png")
+        return
+
     all_metrics = {}
     snaps = {}
 

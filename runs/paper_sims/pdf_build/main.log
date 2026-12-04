@@ -501,13 +501,13 @@ File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 )
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- (sec/intro [1
-
-
-]
+ (sec/intro
 File: figures/fig2_hardware.pdf Graphic file (type pdf)
 <use figures/fig2_hardware.pdf>
-) (sec/platform_model) (sec/kinematics_theory
+[1
+
+
+]) (sec/platform_model) (sec/kinematics_theory
 Underfull \hbox (badness 2293) in paragraph at lines 6--7
 []\T1/ptm/m/n/10 A sin-gle mod-ule (\T1/ptm/b/n/10 Solo\T1/ptm/m/n/10 ) is a tw
 o-axis in-verted pen-
@@ -603,4 +603,4 @@ LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: C1A75D05391D03AFB7A8ADEF4CE47760;2761.
  )
-Output written on main.xdv (6 pages, 60880 bytes).
+Output written on main.xdv (6 pages, 61736 bytes).
