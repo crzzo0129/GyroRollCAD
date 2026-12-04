@@ -504,20 +504,24 @@ Underfull \hbox (badness 1661) in paragraph at lines 8--9
 urable
  []
 
-File: figures/fig2_hardware.pdf Graphic file (type pdf)
-<use figures/fig2_hardware.pdf>
 
 Underfull \vbox (badness 6204) has occurred while \output is active []
 
  [1
 
 
-])
+]
+File: figures/fig2_hardware.pdf Graphic file (type pdf)
+<use figures/fig2_hardware.pdf>
+)
 (sec/platform_model) (sec/kinematics_theory [2]) (sec/evaluation [3]
 File: figures/fig3_solo.pdf Graphic file (type pdf)
 <use figures/fig3_solo.pdf>
 File: figures/fig4_2x2.pdf Graphic file (type pdf)
 <use figures/fig4_2x2.pdf>
+
+Underfull \vbox (badness 3601) has occurred while \output is active []
+
  [4]
 File: figures/fig5_transport.pdf Graphic file (type pdf)
 <use figures/fig5_transport.pdf>
@@ -528,7 +532,9 @@ Underfull \hbox (badness 10000) in paragraph at lines 16--17
 ase
  []
 
-) [5] (main.bbl
+) [5] [6
+
+] (main.bbl
 Underfull \hbox (badness 10000) in paragraph at lines 63--68
 []\T1/ptm/m/n/10 Federico Pratis-soli, An-drea-gio-vanni Reina, Yuri
  []
@@ -550,7 +556,7 @@ Before submitting the final camera ready copy, remember to:
  uses only Type 1 fonts and that every step in the generation
  process uses the appropriate paper size.
 
-[6
+[7
 
 ] (main.aux)
 
@@ -559,4 +565,4 @@ LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: C6F210A72C7E283C323A8CA1A5B37E4D;3847.
  )
-Output written on main.xdv (6 pages, 59692 bytes).
+Output written on main.xdv (7 pages, 60172 bytes).

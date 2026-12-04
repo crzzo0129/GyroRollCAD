@@ -33,21 +33,21 @@
 \@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{section.1}\protected@file@percent }
 \newlabel{sec:intro}{{I}{1}{Introduction}{section.1}{}}
 \citation{tosun2016epface}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces \textsc  {SwarmCycle} hardware. (a)\nobreakspace  {}Assembled module. (b)\nobreakspace  {}Front exploded view of the drivetrain and battery. (c)\nobreakspace  {}Rear exploded view of the passive rear hinge and control electronics. Module specifications are given in Table\nobreakspace  {}\ref  {tab:params}.}}{2}{figure.2}\protected@file@percent }
-\newlabel{fig:hardware}{{2}{2}{\textsc {SwarmCycle} hardware. (a)~Assembled module. (b)~Front exploded view of the drivetrain and battery. (c)~Rear exploded view of the passive rear hinge and control electronics. Module specifications are given in Table~\ref {tab:params}}{figure.2}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {II}System Design}{2}{section.2}\protected@file@percent }
 \newlabel{sec:model}{{II}{2}{System Design}{section.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-A}}Two-Motor Module}{2}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}Asymmetric Magnetic Waist}{2}{subsection.2.2}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Module Specifications (blue: current CAD model)}}{2}{table.1}\protected@file@percent }
 \newlabel{tab:params}{{I}{2}{Module Specifications (blue: current CAD model)}{table.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}Asymmetric Magnetic Waist}{2}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {III}Modeling: How Topology Sets Stability and Mobility}{2}{section.3}\protected@file@percent }
+\newlabel{sec:theory}{{III}{2}{Modeling: How Topology Sets Stability and Mobility}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Solo: Two Unstable Modes and a Critical Turning Speed}{2}{subsection.3.1}\protected@file@percent }
+\newlabel{sec:solo_model}{{\mbox  {III-A}}{2}{Solo: Two Unstable Modes and a Critical Turning Speed}{subsection.3.1}{}}
+\newlabel{eq:momentum_bound}{{1}{2}{Solo: Two Unstable Modes and a Critical Turning Speed}{equation.3.1}{}}
 \citation{campion1996structural}
 \citation{rouchon1993flatness,altafini2001some}
-\@writefile{toc}{\contentsline {section}{\numberline {III}Modeling: How Topology Sets Stability and Mobility}{3}{section.3}\protected@file@percent }
-\newlabel{sec:theory}{{III}{3}{Modeling: How Topology Sets Stability and Mobility}{section.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Solo: Two Unstable Modes and a Critical Turning Speed}{3}{subsection.3.1}\protected@file@percent }
-\newlabel{sec:solo_model}{{\mbox  {III-A}}{3}{Solo: Two Unstable Modes and a Critical Turning Speed}{subsection.3.1}{}}
-\newlabel{eq:momentum_bound}{{1}{3}{Solo: Two Unstable Modes and a Critical Turning Speed}{equation.3.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces \textsc  {SwarmCycle} hardware. (a)\nobreakspace  {}Assembled module. (b)\nobreakspace  {}Front exploded view of the drivetrain and battery. (c)\nobreakspace  {}Rear exploded view of the passive rear hinge and control electronics. Module specifications are given in Table\nobreakspace  {}\ref  {tab:params}.}}{3}{figure.2}\protected@file@percent }
+\newlabel{fig:hardware}{{2}{3}{\textsc {SwarmCycle} hardware. (a)~Assembled module. (b)~Front exploded view of the drivetrain and battery. (c)~Rear exploded view of the passive rear hinge and control electronics. Module specifications are given in Table~\ref {tab:params}}{figure.2}{}}
 \newlabel{eq:vcrit}{{2}{3}{Solo: Two Unstable Modes and a Critical Turning Speed}{equation.3.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Docking as Constraints}{3}{subsection.3.2}\protected@file@percent }
 \newlabel{eq:dynamics}{{3}{3}{Docking as Constraints}{equation.3.3}{}}
@@ -62,13 +62,13 @@
 \newlabel{fig:solo}{{3}{4}{Solo motion limits and lateral-impulse capacity (full-CAD MuJoCo). (a)~Steady-lean flywheel torque vs.\ speed ($3^\circ $, $6^\circ $ leans), crossing zero at $v_{\mathrm {crit}}$ (dots) and hitting $-\tau _{\max }$ ($\times $) at high speed for $6^\circ $. (b)~Time to flywheel saturation ($1415$\,rpm), diverging at $v_{\mathrm {crit}}$ (dotted). (c)~Solo flywheel speed under a $40$\,ms impulse at $t=0$: recovers up to $0.10$\,Nms, saturates and tips ($\times $) at $0.12$\,Nms. (d)~Peak roll vs.\ impulse: Pair ($1\times 2$), with flywheels off, survives up to $4.2$\,Nms ($42\times $ Solo)}{figure.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Simulation Setup}{4}{subsection.4.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Solo Limits and Coupled Impulse Tolerance (H1)}{4}{subsection.4.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}Topology Switching in Grid (H2)}{4}{subsection.4.4}\protected@file@percent }
-\newlabel{sec:2x2_exp}{{\mbox  {IV-D}}{4}{Topology Switching in Grid (H2)}{subsection.4.4}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Grid ($2\times 2$) switching through a $90^\circ $ left turn (shaded; flywheels off). (a)\nobreakspace  {}Peak motor torque (red curve/band: locked mean and chatter, $45.0$\,W; blue: outer-released on $2$ of $8$ motors, $0.36$\,W; dashed: $1.80$\,Nm limit). (b)\nobreakspace  {}Port gap (left) and inner hinge angle (right), showing passive re-latching on the straight. (c)\nobreakspace  {}Top-view MuJoCo sequence (rightward then upward): locked (green ring) $\to $ outer-released ($14^\circ $ hinge, blue ring; $77$\,mm gap, red caliper) $\to $ re-latched (green ring).}}{4}{figure.4}\protected@file@percent }
 \newlabel{fig:2x2}{{4}{4}{Grid ($2\times 2$) switching through a $90^\circ $ left turn (shaded; flywheels off). (a)~Peak motor torque (red curve/band: locked mean and chatter, $45.0$\,W; blue: outer-released on $2$ of $8$ motors, $0.36$\,W; dashed: $1.80$\,Nm limit). (b)~Port gap (left) and inner hinge angle (right), showing passive re-latching on the straight. (c)~Top-view MuJoCo sequence (rightward then upward): locked (green ring) $\to $ outer-released ($14^\circ $ hinge, blue ring; $77$\,mm gap, red caliper) $\to $ re-latched (green ring)}{figure.4}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Formations on the Eight-Command Suite (per module)}}{4}{table.2}\protected@file@percent }
 \newlabel{tab:bench}{{II}{4}{Formations on the Eight-Command Suite (per module)}{table.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-E}}What Each Formation Costs (H1, H3)}{4}{subsection.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}Topology Switching in Grid (H2)}{4}{subsection.4.4}\protected@file@percent }
+\newlabel{sec:2x2_exp}{{\mbox  {IV-D}}{4}{Topology Switching in Grid (H2)}{subsection.4.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-E}}What Each Formation Costs (H1, H3)}{5}{subsection.4.5}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-F}}Direct Payload Transport and Pushing (H3)}{5}{subsection.4.6}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {V}Hardware Validation Plan and Discussion}{5}{section.5}\protected@file@percent }
 \newlabel{sec:discussion}{{V}{5}{Hardware Validation Plan and Discussion}{section.5}{}}
@@ -94,4 +94,4 @@
 \bibcite{wyder2025metabolism}{{16}{2025}{{Wyder et~al.}}{{Wyder, Bakhda, Zhao, Booth, Modi, Song, Kang, Wu, and Lipson}}}
 \bibcite{yim2007modular}{{17}{2007}{{Yim et~al.}}{{Yim, Shen, Salemi, Rus, Moll, Lipson, Klavins, and Chirikjian}}}
 \bibcite{zhao2024snail}{{18}{2024}{{Zhao et~al.}}{{Zhao, Luo, Tu, Meng, and Lam}}}
-\gdef \@abspage@last{6}
+\gdef \@abspage@last{7}
