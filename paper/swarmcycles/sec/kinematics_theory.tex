@@ -2,12 +2,8 @@
 \label{sec:theory}
 
 \subsection{Solo: Two Unstable Modes and a Critical Turning Speed}
-Solo is a two-axis inverted pendulum without a yaw actuator. For generalized coordinates $\bm{q}=[x_c,y_c,\psi,\phi,\theta,\alpha_w,\alpha_f]^\top$ (contact, yaw, roll, pitch, wheel and flywheel angles), the upright Solo dynamics decouple into pitch--wheel and roll--flywheel subsystems:
-\begin{align}
-\bm{M}_p(\theta)\begin{bmatrix}\ddot\theta\\ \ddot\alpha_w\end{bmatrix} + \bm{C}_p(\theta,\dot\theta) + \bm{G}_p(\theta) &= \begin{bmatrix}0\\ \tau_w\end{bmatrix}, \label{eq:pitch}\\
-\bm{M}_r(\phi)\begin{bmatrix}\ddot\phi\\ \ddot\alpha_f\end{bmatrix} + \bm{C}_r(\phi,\dot\phi) + \bm{G}_r(\phi) &= \begin{bmatrix}0\\ \tau_f\end{bmatrix}, \label{eq:roll}
-\end{align}
-where all inertia matrices come from the CAD assembly and $\tau_w,\tau_f$ are the belt-transmitted motor torques. The toroidal crown shifts the roll pivot from the ground to the crown center, shortening the gravity lever arm to $h_c=h_G-r_c$. Linearizing~\eqref{eq:pitch}--\eqref{eq:roll} yields one unstable real pole per subsystem ($\lambda_p\approx\draft{9.5}$, $\lambda_r\approx\draft{5.8}\text{ rad/s}$). Two physical limits follow.
+\label{sec:solo_model}
+Solo is a two-axis inverted pendulum without a yaw actuator. With generalized coordinates $\bm{q}=[x_c,y_c,\psi,\phi,\theta,\alpha_w,\alpha_f]^\top$ (contact, yaw, roll, pitch, wheel and flywheel angles) and all inertias from the CAD assembly, the upright dynamics decouple into a pitch--wheel and a roll--flywheel subsystem. Neither tilt is actuated directly: each is balanced only through the reaction of its belt-transmitted motor torque, $\tau_w$ or $\tau_f$. The toroidal crown shifts the roll pivot from the ground to the crown center, shortening the gravity lever arm to $h_c=h_G-r_c$. Linearizing each subsystem yields one unstable real pole ($\lambda_p\approx\draft{9.5}$, $\lambda_r\approx\draft{5.8}\text{ rad/s}$). Two physical limits follow.
 
 \textbf{Finite roll momentum.} A single contact cannot push back against a roll disturbance, so its integral must be stored in the flywheels:
 \begin{equation}
@@ -29,7 +25,7 @@ Each docking link adds ground contacts along one axis and thereby removes the ba
 \label{eq:dynamics}
 \bm{M}_{\mathcal{G}}(\bm{q})\dot{\bm{v}} + \bm{h}_{\mathcal{G}}(\bm{q},\bm{v}) = \bm{B}\bm{u} + \bm{J}_g^\top\bm{\lambda}_g + \bm{J}_d^{\mathcal{G}\top}\bm{\lambda}_d ,
 \end{equation}
-with motor torques $\bm{u}\in\R^{2N}$, unilateral ground forces $\bm{\lambda}_g$, and docking constraint wrenches $\bm{\lambda}_d$ that reshape mobility~\cite{campion1996structural}. A rigid \emph{lateral} link---as in Pair ($1\times 2$)---places two contacts $U$ apart across the roll axis, making roll statically stable so the flywheels switch off; yaw is then commanded differentially, $\omega_z=(v_R-v_L)/U$, down to $v=0$. A \emph{front--rear} link places contacts along the heading, stabilizing pitch so Chain ($3\times 1$) needs only one leading wheel to pull ($4$ of $6$ motors), while leaving collinear contacts that still require roll balance. Formations spanning ground area remove both instabilities (Fig.~\ref{fig:overview}).
+with motor torques $\bm{u}\in\R^{2N}$, unilateral ground forces $\bm{\lambda}_g$, and docking constraint wrenches $\bm{\lambda}_d$ that reshape mobility~\cite{campion1996structural}. Across all formations $\bm{B}$ stays fixed at two motors per module; assembly and link switching change only the rows of $\bm{J}_d^{\mathcal{G}}$, so every capability gain below comes from constraints rather than added actuators. A rigid \emph{lateral} link---as in Pair ($1\times 2$)---places two contacts $U$ apart across the roll axis, making roll statically stable so the flywheels switch off; yaw is then commanded differentially, $\omega_z=(v_R-v_L)/U$, down to $v=0$. A \emph{front--rear} link places contacts along the heading, stabilizing pitch so Chain ($3\times 1$) needs only one leading wheel to pull ($4$ of $6$ motors), while leaving collinear contacts that still require roll balance. Formations spanning ground area remove both instabilities (Fig.~\ref{fig:overview}).
 
 \subsection{Four Modules: Cycles Lock, Trees Roll}
 \label{sec:2x2}

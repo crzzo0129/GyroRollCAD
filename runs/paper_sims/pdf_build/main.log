@@ -513,12 +513,7 @@ Underfull \vbox (badness 6204) has occurred while \output is active []
 
 
 ])
-(sec/platform_model) (sec/kinematics_theory [2]) (sec/evaluation
-Underfull \hbox (badness 1354) in paragraph at lines 6--7
-\T1/ptm/m/n/10 ing only se-lects which blocks are ac-tive. Bal-ance uses
- []
-
-[3]
+(sec/platform_model) (sec/kinematics_theory [2]) (sec/evaluation [3]
 File: figures/fig3_solo.pdf Graphic file (type pdf)
 <use figures/fig3_solo.pdf>
 File: figures/fig4_2x2.pdf Graphic file (type pdf)
@@ -526,7 +521,8 @@ File: figures/fig4_2x2.pdf Graphic file (type pdf)
  [4]
 File: figures/fig5_transport.pdf Graphic file (type pdf)
 <use figures/fig5_transport.pdf>
-) (sec/discussion_charter
+)
+(sec/discussion_charter
 Underfull \hbox (badness 10000) in paragraph at lines 16--17
 []\T1/ptm/b/n/10 Beyond four mod-ules. \T1/ptm/m/n/10 Be-cause outer-link re-le
 ase
@@ -563,4 +559,4 @@ LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: C6F210A72C7E283C323A8CA1A5B37E4D;3847.
  )
-Output written on main.xdv (6 pages, 60288 bytes).
+Output written on main.xdv (6 pages, 59692 bytes).
