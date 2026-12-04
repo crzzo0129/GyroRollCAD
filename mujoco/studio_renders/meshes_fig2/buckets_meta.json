@@ -1,0 +1,730 @@
+{
+  "wheel_tire": {
+    "group": "wheel",
+    "sample_name": "Ø175 × 50 圆冠橡胶胎 · 样轮外形占位",
+    "com_y": 0.0,
+    "rgba": "0.19 0.21 0.24 1",
+    "exp": [
+      0.0,
+      0.0,
+      -0.095
+    ],
+    "shin": 0.14,
+    "spec": 0.1
+  },
+  "wheel_metal": {
+    "group": "wheel",
+    "sample_name": "铝轮毂传扭结构 · 旧轴系占位",
+    "com_y": 0.0,
+    "rgba": "0.77 0.79 0.82 1",
+    "exp": [
+      0.0,
+      0.0,
+      -0.095
+    ],
+    "shin": 0.45,
+    "spec": 0.28
+  },
+  "wheel_pulley60": {
+    "group": "drive",
+    "sample_name": "滚动轮 60T 从动轮",
+    "com_y": -34.5,
+    "rgba": "0.77 0.79 0.82 1",
+    "exp": [
+      0.0,
+      -0.025,
+      -0.095
+    ],
+    "shin": 0.45,
+    "spec": 0.28
+  },
+  "dd_drive_metal": {
+    "group": "drive",
+    "sample_name": "滚动轮 20T 主动轮",
+    "com_y": -34.5,
+    "rgba": "0.74 0.66 0.48 1",
+    "exp": [
+      0.0,
+      -0.035,
+      0.015
+    ],
+    "shin": 0.45,
+    "spec": 0.28
+  },
+  "wheel_belt": {
+    "group": "drive",
+    "sample_name": "滚动轮 459 mm 节线同步带",
+    "com_y": -34.5,
+    "rgba": "0.19 0.21 0.24 1",
+    "exp": [
+      0.0,
+      -0.035,
+      -0.04
+    ],
+    "shin": 0.14,
+    "spec": 0.08
+  },
+  "dd9015": {
+    "group": "drive",
+    "sample_name": "SteadyWin DD9015-1 · 供应商 STEP",
+    "com_y": -3.9999999500012864,
+    "rgba": "0.29 0.32 0.36 1",
+    "exp": [
+      0.0,
+      0.015,
+      0.015
+    ],
+    "shin": 0.38,
+    "spec": 0.22
+  },
+  "M1_left": {
+    "group": "frame",
+    "sample_name": "M1_左一体化承力叉臂总成",
+    "com_y": -46.5,
+    "rgba": "0.42 0.49 0.56 1",
+    "exp": [
+      0.0,
+      -0.045,
+      0.0
+    ],
+    "shin": 0.25,
+    "spec": 0.14
+  },
+  "M1_right": {
+    "group": "frame",
+    "sample_name": "M1_右一体化承力叉臂总成",
+    "com_y": 46.5,
+    "rgba": "0.42 0.49 0.56 1",
+    "exp": [
+      0.0,
+      0.045,
+      0.0
+    ],
+    "shin": 0.25,
+    "spec": 0.14
+  },
+  "M2_cradle": {
+    "group": "frame",
+    "sample_name": "M2_后跨桥与弧形M6C12摇篮（含编码器尾舱）",
+    "com_y": 0.0,
+    "rgba": "0.47 0.54 0.61 1",
+    "exp": [
+      -0.075,
+      0.0,
+      0.0
+    ],
+    "shin": 0.28,
+    "spec": 0.16
+  },
+  "M3_front": {
+    "group": "frame",
+    "sample_name": "M3_前跨桥与主动轴龙门总成",
+    "com_y": 0.0,
+    "rgba": "0.47 0.54 0.61 1",
+    "exp": [
+      0.065,
+      0.0,
+      0.0
+    ],
+    "shin": 0.28,
+    "spec": 0.16
+  },
+  "M5_dd_mount": {
+    "group": "frame",
+    "sample_name": "M5_DD9015一体化滑动电机座",
+    "com_y": 32.0,
+    "rgba": "0.42 0.49 0.56 1",
+    "exp": [
+      0.0,
+      0.025,
+      0.015
+    ],
+    "shin": 0.25,
+    "spec": 0.14
+  },
+  "M4_left": {
+    "group": "frame",
+    "sample_name": "M4_左后飞轮外伸加厚托架 10×11mm",
+    "com_y": -84.8,
+    "rgba": "0.47 0.54 0.61 1",
+    "exp": [
+      0.0,
+      -0.09,
+      0.0
+    ],
+    "shin": 0.26,
+    "spec": 0.15
+  },
+  "M4_right": {
+    "group": "frame",
+    "sample_name": "M4_右后飞轮外伸加厚托架 10×11mm",
+    "com_y": 84.8,
+    "rgba": "0.47 0.54 0.61 1",
+    "exp": [
+      0.0,
+      0.09,
+      0.0
+    ],
+    "shin": 0.26,
+    "spec": 0.15
+  },
+  "frame_misc": {
+    "group": "frame",
+    "sample_name": "左后跨桥 M4×16 沉头三明治紧固件",
+    "com_y": -53.25,
+    "rgba": "0.42 0.49 0.56 1",
+    "exp": [
+      0.0,
+      -0.045,
+      0.015
+    ],
+    "shin": 0.25,
+    "spec": 0.14
+  },
+  "M6_ring": {
+    "group": "frame",
+    "sample_name": "M6_一体化承载式电子舱环框 · 倒扣免支撑打印",
+    "com_y": 0.0,
+    "rgba": "0.55 0.62 0.68 1",
+    "exp": [
+      0.0,
+      0.0,
+      0.085
+    ],
+    "shin": 0.28,
+    "spec": 0.16
+  },
+  "M7_drawer": {
+    "group": "cover",
+    "sample_name": "M7_L型滑槽快换电池抽屉 · 含绑带槽",
+    "com_y": 0.0,
+    "rgba": "0.55 0.62 0.68 1",
+    "exp": [
+      0.12,
+      0.0,
+      0.03
+    ],
+    "shin": 0.28,
+    "spec": 0.16
+  },
+  "M2_enc_cap": {
+    "group": "cover",
+    "sample_name": "M2_编码器防尘尾盖 · 平放打印",
+    "com_y": 0.0,
+    "rgba": "0.47 0.54 0.61 1",
+    "exp": [
+      -0.145,
+      0.0,
+      0.0
+    ],
+    "shin": 0.28,
+    "spec": 0.16
+  },
+  "fly_steel_l": {
+    "group": "fly",
+    "sample_name": "左Ø8 飞轮轴 · 光轴定尺",
+    "com_y": -90.0,
+    "rgba": "0.77 0.79 0.82 1",
+    "exp": [
+      0.0,
+      -0.145,
+      0.0
+    ],
+    "shin": 0.45,
+    "spec": 0.28
+  },
+  "fly_gold_l": {
+    "group": "fly",
+    "sample_name": "左Ø100 × Ø8 成品惯性轮盘 · 三辐条",
+    "com_y": -90.0,
+    "rgba": "0.74 0.66 0.48 1",
+    "exp": [
+      0.0,
+      -0.145,
+      0.0
+    ],
+    "shin": 0.48,
+    "spec": 0.3
+  },
+  "fly_blk_l": {
+    "group": "frame",
+    "sample_name": "左飞轮轴承座 · 横向张紧槽",
+    "com_y": -90.0,
+    "rgba": "0.47 0.54 0.61 1",
+    "exp": [
+      0.0,
+      -0.09,
+      0.015
+    ],
+    "shin": 0.26,
+    "spec": 0.15
+  },
+  "fly_drv_l_p": {
+    "group": "flyDrive",
+    "sample_name": "左Ø8 40T 从动带轮",
+    "com_y": -90.0,
+    "rgba": "0.77 0.79 0.82 1",
+    "exp": [
+      0.0,
+      -0.115,
+      0.0
+    ],
+    "shin": 0.32,
+    "spec": 0.18
+  },
+  "fly_drv_l_b": {
+    "group": "flyDrive",
+    "sample_name": "左273 mm 斜置同步带",
+    "com_y": -49.774648292756865,
+    "rgba": "0.19 0.21 0.24 1",
+    "exp": [
+      0.0,
+      -0.115,
+      0.0
+    ],
+    "shin": 0.32,
+    "spec": 0.18
+  },
+  "fly_steel_r": {
+    "group": "fly",
+    "sample_name": "右Ø8 飞轮轴 · 光轴定尺",
+    "com_y": 90.0,
+    "rgba": "0.77 0.79 0.82 1",
+    "exp": [
+      0.0,
+      0.145,
+      0.0
+    ],
+    "shin": 0.45,
+    "spec": 0.28
+  },
+  "fly_gold_r": {
+    "group": "fly",
+    "sample_name": "右Ø100 × Ø8 成品惯性轮盘 · 三辐条",
+    "com_y": 90.0,
+    "rgba": "0.74 0.66 0.48 1",
+    "exp": [
+      0.0,
+      0.145,
+      0.0
+    ],
+    "shin": 0.48,
+    "spec": 0.3
+  },
+  "fly_blk_r": {
+    "group": "frame",
+    "sample_name": "右飞轮轴承座 · 横向张紧槽",
+    "com_y": 90.0,
+    "rgba": "0.47 0.54 0.61 1",
+    "exp": [
+      0.0,
+      0.09,
+      0.015
+    ],
+    "shin": 0.26,
+    "spec": 0.15
+  },
+  "fly_drv_r_p": {
+    "group": "flyDrive",
+    "sample_name": "右Ø8 40T 从动带轮",
+    "com_y": 90.0,
+    "rgba": "0.77 0.79 0.82 1",
+    "exp": [
+      0.0,
+      0.115,
+      0.0
+    ],
+    "shin": 0.32,
+    "spec": 0.18
+  },
+  "fly_drv_r_b": {
+    "group": "flyDrive",
+    "sample_name": "右273 mm 斜置同步带",
+    "com_y": 49.774648292756865,
+    "rgba": "0.19 0.21 0.24 1",
+    "exp": [
+      0.0,
+      0.115,
+      0.0
+    ],
+    "shin": 0.32,
+    "spec": 0.18
+  },
+  "m6c12_motor": {
+    "group": "flyDrive",
+    "sample_name": "MAD M6C12 EEE 150KV · Ø72×33.4 外形",
+    "com_y": 0.0,
+    "rgba": "0.29 0.32 0.36 1",
+    "exp": [
+      -0.075,
+      0.0,
+      0.0
+    ],
+    "shin": 0.38,
+    "spec": 0.22
+  },
+  "fly_shaft_mid": {
+    "group": "flyDrive",
+    "sample_name": "M6C12 端面取力联轴件",
+    "com_y": 0.0,
+    "rgba": "0.77 0.79 0.82 1",
+    "exp": [
+      0.035,
+      0.0,
+      0.0
+    ],
+    "shin": 0.45,
+    "spec": 0.28
+  },
+  "m6_encoder": {
+    "group": "flyDrive",
+    "sample_name": "电机轴端磁铁示意",
+    "com_y": 0.0,
+    "rgba": "0.40 0.50 0.45 1",
+    "exp": [
+      -0.115,
+      0.0,
+      0.0
+    ],
+    "shin": 0.28,
+    "spec": 0.15
+  },
+  "elec_batt": {
+    "group": "electronics",
+    "sample_name": "Tattu 6S 参考电池 · 225 g",
+    "com_y": 0.0,
+    "rgba": "0.35 0.39 0.46 1",
+    "exp": [
+      0.12,
+      0.0,
+      0.03
+    ],
+    "shin": 0.22,
+    "spec": 0.12
+  },
+  "elec_mid": {
+    "group": "electronics",
+    "sample_name": "降压、USB-CAN 与线束占位 · 45 g",
+    "com_y": 0.0,
+    "rgba": "0.40 0.50 0.45 1",
+    "exp": [
+      0.0,
+      0.0,
+      0.055
+    ],
+    "shin": 0.28,
+    "spec": 0.15
+  },
+  "elec_rear": {
+    "group": "electronics",
+    "sample_name": "后舱底托",
+    "com_y": 0.0,
+    "rgba": "0.40 0.50 0.45 1",
+    "exp": [
+      -0.045,
+      0.0,
+      0.05
+    ],
+    "shin": 0.28,
+    "spec": 0.15
+  },
+  "elec_mos": {
+    "group": "electronics",
+    "sample_name": "MOS 驱动板 M3 隔离柱",
+    "com_y": 56.5,
+    "rgba": "0.40 0.50 0.45 1",
+    "exp": [
+      0.0,
+      0.068,
+      0.02
+    ],
+    "shin": 0.28,
+    "spec": 0.15
+  },
+  "cabin_floor": {
+    "group": "body",
+    "sample_name": "圆角储物底板",
+    "com_y": 0.0,
+    "rgba": "0.55 0.62 0.68 1",
+    "exp": [
+      0.0,
+      0.0,
+      0.14
+    ],
+    "shin": 0.28,
+    "spec": 0.16
+  },
+  "cabin_roof": {
+    "group": "roof",
+    "sample_name": "齐平承力顶机身 · 快拆载荷沉槽",
+    "com_y": 0.0,
+    "rgba": "0.60 0.67 0.73 1",
+    "exp": [
+      0.0,
+      0.0,
+      0.2
+    ],
+    "shin": 0.3,
+    "spec": 0.18
+  },
+  "cabin_door": {
+    "group": "door",
+    "sample_name": "齐平储物舱门 · 内嵌指槽",
+    "com_y": 0.0,
+    "rgba": "0.55 0.62 0.68 1",
+    "exp": [
+      0.105,
+      0.0,
+      0.2
+    ],
+    "shin": 0.3,
+    "spec": 0.18
+  },
+  "roof_bolts": {
+    "group": "frame",
+    "sample_name": "M4×20 贯通螺杆",
+    "com_y": -70.0,
+    "rgba": "0.77 0.79 0.82 1",
+    "exp": [
+      0.0,
+      0.0,
+      0.155
+    ],
+    "shin": 0.45,
+    "spec": 0.25
+  },
+  "dock_l_arm": {
+    "group": "dock",
+    "sample_name": "左电磁连接一体式V槽支臂",
+    "com_y": -120.4,
+    "rgba": "0.47 0.54 0.61 1",
+    "exp": [
+      0.0,
+      -0.115,
+      0.085
+    ],
+    "shin": 0.28,
+    "spec": 0.16
+  },
+  "dock_l_mag": {
+    "group": "dock",
+    "sample_name": "左电磁铁本体",
+    "com_y": -150.3,
+    "rgba": "0.29 0.32 0.36 1",
+    "exp": [
+      0.0,
+      -0.115,
+      0.085
+    ],
+    "shin": 0.38,
+    "spec": 0.22
+  },
+  "dock_l_pole": {
+    "group": "dock",
+    "sample_name": "左电磁铁磁极面",
+    "com_y": -159.3,
+    "rgba": "0.77 0.79 0.82 1",
+    "exp": [
+      0.0,
+      -0.115,
+      0.085
+    ],
+    "shin": 0.5,
+    "spec": 0.3
+  },
+  "dock_l_ins": {
+    "group": "dock",
+    "sample_name": "左电磁铁隔磁环",
+    "com_y": -159.14999999999998,
+    "rgba": "0.69 0.56 0.43 1",
+    "exp": [
+      0.0,
+      -0.115,
+      0.085
+    ],
+    "shin": 0.35,
+    "spec": 0.2
+  },
+  "dock_r_arm": {
+    "group": "dock",
+    "sample_name": "右电磁连接一体式V槽支臂",
+    "com_y": 120.4,
+    "rgba": "0.47 0.54 0.61 1",
+    "exp": [
+      0.0,
+      0.115,
+      0.085
+    ],
+    "shin": 0.28,
+    "spec": 0.16
+  },
+  "dock_r_mag": {
+    "group": "dock",
+    "sample_name": "右电磁铁本体",
+    "com_y": 150.3,
+    "rgba": "0.29 0.32 0.36 1",
+    "exp": [
+      0.0,
+      0.115,
+      0.085
+    ],
+    "shin": 0.38,
+    "spec": 0.22
+  },
+  "dock_r_pole": {
+    "group": "dock",
+    "sample_name": "右电磁铁磁极面",
+    "com_y": 159.3,
+    "rgba": "0.77 0.79 0.82 1",
+    "exp": [
+      0.0,
+      0.115,
+      0.085
+    ],
+    "shin": 0.5,
+    "spec": 0.3
+  },
+  "dock_r_ins": {
+    "group": "dock",
+    "sample_name": "右电磁铁隔磁环",
+    "com_y": 159.14999999999998,
+    "rgba": "0.69 0.56 0.43 1",
+    "exp": [
+      0.0,
+      0.115,
+      0.085
+    ],
+    "shin": 0.35,
+    "spec": 0.2
+  },
+  "dock_f_arm": {
+    "group": "dock",
+    "sample_name": "前电磁连接一体支臂 · 四面母棱台凹槽",
+    "com_y": 0.0,
+    "rgba": "0.47 0.54 0.61 1",
+    "exp": [
+      0.12,
+      0.0,
+      0.085
+    ],
+    "shin": 0.28,
+    "spec": 0.16
+  },
+  "dock_f_mag": {
+    "group": "dock",
+    "sample_name": "前电磁铁本体",
+    "com_y": 0.0,
+    "rgba": "0.29 0.32 0.36 1",
+    "exp": [
+      0.12,
+      0.0,
+      0.085
+    ],
+    "shin": 0.38,
+    "spec": 0.22
+  },
+  "dock_f_pole": {
+    "group": "dock",
+    "sample_name": "前电磁铁磁极面",
+    "com_y": 0.0,
+    "rgba": "0.77 0.79 0.82 1",
+    "exp": [
+      0.12,
+      0.0,
+      0.085
+    ],
+    "shin": 0.5,
+    "spec": 0.3
+  },
+  "dock_f_ins": {
+    "group": "dock",
+    "sample_name": "前电磁铁隔磁环",
+    "com_y": 0.0,
+    "rgba": "0.69 0.56 0.43 1",
+    "exp": [
+      0.12,
+      0.0,
+      0.085
+    ],
+    "shin": 0.35,
+    "spec": 0.2
+  },
+  "dock_b_arm": {
+    "group": "dock",
+    "sample_name": "后电磁连接闭口支臂 · 固定叉耳与±30°限位",
+    "com_y": 0.0,
+    "rgba": "0.47 0.54 0.61 1",
+    "exp": [
+      -0.1,
+      0.0,
+      0.105
+    ],
+    "shin": 0.28,
+    "spec": 0.16
+  },
+  "rhead_arm": {
+    "group": "rearHead",
+    "sample_name": "后磁头闭口一体摆臂 · 外凸四棱台",
+    "com_y": 7.105427357601002e-15,
+    "rgba": "0.47 0.54 0.61 1",
+    "exp": [
+      -0.185,
+      0.0,
+      0.105
+    ],
+    "shin": 0.28,
+    "spec": 0.16
+  },
+  "rhead_bush": {
+    "group": "rearHead",
+    "sample_name": "后磁头耐磨衬套 Ø8×Ø6",
+    "com_y": 4.440892098500626e-15,
+    "rgba": "0.74 0.66 0.48 1",
+    "exp": [
+      -0.142,
+      0.0,
+      0.105
+    ],
+    "shin": 0.5,
+    "spec": 0.3
+  },
+  "rhead_mag": {
+    "group": "rearHead",
+    "sample_name": "后电磁铁本体",
+    "com_y": 7.105427357601002e-15,
+    "rgba": "0.29 0.32 0.36 1",
+    "exp": [
+      -0.185,
+      0.0,
+      0.105
+    ],
+    "shin": 0.38,
+    "spec": 0.22
+  },
+  "rhead_pole": {
+    "group": "rearHead",
+    "sample_name": "后电磁铁磁极面",
+    "com_y": 7.105427357601002e-15,
+    "rgba": "0.77 0.79 0.82 1",
+    "exp": [
+      -0.185,
+      0.0,
+      0.105
+    ],
+    "shin": 0.5,
+    "spec": 0.3
+  },
+  "rhead_ins": {
+    "group": "rearHead",
+    "sample_name": "后电磁铁隔磁环",
+    "com_y": 8.881784197001252e-15,
+    "rgba": "0.69 0.56 0.43 1",
+    "exp": [
+      -0.185,
+      0.0,
+      0.105
+    ],
+    "shin": 0.35,
+    "spec": 0.2
+  }
+}

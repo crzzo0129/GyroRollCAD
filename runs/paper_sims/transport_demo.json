@@ -1,0 +1,208 @@
+{
+  "solo_cabin": {
+    "key": "solo_cabin",
+    "kind": "carry",
+    "payload_kg": 0.8,
+    "total_mass_kg": 6.299271,
+    "survived": true,
+    "dx_cargo_m": 1.646,
+    "disp_cargo_m": 1.646,
+    "end_cargo_z_m": 0.337,
+    "crate_end_yaw_deg": 1.99,
+    "max_slip_mm": 0.01,
+    "max_roll_deg": 0.12,
+    "max_pitch_deg": 2.65,
+    "steady_pitch_deg": -0.92,
+    "max_hinge_deg": 0.0,
+    "max_wheel_torque_Nm": 0.138,
+    "mean_pcu_W": 0.061,
+    "snap_meta": {
+      "crop_w": 860,
+      "crop_h": 530,
+      "w_fill": 0.3941860465116279,
+      "h_fill": 0.879245283018868,
+      "l_margin": 0.3023255813953488,
+      "r_margin": 0.30348837209302326,
+      "t_margin": 0.07169811320754717,
+      "b_margin": 0.04905660377358491,
+      "cargo_xy_m": [
+        0.9280438661642861,
+        0.008509011032739558
+      ],
+      "arrow_2d": [
+        [
+          555.3238118134994,
+          401.32689627022876
+        ],
+        [
+          701.632236258506,
+          472.28963263360447
+        ]
+      ]
+    }
+  },
+  "solo_top": {
+    "key": "solo_top",
+    "kind": "carry",
+    "payload_kg": 0.8,
+    "total_mass_kg": 6.299271,
+    "survived": true,
+    "dx_cargo_m": 1.62,
+    "disp_cargo_m": 1.62,
+    "end_cargo_z_m": 0.4313,
+    "crate_end_yaw_deg": 1.86,
+    "max_slip_mm": 0.02,
+    "max_roll_deg": 0.11,
+    "max_pitch_deg": 3.5,
+    "steady_pitch_deg": 0.06,
+    "max_hinge_deg": 0.0,
+    "max_wheel_torque_Nm": 0.133,
+    "mean_pcu_W": 0.06,
+    "snap_meta": {
+      "crop_w": 860,
+      "crop_h": 530,
+      "w_fill": 0.3453488372093023,
+      "h_fill": 0.8867924528301887,
+      "l_margin": 0.32790697674418606,
+      "r_margin": 0.3267441860465116,
+      "t_margin": 0.06792452830188679,
+      "b_margin": 0.045283018867924525,
+      "cargo_xy_m": [
+        0.884720098194657,
+        0.007680626235325876
+      ],
+      "arrow_2d": [
+        [
+          498.0176880762227,
+          389.89461537868885
+        ],
+        [
+          649.9562467223766,
+          457.8764567474461
+        ]
+      ]
+    }
+  },
+  "side_1x2_deck": {
+    "key": "side_1x2_deck",
+    "kind": "carry",
+    "payload_kg": 2.5,
+    "total_mass_kg": 13.498542,
+    "survived": true,
+    "dx_cargo_m": 1.43,
+    "disp_cargo_m": 1.541,
+    "end_cargo_z_m": 0.4473,
+    "crate_end_yaw_deg": 56.15,
+    "max_slip_mm": 0.08,
+    "max_roll_deg": 0.01,
+    "max_pitch_deg": 3.49,
+    "steady_pitch_deg": 0.3,
+    "max_hinge_deg": 0.7,
+    "max_wheel_torque_Nm": 0.638,
+    "mean_pcu_W": 0.26
+  },
+  "side_1x2_push": {
+    "key": "side_1x2_push",
+    "kind": "push",
+    "payload_kg": 2.0,
+    "total_mass_kg": 12.998542,
+    "survived": true,
+    "dx_cargo_m": 1.342,
+    "disp_cargo_m": 1.342,
+    "end_cargo_z_m": 0.15,
+    "crate_end_yaw_deg": -0.02,
+    "max_slip_mm": 0.0,
+    "max_roll_deg": 0.0,
+    "max_pitch_deg": 12.89,
+    "steady_pitch_deg": 5.7,
+    "max_hinge_deg": 0.14,
+    "max_wheel_torque_Nm": 0.344,
+    "mean_pcu_W": 0.516
+  },
+  "t_shape_deck": {
+    "key": "t_shape_deck",
+    "kind": "carry",
+    "payload_kg": 10.0,
+    "total_mass_kg": 31.997083999999997,
+    "survived": true,
+    "dx_cargo_m": 1.603,
+    "disp_cargo_m": 1.747,
+    "end_cargo_z_m": 0.4673,
+    "crate_end_yaw_deg": 63.67,
+    "max_slip_mm": 0.09,
+    "max_roll_deg": 0.12,
+    "max_pitch_deg": 0.28,
+    "steady_pitch_deg": -0.03,
+    "max_hinge_deg": 14.65,
+    "max_wheel_torque_Nm": 1.423,
+    "mean_pcu_W": 1.067,
+    "snap_meta": {
+      "crop_w": 860,
+      "crop_h": 530,
+      "w_fill": 0.5883720930232558,
+      "h_fill": 0.8867924528301887,
+      "l_margin": 0.2058139534883721,
+      "r_margin": 0.2058139534883721,
+      "t_margin": 0.06792452830188679,
+      "b_margin": 0.045283018867924525,
+      "cargo_xy_m": [
+        1.2969788654705379,
+        0.3025645223822641
+      ],
+      "arrow_2d": [
+        [
+          830.9551408167508,
+          438.1766442582965
+        ],
+        [
+          734.932070816855,
+          356.77122745644215
+        ]
+      ],
+      "snap_hinge_deg": 14.481902911971325
+    }
+  },
+  "grid_2x2_push": {
+    "key": "grid_2x2_push",
+    "kind": "push",
+    "payload_kg": 10.0,
+    "total_mass_kg": 31.997083999999997,
+    "survived": true,
+    "dx_cargo_m": 1.442,
+    "disp_cargo_m": 1.442,
+    "end_cargo_z_m": 0.17,
+    "crate_end_yaw_deg": 0.0,
+    "max_slip_mm": 0.0,
+    "max_roll_deg": 0.0,
+    "max_pitch_deg": 0.05,
+    "steady_pitch_deg": -0.01,
+    "max_hinge_deg": 0.04,
+    "max_wheel_torque_Nm": 0.415,
+    "mean_pcu_W": 2.782,
+    "snap_meta": {
+      "crop_w": 860,
+      "crop_h": 530,
+      "w_fill": 0.6825581395348838,
+      "h_fill": 0.8735849056603774,
+      "l_margin": 0.15813953488372093,
+      "r_margin": 0.15930232558139534,
+      "t_margin": 0.07547169811320754,
+      "b_margin": 0.0509433962264151,
+      "cargo_xy_m": [
+        1.3579817043456393,
+        -0.00039359087460634506
+      ],
+      "arrow_2d": [
+        [
+          118.36545451732752,
+          431.85985481162595
+        ],
+        [
+          234.32202771474556,
+          502.0631755314183
+        ]
+      ],
+      "snap_hinge_deg": 0.010173858760956243
+    }
+  }
+}

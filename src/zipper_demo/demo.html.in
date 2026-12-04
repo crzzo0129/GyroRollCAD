@@ -1,0 +1,1735 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GyroRoll R1B · Zipper 拉链结构与双链动态网络 3D Demo</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0e151d;
+  --panel:#14202c;
+  --card:#1a2938;
+  --line:#2b3e50;
+  --ink:#ebf3f7;
+  --muted:#9ab0c4;
+  --accent:#f4b46e;
+  --teal:#68e0c9;
+  --blue:#67b7ff;
+  --purple:#b794ff;
+  --warn:#ff7b6b;
+  --ok:#6de39b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+.app{display:grid;grid-template-rows:52px minmax(680px,1fr)}
+header{
+  display:flex;align-items:center;gap:12px;padding:0 16px;
+  background:#101a25;border-bottom:1px solid var(--line);
+}
+header h1{margin:0;font-size:15px;font-weight:650;letter-spacing:.01em;white-space:nowrap}
+header h1 span{color:var(--accent);font-weight:500;margin-left:8px;font-size:12.5px}
+header .meta{margin-left:auto;display:flex;gap:8px;align-items:center;color:var(--muted);font-size:12px}
+header a{
+  color:var(--ink);text-decoration:none;padding:4px 10px;border:1px solid var(--line);
+  border-radius:6px;background:#182635;font-size:12px;white-space:nowrap;
+}
+header a:hover{border-color:#6991b0;background:#223447}
+
+.workspace{display:grid;grid-template-columns:255px minmax(0,1fr) 310px;min-height:680px}
+
+/* Left navigation */
+nav.sidebar{
+  background:var(--panel);border-right:1px solid var(--line);
+  padding:12px 10px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;
+}
+.group-title{
+  font-size:11px;font-weight:700;letter-spacing:.05em;
+  color:var(--muted);padding:0 6px;margin:2px 0 4px;
+}
+.scenario-list{display:flex;flex-direction:column;gap:6px}
+.scenario-btn{
+  text-align:left;width:100%;padding:9px 10px;border-radius:8px;
+  border:1px solid transparent;background:#182634;color:var(--ink);
+  cursor:pointer;transition:all .15s ease;font:inherit;
+}
+.scenario-btn:hover{background:#203244;border-color:#3a5268}
+.scenario-btn.active{
+  background:linear-gradient(135deg,#21394f,#1a2d40);
+  border-color:var(--accent);box-shadow:0 0 0 1px rgba(244,180,110,.22);
+}
+.scenario-btn .s-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:600;font-size:13px}
+.scenario-btn .s-tag{
+  font-size:10px;padding:1px 6px;border-radius:99px;background:#101a24;color:var(--teal);
+  border:1px solid #2b4456;white-space:nowrap;
+}
+.scenario-btn.active .s-tag{background:rgba(244,180,110,.16);color:var(--accent);border-color:rgba(244,180,110,.45)}
+.scenario-btn .s-desc{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+
+/* Center 3D stage */
+.stage{position:relative;overflow:hidden;background:#0f1822}
+#view{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#view:active{cursor:grabbing}
+.hud-top{
+  position:absolute;top:12px;left:14px;right:14px;
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none;
+}
+.hud-top>*{pointer-events:auto}
+.btn{
+  font:inherit;font-size:12px;color:var(--ink);padding:5px 10px;border-radius:6px;
+  border:1px solid var(--line);background:rgba(20,32,44,.88);backdrop-filter:blur(6px);
+  cursor:pointer;white-space:nowrap;
+}
+.btn:hover{border-color:#6991b0;background:#24384c}
+.btn[aria-pressed=true],.btn.primary{border-color:var(--accent);color:#ffe4c4;background:rgba(52,41,28,.92)}
+.submode-bar{
+  position:absolute;top:50px;left:14px;right:14px;display:none;flex-wrap:wrap;gap:6px;pointer-events:none;
+}
+.submode-bar>*{pointer-events:auto}
+.submode-bar.visible{display:flex}
+
+.phase-banner{
+  position:absolute;top:90px;left:14px;display:none;
+  background:rgba(24,42,58,.9);border:1px solid var(--teal);color:var(--teal);
+  padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:600;pointer-events:none;
+}
+.phase-banner.visible{display:inline-flex;align-items:center;gap:6px}
+
+.hud-badge{
+  position:absolute;bottom:44px;left:14px;max-width:520px;
+  background:rgba(16,25,35,.86);backdrop-filter:blur(6px);
+  border:1px solid var(--line);border-radius:8px;padding:7px 11px;
+  font-size:12px;color:var(--ink);pointer-events:none;
+}
+.hud-badge .b-title{font-weight:650;color:var(--accent);margin-bottom:2px}
+.hud-badge .b-body{color:#c9d8e5;line-height:1.4}
+
+.hud-bottom{
+  position:absolute;bottom:10px;left:14px;right:14px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-size:11px;color:var(--muted);pointer-events:none;
+}
+.legend{display:flex;flex-wrap:wrap;gap:9px;background:rgba(16,25,35,.82);padding:4px 10px;border-radius:6px;border:1px solid var(--line)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+/* Right inspector */
+aside.inspector{
+  background:var(--panel);border-left:1px solid var(--line);
+  padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;
+}
+.card{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.card h2{margin:0 0 8px;font-size:13px;font-weight:650;color:var(--ink);display:flex;align-items:center;justify-content:space-between}
+.pill{font-size:11px;padding:1px 7px;border-radius:99px;font-weight:600}
+.pill.ok{background:rgba(109,227,155,.16);color:var(--ok);border:1px solid rgba(109,227,155,.4)}
+.pill.warn{background:rgba(255,123,107,.16);color:var(--warn);border:1px solid rgba(255,123,107,.4)}
+.pill.mid{background:rgba(244,180,110,.16);color:var(--accent);border:1px solid rgba(244,180,110,.4)}
+
+.ctrl-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;font-size:12px;color:var(--muted)}
+.ctrl-row input[type=range]{flex:1;accent-color:var(--accent)}
+.ctrl-row output{min-width:48px;text-align:right;color:var(--accent);font-variant-numeric:tabular-nums}
+.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.check-item{display:flex;align-items:center;gap:6px;font-size:12px;color:#cddbe7;cursor:pointer}
+.check-item input{accent-color:var(--accent);margin:0}
+
+dl.kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:12px}
+dl.kv dt{color:var(--muted)}
+dl.kv dd{margin:0;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.val-ok{color:var(--ok)!important;font-weight:600}
+.val-warn{color:var(--warn)!important;font-weight:600}
+.val-accent{color:var(--accent)!important;font-weight:600}
+.val-teal{color:var(--teal)!important;font-weight:600}
+
+.note-list{margin:0;padding-left:16px;color:#c7d6e4;font-size:12px;line-height:1.48}
+.note-list li+li{margin-top:4px}
+
+@media(max-width:1080px){
+  .workspace{grid-template-columns:220px minmax(0,1fr) 280px}
+}
+@media(max-width:920px){
+  .app{grid-template-rows:auto auto}
+  header{padding:9px 12px;flex-wrap:wrap;gap:6px}
+  header .meta{display:none}
+  .workspace{grid-template-columns:1fr;min-height:0}
+  nav.sidebar{border-right:0;border-bottom:1px solid var(--line);padding:8px 10px;gap:8px;overflow:visible}
+  .scenario-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+  .scenario-btn{padding:7px 8px}
+  .scenario-btn .s-desc{display:none}
+  .stage{height:470px}
+  .hud-badge{max-width:calc(100% - 28px);bottom:38px;padding:5px 10px;font-size:11.5px}
+  .hud-bottom .legend{gap:7px;font-size:10.5px}
+  aside.inspector{
+    border-left:0;border-top:1px solid var(--line);padding:10px;
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:visible;
+  }
+}
+@media(max-width:560px){
+  aside.inspector{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>GyroRoll R1B <span>Zipper 拉链结构 · 双链动态网络 3D Demo</span></h1>
+    <div class="meta">
+      <span>单位节距 U = 320 mm · 3 刚性面 + 后置 ±30° Yaw 铰链</span>
+      <a href="../swarm_demo/index.html">基础与货运方案 Demo</a>
+      <a href="../magnetic/index.html">单机磁吸 CAD</a>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <nav class="sidebar">
+      <div>
+        <div class="group-title">一、单链基础单元</div>
+        <div class="scenario-list" id="list-single"></div>
+      </div>
+      <div>
+        <div class="group-title">二、双链动态网络（16 台）</div>
+        <div class="scenario-list" id="list-dual"></div>
+      </div>
+    </nav>
+
+    <section class="stage">
+      <div id="view"></div>
+
+      <div class="hud-top">
+        <button class="btn primary" id="btn-play" aria-pressed="true">暂停演示</button>
+        <button class="btn" id="btn-reset">重置</button>
+        <span style="width:4px"></span>
+        <button class="btn" data-view="iso" aria-pressed="true">等轴</button>
+        <button class="btn" data-view="top" aria-pressed="false">俯视</button>
+        <button class="btn" data-view="side" aria-pressed="false">侧视</button>
+        <button class="btn" id="btn-follow" aria-pressed="true">跟随</button>
+        <button class="btn" id="btn-cargo" aria-pressed="true">显示货箱</button>
+      </div>
+
+      <div class="submode-bar" id="submode-bar"></div>
+      <div class="phase-banner" id="phase-banner">● 状态</div>
+
+      <div class="hud-badge">
+        <div class="b-title" id="badge-title">—</div>
+        <div class="b-body" id="badge-body">—</div>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="legend">
+          <span><i class="dot" style="background:#507d91"></i>链A (左)</span>
+          <span><i class="dot" style="background:#5a70a8"></i>链B (右)</span>
+          <span><i class="dot" style="background:#68e0c9"></i>跨链咬合磁铁</span>
+          <span><i class="dot" style="background:#f4b46e"></i>活动 Yaw 铰链</span>
+          <span><i class="dot" style="background:#6de39b"></i>轮速矢量</span>
+          <span><i class="dot" style="background:#ff6b6b"></i>近距/断开提示</span>
+        </div>
+        <span>左键旋转 · 滚轮缩放 · 右键平移</span>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <div class="card">
+        <h2>动态控制 <span class="pill ok" id="mode-pill">自动演练</span></h2>
+        <div class="ctrl-row">
+          <label><input type="checkbox" id="chk-auto" checked> 自动循环演示</label>
+          <span style="font-size:11px;color:var(--muted)">拖动滑条切换手动</span>
+        </div>
+        <div class="ctrl-row">
+          <span>行进速度</span>
+          <input type="range" id="sl-speed" min="0" max="100" value="55">
+          <output id="out-speed">55%</output>
+        </div>
+        <div class="ctrl-row">
+          <span id="steer-label">弯曲曲率 / 偏转</span>
+          <input type="range" id="sl-steer" min="-100" max="100" value="55">
+          <output id="out-steer">55%</output>
+        </div>
+        <div class="check-grid">
+          <label class="check-item"><input type="checkbox" id="ov-poly" checked> 支撑多边形</label>
+          <label class="check-item"><input type="checkbox" id="ov-links" checked> 咬合/铰链高亮</label>
+          <label class="check-item"><input type="checkbox" id="ov-vel" checked> 交替轮速矢量</label>
+          <label class="check-item"><input type="checkbox" id="ov-gap" checked> 中空/净距标注</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>网络拓扑参数 <span class="pill" id="rigidity-pill">—</span></h2>
+        <dl class="kv">
+          <dt>规模 / 节数</dt><dd id="m-scale">—</dd>
+          <dt>中脊间距 / 总宽</dt><dd id="m-width">—</dd>
+          <dt>跨链连接点</dt><dd id="m-links">—</dd>
+          <dt>咬合态刚度</dt><dd id="m-rigid">—</dd>
+          <dt>飞轮能耗</dt><dd id="m-fly" class="val-ok">0 W · 全链静稳</dd>
+          <dt>过弯解耦策略</dt><dd id="m-decouple">—</dd>
+        </dl>
+      </div>
+
+      <div class="card">
+        <h2>实时运动学遥测</h2>
+        <dl class="kv">
+          <dt>中脊间距</dt><dd id="t-spacing">—</dd>
+          <dt>最大 Yaw 铰链角</dt><dd id="t-yaw">0.0°</dd>
+          <dt>同侧相邻翼净距</dt><dd id="t-winggap">—</dd>
+          <dt>活跃跨链咬合数</dt><dd id="t-active-links">—</dd>
+          <dt>真实轮端侧滑率</dt><dd id="t-slip" class="val-ok">0.0%</dd>
+          <dt>平行四边形错位 ΔY</dt><dd id="t-skew">—</dd>
+        </dl>
+      </div>
+
+      <div class="card">
+        <h2>结构与控制要点</h2>
+        <ul class="note-list" id="notes-list"></ul>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+/* THREE_BUNDLE */
+</script>
+<script>
+(() => {
+'use strict';
+
+// ============================================================================
+// 1. Exact GyroRoll R1B Magnetic Dome CAD constants (mm, Z-up, +X fwd, +Y left)
+// ============================================================================
+const FACE_OFFSET = 160;
+const U = FACE_OFFSET * 2; // 320 mm robot-to-robot unit pitch
+const PIVOT_X = -128;      // Rear yaw pin X in robot local frame
+const ARM_LEN = 32;        // 160 - 128 = 32 mm
+const PIVOT_LIMIT_DEG = 30;
+const DOCK_Z = 295;
+const WHEEL_R = 87.5;
+const WHEEL_W = 50;
+const ROOF_EQ = 400;
+const ROOF_R = 77;
+const TOP_Z = ROOF_EQ; // 400 mm flat-top load-bearing deck (converged magnetic_flat)
+
+const DEG = Math.PI / 180;
+const RAD = 180 / Math.PI;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const wrapAngle = a => {
+  while (a > Math.PI) a -= 2 * Math.PI;
+  while (a < -Math.PI) a += 2 * Math.PI;
+  return a;
+};
+
+// ============================================================================
+// 2. Scenario Metadata
+// ============================================================================
+const SCENARIOS = [
+  {
+    id: 'single_zipper',
+    group: 'single',
+    title: 'Zipper 单链 (4节 · 8台)',
+    tag: '0飞轮柔性',
+    short: '中脊 Yaw 串联 + 左右交替刚性侧翼，无闭环顺滑过弯',
+    badgeTitle: '基础单元：Zipper 单链（4 节共 8 台 · 中脊交替伸出型）',
+    badgeBody: '中脊靠后置 Yaw 铰链串联锁死 Pitch，左右交替伸出刚性侧翼拉宽支撑面消除 Roll，比 3×N 省 1/3 机器人。因同侧翼不相连，所有 Yaw 铰链完全自由，每节作为独立差速单元顺滑弯成圆弧！',
+    scale: '8 台 (4 节 × 2 台)',
+    width: '单脊 / 总宽 3U (960 mm)',
+    links: '仅单链内部 3 个 Yaw 铰链',
+    rigid: ['无闭环 · 全柔性圆弧', 'val-teal'],
+    decouple: '无需解耦，每节交替差速',
+    pill: ['0飞轮柔性链', 'ok'],
+    steerLabel: '圆弧弯曲曲率 (±30°)',
+    notes: [
+      '观察绿色轮速矢量：左转时，第 1/3 节（左翼）是中脊快、侧翼慢；第 2/4 节（右翼）是侧翼快、中脊慢，每节按交替方向重新分配差速。',
+      '注意遥测中的“同侧相邻翼净距”：中脊 Yaw 铰链限位 ±30°，防止急转弯时第 1 节左翼与第 3 节左翼（或第 2/4 节右翼）发生碰撞。',
+      '全链 0 飞轮静稳定，可直接作为双链动态网络的同构基础单元。'
+    ]
+  },
+  {
+    id: 'dense_zipper',
+    group: 'dual',
+    title: '同相密集拉链网 (Dense)',
+    tag: '5U · 4处死锁',
+    short: '双链完全同相嵌合，无中空死锁；过弯需4处全断并拉开',
+    badgeTitle: '同相密集拉链网（Dense Zipper · 16 台 · 咬合距 2U / 宽 5U）',
+    badgeBody: '两条完全相同的 Zipper 链（左-右-左-右）交错嵌合，4 处跨链磁铁将全网死锁为无中空的 5U 刚性铁板，单位面积承重密度最高；过弯时必须 4 处全断并横向拉开（2U → 3.2U）才能各自柔性转向。',
+    scale: '16 台 (双 4 节同相)',
+    width: '间距 2U / 总宽 5U (1600 mm)',
+    links: '4 处 (1/3排脊连翼 · 2/4排翼连脊)',
+    rigid: ['彻底刚性死锁 (无中空)', 'val-ok'],
+    decouple: '4 处全断 + 拉开 (2U→3.2U)',
+    pill: ['高密度承重', 'ok'],
+    steerLabel: '过弯曲率 / 拉开控制',
+    submodes: [
+      { id: 'cycle', label: '全流程：咬合→拉开过弯→重连' },
+      { id: 'locked', label: '咬合刚性态 (4处死锁)' },
+      { id: 'separated', label: '解耦拉开过弯态 (3.2U)' }
+    ],
+    notes: [
+      '咬合态下 4 处跨链磁铁形成 3 个连续闭环，锁死全部 6 个中脊 Yaw 铰链，像一整块无中空铁板，最适合托举易塌陷的软包/散装重货。',
+      '过弯前必须 4 处全断开并把中脊间距从 2U (640 mm) 拉开到 3.2U (1024 mm)，否则交错嵌入的侧翼会互相顶死。',
+      '出弯重连容错较低：两条链必须先精确拉直对齐，再横向合拢将侧翼插回对方空档。'
+    ]
+  },
+  {
+    id: 'mirrored_sparse',
+    group: 'dual',
+    title: '镜像稀疏网 (Mirrored)',
+    tag: '6U · 断1留1',
+    short: '双链镜像对称，仅2处翼尖对吸，支持前导转向、蟹行与断1留1',
+    badgeTitle: '镜像稀疏网（Mirrored Sparse · 16 台 · 咬合距 3U / 宽 6U）',
+    badgeBody: '双链镜像对称、仅第 2/4 排内侧翼尖 2 处对吸，总宽达 6U（第 1/3 排留 2U 中空区）。独享三项高阶能力：① 第 1 排独立前导转向；② 第 2~4 排平行四边形微调 (F=1)；③ “断 1 留 1”不断链顺滑过弯！',
+    scale: '16 台 (双 4 节镜像)',
+    width: '间距 3U / 总宽 6U (1920 mm)',
+    links: '仅 2 处 (第2、4排内翼尖对吸)',
+    rigid: ['准刚性 + F=1 微柔顺', 'val-teal'],
+    decouple: '支持“断1留1”不断链过弯',
+    pill: ['综合最强方案', 'ok'],
+    steerLabel: '前导 / 蟹行 / 过弯控制',
+    submodes: [
+      { id: 'break1', label: '★ “断1留1”不断链过弯' },
+      { id: 'lead', label: '全网咬合 + 第1排前导转向' },
+      { id: 'para', label: '平行四边形蟹行微调 (F=1)' },
+      { id: 'break2', label: '全断开双链独立过弯' }
+    ],
+    notes: [
+      '【断1留1】仅断开第 4 排电磁铁、保留第 2 排刚性主桥，整网变为不断链双尾树状结构：过弯零侧滑且双链绝不走散，出弯拉直即自动回位重吸！',
+      '【第1排独立前导】即使 2 处全吸合，最前端两节仍可绕 Yaw 自由偏转，入弯率先对准切线减小前端滑移。',
+      '【平行四边形 F=1】第 2~4 排构成 1 自由度四连杆，允许横向蟹行错位（重载直行时需用软件轮速闭环主动拉正防歪斜）。'
+    ]
+  },
+  {
+    id: 'compare_both',
+    group: 'dual',
+    title: '双网同屏对比 (5U vs 6U)',
+    tag: '结构直视',
+    short: '同尺度并排展示 Dense (5U/4点) 与 Mirrored (6U/2点) 拓扑差异',
+    badgeTitle: '同屏对比：左 = 同相密集拉链网 (5U · 4处死锁) ｜ 右 = 镜像稀疏网 (6U · 2处翼尖)',
+    badgeBody: '同样 16 台完全同构的 GyroRoll R1B：左侧 Dense 网咬合距 2U、无中空、4 处跨链死锁（密度最高）；右侧 Mirrored 网咬合距 3U、覆盖 6U 更大面积、仅 2 处翼尖对吸，且第 1 排可独立前导偏转、第 2~4 排留有 2U 中空区。',
+    scale: '各 16 台 (同屏共 32 台)',
+    width: '左 5U (1.6m) vs 右 6U (1.92m)',
+    links: '左 4 处交错 vs 右 2 处翼尖',
+    rigid: ['左死锁 vs 右柔顺+前导', 'val-accent'],
+    decouple: '左全断拉开 vs 右断1留1',
+    pill: ['同尺度对比', 'mid'],
+    steerLabel: '右侧前导/微调演示角',
+    notes: [
+      '【搬运刚性大件 + 频繁过弯重组】首选右侧“镜像稀疏网”：6U 覆盖面积更大、仅需 2 处跨链磁铁、“断1留1”重连成功率极高。',
+      '【易塌陷软包 / 散装重货】首选左侧“同相密集拉链网”：无中空、4 处闭环彻底死锁，单位面积支承最密。',
+      '可点击顶部“俯视”一键切换正交俯视图，直观对比 5U 无中空与 6U 留 2U 中空的网格差异。'
+    ]
+  }
+];
+
+// ============================================================================
+// 3. Three.js Scene Setup (Z-up, mm)
+// ============================================================================
+const host = document.getElementById('view');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#101923');
+scene.fog = new THREE.Fog('#101923', 6000, 16000);
+
+const camera = new THREE.PerspectiveCamera(40, 1, 20, 22000);
+camera.up.set(0, 0, 1);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+host.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xdceeff, 0x2a3b4c, 1.38));
+const sun = new THREE.DirectionalLight(0xfff6e8, 1.5);
+sun.position.set(1800, -2200, 3200);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.near = 200;
+sun.shadow.camera.far = 9000;
+const sd = 3400;
+sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd;
+sun.shadow.camera.top = sd; sun.shadow.camera.bottom = -sd;
+sun.shadow.bias = -0.0005;
+scene.add(sun);
+
+const rim = new THREE.DirectionalLight(0x7cc4ff, 0.55);
+rim.position.set(-2000, 1800, 1400);
+scene.add(rim);
+
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(24000, 24000),
+  new THREE.MeshStandardMaterial({ color: 0x131f2b, roughness: 0.92, metalness: 0.05 })
+);
+ground.receiveShadow = true;
+scene.add(ground);
+
+const grid = new THREE.GridHelper(16000, 50, 0x3b5369, 0x1d2d3d);
+grid.rotation.x = Math.PI / 2;
+grid.position.z = 0.8;
+scene.add(grid);
+
+const worldGroup = new THREE.Group();
+const overlayGroup = new THREE.Group();
+scene.add(worldGroup, overlayGroup);
+
+// ============================================================================
+// 4. Shared Materials & GyroRoll R1B Robot Factory
+// ============================================================================
+const MAT = {
+  tire: new THREE.MeshStandardMaterial({ color: 0x20272f, roughness: 0.85, metalness: 0.08 }),
+  rim: new THREE.MeshStandardMaterial({ color: 0x7b8d9c, roughness: 0.4, metalness: 0.65 }),
+  chassis: new THREE.MeshStandardMaterial({ color: 0x2e4152, roughness: 0.6, metalness: 0.3 }),
+  skinA: new THREE.MeshStandardMaterial({ color: 0x507d91, roughness: 0.55, metalness: 0.15 }),
+  skinB: new THREE.MeshStandardMaterial({ color: 0x5a70a8, roughness: 0.55, metalness: 0.15 }),
+  skinWingA: new THREE.MeshStandardMaterial({ color: 0x3e697d, roughness: 0.55, metalness: 0.15 }),
+  skinWingB: new THREE.MeshStandardMaterial({ color: 0x485c8f, roughness: 0.55, metalness: 0.15 }),
+  door: new THREE.MeshStandardMaterial({ color: 0x6b9fb5, roughness: 0.5, metalness: 0.15 }),
+  ledA: new THREE.MeshBasicMaterial({ color: 0x7df7e2 }),
+  ledB: new THREE.MeshBasicMaterial({ color: 0xb6c4ff }),
+  arm: new THREE.MeshStandardMaterial({ color: 0x3d5b70, roughness: 0.55, metalness: 0.35 }),
+  yawFree: new THREE.MeshStandardMaterial({ color: 0xf0a04b, roughness: 0.45, metalness: 0.35 }),
+  yawLocked: new THREE.MeshStandardMaterial({ color: 0x45a89b, roughness: 0.45, metalness: 0.35 }),
+  pin: new THREE.MeshStandardMaterial({ color: 0xe6edf2, roughness: 0.25, metalness: 0.85 }),
+  magCase: new THREE.MeshStandardMaterial({ color: 0x45515c, roughness: 0.5, metalness: 0.5 }),
+  magFace: new THREE.MeshStandardMaterial({ color: 0xa4b3bc, roughness: 0.3, metalness: 0.75 }),
+  flyIdle: new THREE.MeshStandardMaterial({ color: 0x526575, roughness: 0.45, metalness: 0.6 }),
+  cargoSoft: new THREE.MeshStandardMaterial({ color: 0xd99b5e, roughness: 0.8, transparent: true, opacity: 0.25, depthWrite: false }),
+  cargoRigid: new THREE.MeshStandardMaterial({ color: 0x68b5e8, roughness: 0.6, transparent: true, opacity: 0.22, depthWrite: false }),
+  cargoEdge: new THREE.LineBasicMaterial({ color: 0xffe0ba, transparent: true, opacity: 0.65 }),
+  hollowZone: new THREE.MeshBasicMaterial({ color: 0x67b7ff, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false }),
+  hollowLine: new THREE.LineBasicMaterial({ color: 0x67b7ff, transparent: true, opacity: 0.7 })
+};
+
+const GEO = {
+  // Analytic circular-crown tire (Torus R_major = 62.5 mm, r_crown = 25 mm -> Ø175 x 50 mm) + Ø128 mm hub
+  wheel: new THREE.TorusGeometry(WHEEL_R - WHEEL_W / 2, WHEEL_W / 2, 18, 30),
+  rim: new THREE.CylinderGeometry(64, 64, WHEEL_W - 2, 20),
+  spoke: new THREE.BoxGeometry(116, WHEEL_W + 2, 10),
+  flyRing: new THREE.TorusGeometry(42, 5.5, 8, 18),
+  frame: new THREE.BoxGeometry(176, 148, 130),
+  cabin: new THREE.BoxGeometry(180, 154, 92),
+  dome: new THREE.SphereGeometry(ROOF_R, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+  door: new THREE.BoxGeometry(6, 118, 74),
+  led: new THREE.BoxGeometry(4, 52, 7),
+  armX: new THREE.BoxGeometry(56, 24, 20),
+  armY: new THREE.BoxGeometry(24, 68, 20),
+  rearBracket: new THREE.BoxGeometry(42, 28, 20),
+  rearSwing: new THREE.BoxGeometry(22, 22, 18),
+  pin: new THREE.CylinderGeometry(4.5, 4.5, 36, 12),
+  magCyl: new THREE.CylinderGeometry(16, 16, 18, 14),
+  magFace: new THREE.CylinderGeometry(13, 13, 2, 14),
+  marker: new THREE.SphereGeometry(18, 14, 10)
+};
+
+function createRobot(chainId, isWing) {
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.z = WHEEL_R;
+  root.add(body);
+
+  // Wheel with analytic circular-crown torus profile (R_major=62.5, r_crown=25)
+  const wheelGroup = new THREE.Group();
+  const tire = new THREE.Mesh(GEO.wheel, MAT.tire);
+  tire.rotation.x = Math.PI / 2; // Align torus axis with wheel axle (+Y)
+  tire.castShadow = true;
+  const rimMesh = new THREE.Mesh(GEO.rim, MAT.rim);
+  const spoke = new THREE.Mesh(GEO.spoke, MAT.chassis);
+  wheelGroup.add(tire, rimMesh, spoke);
+  body.add(wheelGroup);
+
+  // Idle flywheels (0W in all Zipper topologies!)
+  for (const s of [-1, 1]) {
+    const fw = new THREE.Mesh(GEO.flyRing, MAT.flyIdle);
+    fw.rotation.y = Math.PI / 2;
+    fw.position.set(0, s * 56, 205 - WHEEL_R);
+    body.add(fw);
+  }
+
+  const skinMat = chainId === 'B'
+    ? (isWing ? MAT.skinWingB : MAT.skinB)
+    : (isWing ? MAT.skinWingA : MAT.skinA);
+
+  const frame = new THREE.Mesh(GEO.frame, MAT.chassis);
+  frame.position.z = 220 - WHEEL_R;
+  frame.castShadow = true;
+  body.add(frame);
+
+  const cabin = new THREE.Mesh(GEO.cabin, skinMat);
+  cabin.position.z = 354 - WHEEL_R;
+  cabin.castShadow = true;
+  body.add(cabin);
+
+  // Flat-top load-bearing deck + quick-mount payload recess (144x118x2.5) + 4 dowel holes (NO dome)
+  const recess = new THREE.Mesh(
+    new THREE.BoxGeometry(144, 118, 2.6),
+    new THREE.MeshStandardMaterial({ color: 0x263e4f, roughness: 0.65 })
+  );
+  recess.position.z = ROOF_EQ - 1.2 - WHEEL_R;
+  body.add(recess);
+  for (const dx of [-64, 64]) for (const dy of [-50, 50]) {
+    const hole = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 3, 10), MAT.tire);
+    hole.rotation.x = Math.PI / 2;
+    hole.position.set(dx, dy, ROOF_EQ - 1.0 - WHEEL_R);
+    body.add(hole);
+  }
+
+  const door = new THREE.Mesh(GEO.door, MAT.door);
+  door.position.set(90, 0, 355 - WHEEL_R);
+  const led = new THREE.Mesh(GEO.led, chainId === 'B' ? MAT.ledB : MAT.ledA);
+  led.position.set(93, 0, 392 - WHEEL_R);
+  body.add(door, led);
+
+  const dz = DOCK_Z - WHEEL_R;
+  function addMag(parent, x, y, z, rotZ) {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    g.rotation.z = rotZ;
+    const cyl = new THREE.Mesh(GEO.magCyl, MAT.magCase);
+    cyl.rotation.z = Math.PI / 2;
+    cyl.position.x = -9;
+    const face = new THREE.Mesh(GEO.magFace, MAT.magFace);
+    face.rotation.z = Math.PI / 2;
+    face.position.x = -0.5;
+    g.add(cyl, face);
+    parent.add(g);
+  }
+
+  // Front rigid arm (+X)
+  const armF = new THREE.Mesh(GEO.armX, MAT.arm);
+  armF.position.set(116, 0, dz);
+  body.add(armF);
+  addMag(body, FACE_OFFSET, 0, dz, 0);
+
+  // Left (+Y) & Right (-Y) rigid arms
+  for (const s of [-1, 1]) {
+    const armS = new THREE.Mesh(GEO.armY, MAT.arm);
+    armS.position.set(0, s * 110, dz);
+    body.add(armS);
+    addMag(body, 0, s * FACE_OFFSET, dz, s * Math.PI / 2);
+  }
+
+  // Rear Yaw Hinge (-X)
+  const bracket = new THREE.Mesh(GEO.rearBracket, MAT.arm);
+  bracket.position.set(-109, 0, dz);
+  body.add(bracket);
+
+  const pin = new THREE.Mesh(GEO.pin, MAT.pin);
+  pin.rotation.x = Math.PI / 2;
+  pin.position.set(PIVOT_X, 0, dz);
+  body.add(pin);
+
+  const rearYawPivot = new THREE.Group();
+  rearYawPivot.position.set(PIVOT_X, 0, dz);
+  const rearSwing = new THREE.Mesh(GEO.rearSwing, MAT.yawFree);
+  rearSwing.position.set(-11, 0, 0);
+  rearYawPivot.add(rearSwing);
+  addMag(rearYawPivot, -ARM_LEN, 0, 0, Math.PI);
+  body.add(rearYawPivot);
+
+  return {
+    root,
+    wheelGroup,
+    rearYawPivot,
+    rearSwing,
+    wheelAngle: 0,
+    setPose(x, y, psi, yawRad, wheelDelta, yawLocked) {
+      root.position.set(x, y, 0);
+      root.rotation.z = psi;
+      rearYawPivot.rotation.z = yawRad || 0;
+      rearSwing.material = yawLocked ? MAT.yawLocked : MAT.yawFree;
+      this.wheelAngle += wheelDelta || 0;
+      wheelGroup.rotation.y = this.wheelAngle;
+    }
+  };
+}
+
+// ============================================================================
+// 5. Kinematic Chain Builder (Exact Rear-Yaw Pivot Geometry!)
+// ============================================================================
+/**
+ * Build poses for a 4-segment Zipper chain (8 robots: 4 spine + 4 alternating wings)
+ * anchored at a chosen segment `anchorIdx` (0..3) with pose (ax, ay, apsi),
+ * given the 3 inter-segment rear Yaw angles `yaws = [y0, y1, y2]` where
+ * y_k is the rear yaw angle on spine k connecting spine k -> spine k+1.
+ * wingSigns: array of 4 values (+1 = Left/+Y, -1 = Right/-Y).
+ */
+function solveZipperChain(anchorIdx, ax, ay, apsi, yaws, wingSigns) {
+  const spines = new Array(4);
+  spines[anchorIdx] = { x: ax, y: ay, psi: apsi };
+
+  // Propagate backward (k -> k+1):
+  // Pivot P on spine k is at (-128, 0) in k's frame.
+  // Spine k+1 has psi_{k+1} = psi_k + y_k, and center is 192 mm behind P along -(psi_{k+1}).
+  for (let k = anchorIdx; k < 3; k++) {
+    const cur = spines[k];
+    const yk = yaws[k];
+    const px = cur.x + PIVOT_X * Math.cos(cur.psi);
+    const py = cur.y + PIVOT_X * Math.sin(cur.psi);
+    const npsi = wrapAngle(cur.psi + yk);
+    const nx = px - (ARM_LEN + FACE_OFFSET) * Math.cos(npsi);
+    const ny = py - (ARM_LEN + FACE_OFFSET) * Math.sin(npsi);
+    spines[k + 1] = { x: nx, y: ny, psi: npsi };
+  }
+
+  // Propagate forward (k -> k-1):
+  // Spine k's front face is at (+160, 0) in k's frame -> meets k-1's rear face.
+  // Pivot P_{k-1} is 32 mm ahead of that contact along psi_k, i.e., +192 mm from spine k center!
+  // And spine k-1 center is +128 mm ahead of P_{k-1} along psi_{k-1} = psi_k - y_{k-1}.
+  for (let k = anchorIdx; k > 0; k--) {
+    const cur = spines[k];
+    const yPrev = yaws[k - 1];
+    const px = cur.x + (FACE_OFFSET + ARM_LEN) * Math.cos(cur.psi);
+    const py = cur.y + (FACE_OFFSET + ARM_LEN) * Math.sin(cur.psi);
+    const ppsi = wrapAngle(cur.psi - yPrev);
+    const pxCenter = px - PIVOT_X * Math.cos(ppsi); // -(-128) = +128
+    const pyCenter = py - PIVOT_X * Math.sin(ppsi);
+    spines[k - 1] = { x: pxCenter, y: pyCenter, psi: ppsi };
+  }
+
+  // Attach rigid wings (offset ±U along each spine's local +Y)
+  const wings = [];
+  for (let k = 0; k < 4; k++) {
+    const s = spines[k];
+    const wy = wingSigns[k] * U;
+    wings.push({
+      x: s.x - wy * Math.sin(s.psi),
+      y: s.y + wy * Math.cos(s.psi),
+      psi: s.psi,
+      sign: wingSigns[k]
+    });
+  }
+  return { spines, wings };
+}
+
+function minSameSideWingGap(wings) {
+  // Check distance between wing 0 & 2 (same side) and wing 1 & 3 (same side)
+  // Subtract body length (180 mm) to get clear air gap between hulls
+  const d02 = Math.hypot(wings[0].x - wings[2].x, wings[0].y - wings[2].y) - 180;
+  const d13 = Math.hypot(wings[1].x - wings[3].x, wings[1].y - wings[3].y) - 180;
+  return Math.min(d02, d13);
+}
+
+// ============================================================================
+// 6. State, Scenario Loading & Overlays
+// ============================================================================
+let currentScenario = null;
+let currentSubmode = null;
+let playing = true;
+let followCam = true;
+let showCargo = true;
+let simTime = 0;
+
+let robotPool = [];
+let cargoGroup = null;
+let polyObj = null, polyLineObj = null;
+let markerObjs = [];
+let arrowObjs = [];
+let gapObjs = [];
+
+const S = {
+  x: 0, y: 0, psi: 0,
+  // Persistent non-holonomic heading states for Chain A & Chain B (segments 0..3)
+  psiA: [0, 0, 0, 0],
+  psiB: [0, 0, 0, 0],
+  // Independent chain lead positions for decoupled dual-chain turning
+  cAx: 0, cAy: 0, cApsi: 0,
+  cBx: 0, cBy: 0, cBpsi: 0,
+  // Measured wheel-ground sideslip
+  prevWheelPos: new Map(),
+  slipPct: 0,
+  focus: new THREE.Vector3(0, 0, 260),
+  spacingText: '—',
+  yawDeg: 0,
+  wingGapMm: null,
+  activeLinksText: '—',
+  skewText: '0 mm',
+  phaseText: ''
+};
+
+// Ground tire trails (ring buffer of segments)
+const MAX_TRAIL_SEGS = 900;
+const trailBuf = new Float32Array(MAX_TRAIL_SEGS * 6);
+let trailHead = 0, trailCount = 0;
+const trailGeo = new THREE.BufferGeometry();
+trailGeo.setAttribute('position', new THREE.BufferAttribute(trailBuf, 3));
+const trailLines = new THREE.LineSegments(
+  trailGeo,
+  new THREE.LineBasicMaterial({ color: 0x4b7899, transparent: true, opacity: 0.48 })
+);
+scene.add(trailLines);
+
+function clearTrails() {
+  trailHead = 0; trailCount = 0;
+  trailGeo.setDrawRange(0, 0);
+  S.prevWheelPos.clear();
+}
+
+function pushTrail(x0, y0, x1, y1) {
+  const i = trailHead * 6;
+  trailBuf[i] = x0; trailBuf[i + 1] = y0; trailBuf[i + 2] = 2.0;
+  trailBuf[i + 3] = x1; trailBuf[i + 4] = y1; trailBuf[i + 5] = 2.0;
+  trailHead = (trailHead + 1) % MAX_TRAIL_SEGS;
+  trailCount = Math.min(trailCount + 1, MAX_TRAIL_SEGS);
+  trailGeo.attributes.position.needsUpdate = true;
+  trailGeo.setDrawRange(0, trailCount * 2);
+}
+
+/**
+ * Measure TRUE wheel-ground lateral sideslip from actual finite-differenced wheel motion
+ * and return accurate wheel spin delta + record ground tire trails.
+ */
+function measureAndSpinChain(tag, solved, dt) {
+  const wdS = [0, 0, 0, 0], wdW = [0, 0, 0, 0];
+  let sumLat = 0, sumTot = 0;
+  for (let k = 0; k < 4; k++) {
+    for (const [kind, obj, arr] of [['s', solved.spines[k], wdS], ['w', solved.wings[k], wdW]]) {
+      const key = `${tag}_${k}_${kind}`;
+      const prev = S.prevWheelPos.get(key);
+      if (prev && dt > 1e-4) {
+        const dx = obj.x - prev.x, dy = obj.y - prev.y;
+        const dist = Math.hypot(dx, dy);
+        const c = Math.cos(obj.psi), s = Math.sin(obj.psi);
+        const dLong = dx * c + dy * s;
+        const dLat = -dx * s + dy * c;
+        arr[k] = dLong / WHEEL_R;
+        if (dist > 0.05) {
+          sumLat += Math.abs(dLat);
+          sumTot += dist;
+          if (dist > 1.5 && kind === 's') pushTrail(prev.x, prev.y, obj.x, obj.y);
+        }
+      }
+      S.prevWheelPos.set(key, { x: obj.x, y: obj.y });
+    }
+  }
+  return { wdS, wdW, sumLat, sumTot };
+}
+
+/**
+ * Exact non-holonomic articulated trailer integration from segment `startIdx` backward (k -> k+1).
+ * Enforces ZERO lateral velocity at every trailing segment's collinear axle (spine + wing).
+ */
+function integrateTrailingChain(startIdx, ax, ay, apsi, vx, vy, omega, psiArr, dt, wingSigns) {
+  const subSteps = 4;
+  const h = dt / subSteps;
+  const L_BACK = ARM_LEN + FACE_OFFSET; // 192 mm from pivot to next segment axle
+  psiArr[startIdx] = apsi;
+
+  let curAx = ax, curAy = ay, curApsi = apsi;
+  for (let step = 0; step < subSteps; step++) {
+    // Advance anchor slightly within substep? Anchor is already at final pose if dt=0;
+    // use exact anchor velocity to integrate trailing psi smoothly
+    let pPsi = curApsi;
+    let pVx = vx, pVy = vy, pOmega = omega;
+    for (let k = startIdx; k < 3; k++) {
+      // World velocity of rear pivot P_k on segment k (at local PIVOT_X = -128)
+      const vPx = pVx + PIVOT_X * (-Math.sin(pPsi) * pOmega);
+      const vPy = pVy + PIVOT_X * ( Math.cos(pPsi) * pOmega);
+      let nPsi = psiArr[k + 1];
+      // Exact zero-sideslip non-holonomic constraint at axle k+1: v_lat = 0
+      const vLat = -vPx * Math.sin(nPsi) + vPy * Math.cos(nPsi);
+      const vLong = vPx * Math.cos(nPsi) + vPy * Math.sin(nPsi);
+      const nOmega = vLat / L_BACK;
+      nPsi = wrapAngle(nPsi + nOmega * h);
+      // Enforce ±30° mechanical yaw stop relative to segment k
+      const relYaw = clamp(wrapAngle(nPsi - pPsi), -PIVOT_LIMIT_DEG * DEG, PIVOT_LIMIT_DEG * DEG);
+      nPsi = wrapAngle(pPsi + relYaw);
+      psiArr[k + 1] = nPsi;
+      // Exact world velocity of segment k+1 axle center (pure rolling along nPsi!)
+      pVx = vLong * Math.cos(nPsi);
+      pVy = vLong * Math.sin(nPsi);
+      pOmega = nOmega;
+      pPsi = nPsi;
+    }
+  }
+
+  // Reconstruct exact zero-gap 3D positions from integrated psiArr
+  const yaws = [
+    wrapAngle(psiArr[1] - psiArr[0]),
+    wrapAngle(psiArr[2] - psiArr[1]),
+    wrapAngle(psiArr[3] - psiArr[2])
+  ];
+  return { solved: solveZipperChain(startIdx, ax, ay, apsi, yaws, wingSigns), yaws };
+}
+
+function clearGroup(g) {
+  while (g.children.length) {
+    const ch = g.children.pop();
+    if (ch.geometry && !Object.values(GEO).includes(ch.geometry)) ch.geometry.dispose();
+  }
+}
+
+function makeCargoBox(w, d, h, isSoft) {
+  const g = new THREE.Group();
+  const geo = new THREE.BoxGeometry(w, d, h);
+  const mesh = new THREE.Mesh(geo, isSoft ? MAT.cargoSoft : MAT.cargoRigid);
+  const edge = new THREE.LineSegments(new THREE.EdgesGeometry(geo), MAT.cargoEdge);
+  g.add(mesh, edge);
+  return g;
+}
+
+function resetState() {
+  simTime = 0;
+  S.x = 0; S.y = 0; S.psi = 0;
+  S.psiA = [0, 0, 0, 0];
+  S.psiB = [0, 0, 0, 0];
+  S.cAx = 0; S.cAy = U; S.cApsi = 0;
+  S.cBx = 0; S.cBy = -U; S.cBpsi = 0;
+  S.slipPct = 0;
+  clearTrails();
+}
+
+function loadScenario(id, subId) {
+  const sc = SCENARIOS.find(s => s.id === id) || SCENARIOS[0];
+  currentScenario = sc;
+  currentSubmode = subId || (sc.submodes ? sc.submodes[0].id : null);
+
+  clearGroup(worldGroup);
+  clearGroup(overlayGroup);
+  robotPool = [];
+  cargoGroup = null;
+  polyObj = null; polyLineObj = null;
+  markerObjs = []; arrowObjs = []; gapObjs = [];
+
+  resetState();
+
+  function spawnChain(chainId) {
+    const list = [];
+    for (let k = 0; k < 4; k++) {
+      const sp = createRobot(chainId, false);
+      const wg = createRobot(chainId, true);
+      worldGroup.add(sp.root, wg.root);
+      list.push({ spine: sp, wing: wg });
+    }
+    return list;
+  }
+
+  if (id === 'single_zipper') {
+    robotPool = [spawnChain('A')];
+  } else if (id === 'dense_zipper') {
+    robotPool = [spawnChain('A'), spawnChain('B')];
+    cargoGroup = makeCargoBox(1220, 1520, 220, true);
+    cargoGroup.position.z = TOP_Z + 115;
+    worldGroup.add(cargoGroup);
+  } else if (id === 'mirrored_sparse') {
+    robotPool = [spawnChain('A'), spawnChain('B')];
+    cargoGroup = makeCargoBox(1240, 1840, 240, false);
+    cargoGroup.position.z = TOP_Z + 125;
+    worldGroup.add(cargoGroup);
+  } else if (id === 'compare_both') {
+    // 4 chains: [0,1] = Dense, [2,3] = Mirrored
+    robotPool = [spawnChain('A'), spawnChain('B'), spawnChain('A'), spawnChain('B')];
+    const c1 = makeCargoBox(1220, 1520, 190, true);
+    c1.position.set(0, 1500, TOP_Z + 100);
+    const c2 = makeCargoBox(1240, 1840, 190, false);
+    c2.position.set(0, -1500, TOP_Z + 100);
+    cargoGroup = new THREE.Group();
+    cargoGroup.add(c1, c2);
+    worldGroup.add(cargoGroup);
+  }
+
+  renderSidebarActive();
+  renderSubmodes();
+  updateInspectorStatic();
+  fitCameraForScenario(id);
+  stepSim(0);
+}
+
+function convexHull2D(pts) {
+  if (pts.length <= 2) return pts;
+  const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [];
+  for (const pt of p) {
+    while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], pt) <= 0) lo.pop();
+    lo.push(pt);
+  }
+  const hi = [];
+  for (let i = p.length - 1; i >= 0; i--) {
+    const pt = p[i];
+    while (hi.length >= 2 && cross(hi[hi.length - 2], hi[hi.length - 1], pt) <= 0) hi.pop();
+    hi.push(pt);
+  }
+  lo.pop(); hi.pop();
+  return lo.concat(hi);
+}
+
+function applyChainToMeshes(chainMeshes, solved, yaws, lockedMask, wheelDeltas) {
+  for (let k = 0; k < 4; k++) {
+    const sp = solved.spines[k];
+    const wg = solved.wings[k];
+    const yawAngle = k < 3 ? yaws[k] : 0;
+    const isLocked = lockedMask ? !!lockedMask[k] : false;
+    const wdS = wheelDeltas ? wheelDeltas.spine[k] : 0;
+    const wdW = wheelDeltas ? wheelDeltas.wing[k] : 0;
+    chainMeshes[k].spine.setPose(sp.x, sp.y, sp.psi, yawAngle, wdS, isLocked);
+    chainMeshes[k].wing.setPose(wg.x, wg.y, wg.psi, 0, wdW, false);
+  }
+}
+
+function updateOverlays(polyGroups, markers, velArrows, gapBoxes) {
+  if (polyObj) { overlayGroup.remove(polyObj); polyObj.children.forEach(c => { c.geometry.dispose(); c.material.dispose(); }); polyObj = null; }
+  if (polyLineObj) { overlayGroup.remove(polyLineObj); polyLineObj.geometry.dispose(); polyLineObj = null; }
+  for (const m of markerObjs) overlayGroup.remove(m);
+  markerObjs = [];
+  for (const a of arrowObjs) overlayGroup.remove(a);
+  arrowObjs = [];
+  for (const g of gapObjs) overlayGroup.remove(g);
+  gapObjs = [];
+
+  if (document.getElementById('ov-poly').checked && polyGroups.length) {
+    polyObj = new THREE.Group();
+    const linePts = [];
+    for (const pg of polyGroups) {
+      if (pg.pts.length < 3) continue;
+      const sh = new THREE.Shape();
+      sh.moveTo(pg.pts[0][0], pg.pts[0][1]);
+      for (let i = 1; i < pg.pts.length; i++) sh.lineTo(pg.pts[i][0], pg.pts[i][1]);
+      sh.closePath();
+      const mesh = new THREE.Mesh(
+        new THREE.ShapeGeometry(sh),
+        new THREE.MeshBasicMaterial({ color: pg.color, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false })
+      );
+      mesh.position.z = 3;
+      polyObj.add(mesh);
+      for (let i = 0; i < pg.pts.length; i++) {
+        const a = pg.pts[i], b = pg.pts[(i + 1) % pg.pts.length];
+        linePts.push(new THREE.Vector3(a[0], a[1], 5), new THREE.Vector3(b[0], b[1], 5));
+      }
+    }
+    overlayGroup.add(polyObj);
+    if (linePts.length) {
+      polyLineObj = new THREE.LineSegments(
+        new THREE.BufferGeometry().setFromPoints(linePts),
+        new THREE.LineBasicMaterial({ color: polyGroups[0].color })
+      );
+      overlayGroup.add(polyLineObj);
+    }
+  }
+
+  if (document.getElementById('ov-links').checked) {
+    for (const mk of markers) {
+      const col = mk.type === 'bridge' ? 0x68e0c9
+        : (mk.type === 'broken' ? 0xff6b6b : 0xf4b46e);
+      const m = new THREE.Mesh(
+        GEO.marker,
+        new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: mk.type === 'broken' ? 0.45 : 0.85 })
+      );
+      m.position.set(mk.x, mk.y, DOCK_Z + 22);
+      m.scale.setScalar(mk.type === 'bridge' ? 1.25 : 0.9);
+      overlayGroup.add(m);
+      markerObjs.push(m);
+    }
+  }
+
+  if (document.getElementById('ov-vel').checked) {
+    for (const va of velArrows) {
+      const len = Math.hypot(va.vx, va.vy);
+      if (len < 10) continue;
+      const dir = new THREE.Vector3(va.vx / len, va.vy / len, 0);
+      const arrow = new THREE.ArrowHelper(dir, new THREE.Vector3(va.x, va.y, 18), Math.min(len, 240), va.color, 36, 22);
+      overlayGroup.add(arrow);
+      arrowObjs.push(arrow);
+    }
+  }
+
+  if (document.getElementById('ov-gap').checked) {
+    for (const gb of gapBoxes) {
+      const g = new THREE.Group();
+      const box = new THREE.BoxGeometry(gb.w, gb.d, 10);
+      const fill = new THREE.Mesh(box, MAT.hollowZone);
+      const wire = new THREE.LineSegments(new THREE.EdgesGeometry(box), MAT.hollowLine);
+      g.add(fill, wire);
+      g.position.set(gb.x, gb.y, 12);
+      g.rotation.z = gb.psi;
+      overlayGroup.add(g);
+      gapObjs.push(g);
+    }
+  }
+}
+
+function chainPts(solved) {
+  const pts = [];
+  for (let k = 0; k < 4; k++) {
+    pts.push([solved.spines[k].x, solved.spines[k].y], [solved.wings[k].x, solved.wings[k].y]);
+  }
+  return pts;
+}
+
+// ============================================================================
+// 7. Simulation Step
+// ============================================================================
+const WINGS_SAME = [1, -1, 1, -1];    // Left, Right, Left, Right
+const WINGS_MIRROR_A = [1, -1, 1, -1]; // Chain A (+Y): Outer, Inner, Outer, Inner
+const WINGS_MIRROR_B = [-1, 1, -1, 1]; // Chain B (-Y): Outer, Inner, Outer, Inner
+
+function stepSim(dt) {
+  const auto = document.getElementById('chk-auto').checked;
+  const speedPct = Number(document.getElementById('sl-speed').value) / 100;
+  const steerPct = Number(document.getElementById('sl-steer').value) / 100;
+
+  if (playing) simTime += dt;
+
+  const id = currentScenario.id;
+  const polyGroups = [];
+  const markers = [];
+  const velArrows = [];
+  const gapBoxes = [];
+
+  S.phaseText = '';
+  S.skewText = '0 mm';
+  S.wingGapMm = null;
+
+  // ------------------------------------------------------------------
+  // 1. Single Zipper Chain (4 segments, 8 robots) — TRUE Non-Holonomic Rolling!
+  // ------------------------------------------------------------------
+  if (id === 'single_zipper') {
+    const v = auto ? 260 : speedPct * 360;
+    // Lead segment (Row 0) drives as a pure differential-drive axle (zero sideslip)
+    const omega = auto ? 0.58 * Math.sin(simTime * 0.65) : steerPct * 0.72;
+    if (playing) {
+      S.psi = wrapAngle(S.psi + omega * dt);
+      S.x += v * Math.cos(S.psi) * dt;
+      S.y += v * Math.sin(S.psi) * dt;
+    }
+    const vx0 = playing ? v * Math.cos(S.psi) : 0;
+    const vy0 = playing ? v * Math.sin(S.psi) : 0;
+    const { solved, yaws } = integrateTrailingChain(0, S.x, S.y, S.psi, vx0, vy0, playing ? omega : 0, S.psiA, playing ? dt : 0, WINGS_SAME);
+    const m = measureAndSpinChain('S', solved, playing ? dt : 0);
+    if (m.sumTot > 0.1) S.slipPct = (m.sumLat / m.sumTot) * 100;
+
+    // Alternating differential wheel velocities (computed from actual rolling spin!)
+    for (let k = 0; k < 4; k++) {
+      const sp = solved.spines[k], wg = solved.wings[k];
+      const vSpine = dt > 1e-4 ? (m.wdS[k] * WHEEL_R / dt) : v;
+      const vWing = dt > 1e-4 ? (m.wdW[k] * WHEEL_R / dt) : v;
+
+      velArrows.push({
+        x: sp.x, y: sp.y,
+        vx: Math.cos(sp.psi) * vSpine * 0.55, vy: Math.sin(sp.psi) * vSpine * 0.55,
+        color: 0x6de39b
+      });
+      velArrows.push({
+        x: wg.x, y: wg.y,
+        vx: Math.cos(wg.psi) * vWing * 0.55, vy: Math.sin(wg.psi) * vWing * 0.55,
+        color: vWing > vSpine + 5 ? 0xf4b46e : 0x67b7ff
+      });
+
+      if (k < 3) {
+        const px = sp.x + PIVOT_X * Math.cos(sp.psi);
+        const py = sp.y + PIVOT_X * Math.sin(sp.psi);
+        markers.push({ x: px, y: py, type: 'yaw' });
+      }
+    }
+
+    applyChainToMeshes(robotPool[0], solved, yaws, [false, false, false, false], { spine: m.wdS, wing: m.wdW });
+    polyGroups.push({ pts: convexHull2D(chainPts(solved)), color: 0x6de39b });
+
+    S.spacingText = '单链 (总宽 3U)';
+    S.yawDeg = Math.max(...yaws.map(Math.abs)) * RAD;
+    S.wingGapMm = minSameSideWingGap(solved.wings);
+    S.activeLinksText = '0 (单链无跨链)';
+    S.focus.set(solved.spines[1].x, solved.spines[1].y, 240);
+  }
+
+  // ------------------------------------------------------------------
+  // 2. Dense Zipper Dual-Chain (16 robots, 5U, 4 interlocks) — Non-Holonomic!
+  // ------------------------------------------------------------------
+  else if (id === 'dense_zipper') {
+    const v = auto ? 240 : speedPct * 320;
+    let isLocked = true;
+    let omegaA = 0, omegaB = 0;
+
+    if (currentSubmode === 'locked') {
+      isLocked = true;
+      if (playing) {
+        S.x += v * Math.cos(S.psi) * dt;
+        S.y += v * Math.sin(S.psi) * dt;
+      }
+      S.cAx = S.x - U * Math.sin(S.psi); S.cAy = S.y + U * Math.cos(S.psi); S.cApsi = S.psi;
+      S.cBx = S.x + U * Math.sin(S.psi); S.cBy = S.y - U * Math.cos(S.psi); S.cBpsi = S.psi;
+      S.psiA = [S.psi, S.psi, S.psi, S.psi];
+      S.psiB = [S.psi, S.psi, S.psi, S.psi];
+      S.phaseText = '● 咬合刚性死锁态：间距 2.0U · 4 处跨链锁死 · 5U 无中空直行 (0% 侧滑)';
+    } else if (currentSubmode === 'separated') {
+      isLocked = false;
+      if (simTime < 0.02) {
+        S.cAx = 0; S.cAy = 1.6 * U; S.cApsi = 0;
+        S.cBx = 0; S.cBy = -1.6 * U; S.cBpsi = 0;
+        S.psiA = [0, 0, 0, 0]; S.psiB = [0, 0, 0, 0];
+      }
+      const om = auto ? 0.36 * Math.sin(simTime * 0.6) : steerPct * 0.55;
+      // Match inner/outer chain turning speeds so they stay side-by-side around the same ICR!
+      const sepHalf = 1.6 * U;
+      const vA = v - om * sepHalf;
+      const vB = v + om * sepHalf;
+      if (playing) {
+        S.cApsi = wrapAngle(S.cApsi + om * dt);
+        S.cAx += vA * Math.cos(S.cApsi) * dt;
+        S.cAy += vA * Math.sin(S.cApsi) * dt;
+        S.cBpsi = wrapAngle(S.cBpsi + om * dt);
+        S.cBx += vB * Math.cos(S.cBpsi) * dt;
+        S.cBy += vB * Math.sin(S.cBpsi) * dt;
+      }
+      omegaA = om; omegaB = om;
+      S.phaseText = '● 解耦拉开过弯态：4 处全断 · 间距 3.2U · 双链同心圆无侧滑转向';
+    } else {
+      // Full non-holonomic cycle: Roll forward & steer gently outward (2U -> 3.2U) with ZERO lateral skid!
+      const t = simTime % 18;
+      if (simTime < 0.02) {
+        S.cAx = 0; S.cAy = U; S.cApsi = 0;
+        S.cBx = 0; S.cBy = -U; S.cBpsi = 0;
+        S.psiA = [0, 0, 0, 0]; S.psiB = [0, 0, 0, 0];
+      }
+      let omCenter = 0;
+      let laneOmega = 0; // gentle symmetric S-lane change to widen/narrow spacing while rolling!
+      if (t < 3.0) {
+        isLocked = true;
+        S.phaseText = '阶段 1/4 · 咬合直行（4 处死锁 · 间距 2.0U · 0% 侧滑）';
+      } else if (t < 6.0) {
+        isLocked = false;
+        const u = (t - 3.0) / 3.0;
+        // Smooth S-curve outward steering: heading peaks at +14° / -14° and returns to 0°!
+        laneOmega = 0.42 * Math.sin(u * Math.PI * 2);
+        S.phaseText = '阶段 2/4 · 4 处断开 → 前进 S 弯滚出拉开（非横向拖滑！）';
+      } else if (t < 12.0) {
+        isLocked = false;
+        const u = (t - 6.0) / 6.0;
+        omCenter = 0.34 * Math.sin(u * Math.PI * 2);
+        S.phaseText = '阶段 3/4 · 双链同心圆弧柔性过弯（内外链差速匹配 · 零侧滑）';
+      } else if (t < 15.0) {
+        isLocked = false;
+        const u = (t - 12.0) / 3.0;
+        laneOmega = -0.42 * Math.sin(u * Math.PI * 2);
+        S.phaseText = '阶段 4/4 · 滚入收拢对齐，准备插回空档重连';
+      } else {
+        isLocked = true;
+        // Gently align residual drift back to 2U lock
+        const midX = (S.cAx + S.cBx) * 0.5, midY = (S.cAy + S.cBy) * 0.5;
+        const midPsi = S.cApsi;
+        S.cAx = midX - U * Math.sin(midPsi); S.cAy = midY + U * Math.cos(midPsi);
+        S.cBx = midX + U * Math.sin(midPsi); S.cBy = midY - U * Math.cos(midPsi);
+        S.cBpsi = midPsi;
+        S.phaseText = '阶段 1/4 · 4 处电磁铁重连死锁完成（恢复 5U 刚性铁板）';
+      }
+      const sepHalf = Math.hypot(S.cAx - S.cBx, S.cAy - S.cBy) * 0.5;
+      const vA = isLocked ? v : v - omCenter * sepHalf;
+      const vB = isLocked ? v : v + omCenter * sepHalf;
+      omegaA = isLocked ? 0 : (omCenter + laneOmega);
+      omegaB = isLocked ? 0 : (omCenter - laneOmega);
+      if (playing) {
+        S.cApsi = wrapAngle(S.cApsi + omegaA * dt);
+        S.cAx += vA * Math.cos(S.cApsi) * dt;
+        S.cAy += vA * Math.sin(S.cApsi) * dt;
+        S.cBpsi = wrapAngle(S.cBpsi + omegaB * dt);
+        S.cBx += vB * Math.cos(S.cBpsi) * dt;
+        S.cBy += vB * Math.sin(S.cBpsi) * dt;
+      }
+    }
+
+    const sepNow = Math.hypot(S.cAx - S.cBx, S.cAy - S.cBy);
+    const vAx = playing ? v * Math.cos(S.cApsi) : 0, vAy = playing ? v * Math.sin(S.cApsi) : 0;
+    const vBx = playing ? v * Math.cos(S.cBpsi) : 0, vBy = playing ? v * Math.sin(S.cBpsi) : 0;
+
+    let solA, yawsA, solB, yawsB;
+    if (isLocked) {
+      yawsA = [0, 0, 0]; yawsB = [0, 0, 0];
+      solA = solveZipperChain(0, S.cAx, S.cAy, S.cApsi, yawsA, WINGS_SAME);
+      solB = solveZipperChain(0, S.cBx, S.cBy, S.cBpsi, yawsB, WINGS_SAME);
+    } else {
+      ({ solved: solA, yaws: yawsA } = integrateTrailingChain(0, S.cAx, S.cAy, S.cApsi, vAx, vAy, playing ? omegaA : 0, S.psiA, playing ? dt : 0, WINGS_SAME));
+      ({ solved: solB, yaws: yawsB } = integrateTrailingChain(0, S.cBx, S.cBy, S.cBpsi, vBx, vBy, playing ? omegaB : 0, S.psiB, playing ? dt : 0, WINGS_SAME));
+    }
+
+    const mA = measureAndSpinChain('DA', solA, playing ? dt : 0);
+    const mB = measureAndSpinChain('DB', solB, playing ? dt : 0);
+    const tot = mA.sumTot + mB.sumTot;
+    if (tot > 0.1) S.slipPct = ((mA.sumLat + mB.sumLat) / tot) * 100;
+
+    const lockMask = [isLocked, isLocked, isLocked, false];
+    applyChainToMeshes(robotPool[0], solA, yawsA, lockMask, { spine: mA.wdS, wing: mA.wdW });
+    applyChainToMeshes(robotPool[1], solB, yawsB, lockMask, { spine: mB.wdS, wing: mB.wdW });
+
+    if (cargoGroup) {
+      cargoGroup.visible = showCargo && isLocked;
+      const midX = (solA.spines[1].x + solA.spines[2].x + solB.spines[1].x + solB.spines[2].x) * 0.25;
+      const midY = (solA.spines[1].y + solA.spines[2].y + solB.spines[1].y + solB.spines[2].y) * 0.25;
+      cargoGroup.position.set(midX, midY, TOP_Z + 115);
+      cargoGroup.rotation.z = S.cApsi;
+    }
+
+    for (let k = 0; k < 4; k++) {
+      const p1 = (k % 2 === 0) ? solA.spines[k] : solA.wings[k];
+      const p2 = (k % 2 === 0) ? solB.wings[k] : solB.spines[k];
+      markers.push({ x: (p1.x + p2.x) * 0.5, y: (p1.y + p2.y) * 0.5, type: isLocked ? 'bridge' : 'broken' });
+    }
+
+    if (isLocked) {
+      polyGroups.push({ pts: convexHull2D(chainPts(solA).concat(chainPts(solB))), color: 0x6de39b });
+    } else {
+      polyGroups.push({ pts: convexHull2D(chainPts(solA)), color: 0x6de39b });
+      polyGroups.push({ pts: convexHull2D(chainPts(solB)), color: 0x67b7ff });
+    }
+
+    S.spacingText = `${(sepNow / U).toFixed(2)}U (${Math.round(sepNow)} mm)`;
+    S.yawDeg = Math.max(...yawsA.map(Math.abs), ...yawsB.map(Math.abs)) * RAD;
+    S.wingGapMm = Math.min(minSameSideWingGap(solA.wings), minSameSideWingGap(solB.wings));
+    S.activeLinksText = isLocked ? '4 / 4 处 (刚性死锁)' : '0 / 4 处 (全断开)';
+    S.focus.set((solA.spines[1].x + solB.spines[1].x) * 0.5, (solA.spines[1].y + solB.spines[1].y) * 0.5, 280);
+  }
+
+  // ------------------------------------------------------------------
+  // 3. Mirrored Sparse Dual-Chain (16 robots, 6U, 2 wing-tip links) — TRUE Ackermann Non-Holonomic!
+  // ------------------------------------------------------------------
+  else if (id === 'mirrored_sparse') {
+    const v = auto ? 250 : speedPct * 340;
+    let yawsA = [0, 0, 0], yawsB = [0, 0, 0];
+    let solA, solB;
+    let link2 = true, link4 = true;
+    let sepU = 3.0;
+    let skewMm = 0;
+
+    if (currentSubmode === 'break1') {
+      // ★ "断1留1" (Keep Row 2 rigid bridge, Break Row 4!)
+      // Row 2 drives as a single 3U-wide differential-drive axle -> 0% sideslip on Row 2!
+      // Chain A & Chain B rear tails integrate TRUE non-holonomic trailing from their respective radii (R ± 1.5U)!
+      // Row 1 front lead segments actively steer tangent to their exact pivot velocities (true Ackermann)!
+      const om = auto ? 0.34 * Math.sin(simTime * 0.52) : steerPct * 0.45;
+      if (playing) {
+        S.psi = wrapAngle(S.psi + om * dt);
+        S.x += v * Math.cos(S.psi) * dt;
+        S.y += v * Math.sin(S.psi) * dt;
+      }
+      const halfSep = 1.5 * U;
+      const axA = S.x - halfSep * Math.sin(S.psi), ayA = S.y + halfSep * Math.cos(S.psi);
+      const axB = S.x + halfSep * Math.sin(S.psi), ayB = S.y - halfSep * Math.cos(S.psi);
+
+      // Exact axle velocities of Row 2 spines A and B (purely along S.psi!)
+      const vA = v - om * halfSep;
+      const vB = v + om * halfSep;
+
+      // Integrate rear tails (Row 2 -> Row 3 -> Row 4) with TRUE non-holonomic rolling!
+      const resA = integrateTrailingChain(1, axA, ayA, S.psi, playing ? vA * Math.cos(S.psi) : 0, playing ? vA * Math.sin(S.psi) : 0, playing ? om : 0, S.psiA, playing ? dt : 0, WINGS_MIRROR_A);
+      const resB = integrateTrailingChain(1, axB, ayB, S.psi, playing ? vB * Math.cos(S.psi) : 0, playing ? vB * Math.sin(S.psi) : 0, playing ? om : 0, S.psiB, playing ? dt : 0, WINGS_MIRROR_B);
+
+      // Front Row 1 (index 0) active Ackermann tangent steering:
+      // Pivot P0 is rigidly at +192 mm ahead of Row 2 spine -> exact velocity (v_spine, +192 * om) in bridge frame!
+      const L_FWD = FACE_OFFSET + ARM_LEN; // 192 mm
+      const leadA = clamp(Math.atan2(L_FWD * om, Math.max(40, vA)), -PIVOT_LIMIT_DEG * DEG, PIVOT_LIMIT_DEG * DEG);
+      const leadB = clamp(Math.atan2(L_FWD * om, Math.max(40, vB)), -PIVOT_LIMIT_DEG * DEG, PIVOT_LIMIT_DEG * DEG);
+      S.psiA[0] = wrapAngle(S.psi + leadA);
+      S.psiB[0] = wrapAngle(S.psi + leadB);
+
+      yawsA = [-leadA, resA.yaws[1], resA.yaws[2]];
+      yawsB = [-leadB, resB.yaws[1], resB.yaws[2]];
+      solA = solveZipperChain(1, axA, ayA, S.psi, yawsA, WINGS_MIRROR_A);
+      solB = solveZipperChain(1, axB, ayB, S.psi, yawsB, WINGS_MIRROR_B);
+
+      // Check real geometric gap between Row 4 inner wing tips to detect automatic re-lock!
+      const r4Dist = Math.hypot(solA.wings[3].x - solB.wings[3].x, solA.wings[3].y - solB.wings[3].y);
+      link2 = true;
+      link4 = Math.abs(r4Dist - U) < 12;
+      S.phaseText = link4
+        ? '★ “断 1 留 1”出弯拉直 → 第 4 排两翼尖自动贴合重吸！'
+        : '★ “断 1 留 1”真实非完整滚动过弯：内链折角大、外链折角小（真阿克曼 · ~0% 侧滑）';
+    } else if (currentSubmode === 'lead') {
+      // Both bridges locked (Row 2 & Row 4): mild curve -> honest skid on Row 2-4, Row 1 leads tangent
+      const om = auto ? 0.16 * Math.sin(simTime * 0.7) : steerPct * 0.25;
+      if (playing) {
+        S.psi = wrapAngle(S.psi + om * dt);
+        S.x += v * Math.cos(S.psi) * dt;
+        S.y += v * Math.sin(S.psi) * dt;
+      }
+      const halfSep = 1.5 * U;
+      const axA = S.x - halfSep * Math.sin(S.psi), ayA = S.y + halfSep * Math.cos(S.psi);
+      const axB = S.x + halfSep * Math.sin(S.psi), ayB = S.y - halfSep * Math.cos(S.psi);
+      const leadA = clamp(Math.atan2(192 * om, Math.max(40, v - om * halfSep)), -PIVOT_LIMIT_DEG * DEG, PIVOT_LIMIT_DEG * DEG);
+      const leadB = clamp(Math.atan2(192 * om, Math.max(40, v + om * halfSep)), -PIVOT_LIMIT_DEG * DEG, PIVOT_LIMIT_DEG * DEG);
+      yawsA = [-leadA, 0, 0]; yawsB = [-leadB, 0, 0];
+      solA = solveZipperChain(1, axA, ayA, S.psi, yawsA, WINGS_MIRROR_A);
+      solB = solveZipperChain(1, axB, ayB, S.psi, yawsB, WINGS_MIRROR_B);
+      S.phaseText = '● 全网咬合 + 第 1 排前导转向（第 2/4 排锁死：可见第 2/4 排存在真实差速滑移，第 1 排零侧滑）';
+    } else if (currentSubmode === 'para') {
+      // Static/slow F=1 parallelogram demonstration (honestly shows wheel skew when crabbing!)
+      const phiDeg = auto ? 18 * Math.sin(simTime * 0.9) : steerPct * 25;
+      const phiRad = clamp(phiDeg, -26, 26) * DEG;
+      const vSlow = auto ? 90 : speedPct * 160;
+      if (playing) {
+        S.x += vSlow * Math.cos(S.psi) * dt;
+        S.y += vSlow * Math.sin(S.psi) * dt;
+      }
+      const halfSep = 1.5 * U;
+      const axA = S.x - halfSep * Math.sin(S.psi), ayA = S.y + halfSep * Math.cos(S.psi);
+      const axB = S.x + halfSep * Math.sin(S.psi), ayB = S.y - halfSep * Math.cos(S.psi);
+      yawsA = [0, phiRad, -phiRad]; yawsB = [0, phiRad, -phiRad];
+      solA = solveZipperChain(1, axA, ayA, S.psi, yawsA, WINGS_MIRROR_A);
+      solB = solveZipperChain(1, axB, ayB, S.psi, yawsB, WINGS_MIRROR_B);
+      skewMm = -U * Math.sin(phiRad);
+      S.phaseText = '● 平行四边形 F=1 错位演示（注意：第 3 排轮轴偏斜会引发真实侧滑，故直行需软件拉正！）';
+    } else {
+      // Break both bridges -> two fully independent non-holonomic Zipper chains!
+      link2 = false; link4 = false; sepU = 3.35;
+      if (simTime < 0.02) {
+        S.cAx = 0; S.cAy = 1.675 * U; S.cApsi = 0;
+        S.cBx = 0; S.cBy = -1.675 * U; S.cBpsi = 0;
+        S.psiA = [0, 0, 0, 0]; S.psiB = [0, 0, 0, 0];
+      }
+      const om = auto ? 0.36 * Math.sin(simTime * 0.58) : steerPct * 0.52;
+      const halfSep = 1.675 * U;
+      const vA = v - om * halfSep, vB = v + om * halfSep;
+      if (playing) {
+        S.cApsi = wrapAngle(S.cApsi + om * dt);
+        S.cAx += vA * Math.cos(S.cApsi) * dt; S.cAy += vA * Math.sin(S.cApsi) * dt;
+        S.cBpsi = wrapAngle(S.cBpsi + om * dt);
+        S.cBx += vB * Math.cos(S.cBpsi) * dt; S.cBy += vB * Math.sin(S.cBpsi) * dt;
+      }
+      ({ solved: solA, yaws: yawsA } = integrateTrailingChain(0, S.cAx, S.cAy, S.cApsi, playing ? vA * Math.cos(S.cApsi) : 0, playing ? vA * Math.sin(S.cApsi) : 0, playing ? om : 0, S.psiA, playing ? dt : 0, WINGS_MIRROR_A));
+      ({ solved: solB, yaws: yawsB } = integrateTrailingChain(0, S.cBx, S.cBy, S.cBpsi, playing ? vB * Math.cos(S.cBpsi) : 0, playing ? vB * Math.sin(S.cBpsi) : 0, playing ? om : 0, S.psiB, playing ? dt : 0, WINGS_MIRROR_B));
+      S.phaseText = '● 全断开模式：双链各自非完整纯滚动过弯（~0% 侧滑）';
+    }
+
+    const mA = measureAndSpinChain('MA', solA, playing ? dt : 0);
+    const mB = measureAndSpinChain('MB', solB, playing ? dt : 0);
+    const tot = mA.sumTot + mB.sumTot;
+    if (tot > 0.1) S.slipPct = ((mA.sumLat + mB.sumLat) / tot) * 100;
+
+    applyChainToMeshes(robotPool[0], solA, yawsA, [false, false, false, false], { spine: mA.wdS, wing: mA.wdW });
+    applyChainToMeshes(robotPool[1], solB, yawsB, [false, false, false, false], { spine: mB.wdS, wing: mB.wdW });
+
+    // Velocity arrows on all 16 wheels (color-coded for inner/outer differential)
+    for (const [sol, m] of [[solA, mA], [solB, mB]]) {
+      for (let k = 0; k < 4; k++) {
+        const vS = dt > 1e-4 ? (m.wdS[k] * WHEEL_R / dt) : v;
+        const vW = dt > 1e-4 ? (m.wdW[k] * WHEEL_R / dt) : v;
+        velArrows.push({ x: sol.spines[k].x, y: sol.spines[k].y, vx: Math.cos(sol.spines[k].psi) * vS * 0.45, vy: Math.sin(sol.spines[k].psi) * vS * 0.45, color: 0x6de39b });
+        velArrows.push({ x: sol.wings[k].x, y: sol.wings[k].y, vx: Math.cos(sol.wings[k].psi) * vW * 0.45, vy: Math.sin(sol.wings[k].psi) * vW * 0.45, color: vW > vS + 6 ? 0xf4b46e : 0x67b7ff });
+      }
+    }
+
+    if (cargoGroup) {
+      cargoGroup.visible = showCargo && currentSubmode !== 'break2';
+      // Anchor cargo cleanly on Row 2 rigid bridge (turntable/ball-transfer contact!)
+      const bMidX = (solA.spines[1].x + solB.spines[1].x) * 0.5;
+      const bMidY = (solA.spines[1].y + solB.spines[1].y) * 0.5;
+      const r3MidX = (solA.spines[2].x + solB.spines[2].x) * 0.5;
+      const r3MidY = (solA.spines[2].y + solB.spines[2].y) * 0.5;
+      cargoGroup.position.set((bMidX + r3MidX) * 0.5, (bMidY + r3MidY) * 0.5, TOP_Z + 125);
+      cargoGroup.rotation.z = Math.atan2(bMidY - r3MidY, bMidX - r3MidX);
+    }
+
+    const r2A = solA.wings[1], r2B = solB.wings[1];
+    markers.push({ x: (r2A.x + r2B.x) * 0.5, y: (r2A.y + r2B.y) * 0.5, type: link2 ? 'bridge' : 'broken' });
+    const r4A = solA.wings[3], r4B = solB.wings[3];
+    markers.push({ x: (r4A.x + r4B.x) * 0.5, y: (r4A.y + r4B.y) * 0.5, type: link4 ? 'bridge' : 'broken' });
+
+    for (const sol of [solA, solB]) {
+      for (let k = 0; k < 3; k++) {
+        const sp = sol.spines[k];
+        markers.push({ x: sp.x + PIVOT_X * Math.cos(sp.psi), y: sp.y + PIVOT_X * Math.sin(sp.psi), type: 'yaw' });
+      }
+    }
+
+    for (const rk of [0, 2]) {
+      const mx = (solA.spines[rk].x + solB.spines[rk].x) * 0.5;
+      const my = (solA.spines[rk].y + solB.spines[rk].y) * 0.5;
+      gapBoxes.push({ x: mx, y: my, w: 280, d: 600, psi: solA.spines[rk].psi });
+    }
+
+    if (link2) {
+      polyGroups.push({ pts: convexHull2D(chainPts(solA).concat(chainPts(solB))), color: 0x6de39b });
+    } else {
+      polyGroups.push({ pts: convexHull2D(chainPts(solA)), color: 0x6de39b });
+      polyGroups.push({ pts: convexHull2D(chainPts(solB)), color: 0x67b7ff });
+    }
+
+    S.spacingText = `${sepU.toFixed(1)}U (${Math.round(sepU * U)} mm)`;
+    S.yawDeg = Math.max(...yawsA.map(Math.abs), ...yawsB.map(Math.abs)) * RAD;
+    S.wingGapMm = Math.min(minSameSideWingGap(solA.wings), minSameSideWingGap(solB.wings));
+    S.activeLinksText = `${(link2 ? 1 : 0) + (link4 ? 1 : 0)} / 2 处` + (link2 && !link4 ? ' (断1留1)' : '');
+    S.skewText = `${skewMm.toFixed(0)} mm`;
+    S.focus.set((solA.spines[1].x + solB.spines[1].x) * 0.5, (solA.spines[1].y + solB.spines[1].y) * 0.5, 280);
+  }
+
+  // ------------------------------------------------------------------
+  // 4. Side-by-Side Comparison (Dense 5U vs Mirrored 6U)
+  // ------------------------------------------------------------------
+  else if (id === 'compare_both') {
+    const leadDeg = auto ? 20 * Math.sin(simTime * 1.1) : steerPct * 26;
+    const leadRad = clamp(leadDeg, -28, 28) * DEG;
+
+    // Left (+Y = +1500): Dense Zipper (2U spacing, 5U width, 4 interlocks, all 0°)
+    const dA = solveZipperChain(1, 160, 1500 + U, 0, [0, 0, 0], WINGS_SAME);
+    const dB = solveZipperChain(1, 160, 1500 - U, 0, [0, 0, 0], WINGS_SAME);
+    applyChainToMeshes(robotPool[0], dA, [0, 0, 0], [true, true, true, false]);
+    applyChainToMeshes(robotPool[1], dB, [0, 0, 0], [true, true, true, false]);
+
+    // Right (-Y = -1500): Mirrored Sparse (3U spacing, 6U width, 2 wing-tip links, Row 1 free lead!)
+    const mA = solveZipperChain(1, 160, -1500 + 1.5 * U, 0, [-leadRad, 0, 0], WINGS_MIRROR_A);
+    const mB = solveZipperChain(1, 160, -1500 - 1.5 * U, 0, [-leadRad, 0, 0], WINGS_MIRROR_B);
+    applyChainToMeshes(robotPool[2], mA, [-leadRad, 0, 0], [false, false, false, false]);
+    applyChainToMeshes(robotPool[3], mB, [-leadRad, 0, 0], [false, false, false, false]);
+
+    if (cargoGroup) cargoGroup.visible = showCargo;
+
+    // 4 Dense interlocks
+    for (let k = 0; k < 4; k++) {
+      const p1 = (k % 2 === 0) ? dA.spines[k] : dA.wings[k];
+      const p2 = (k % 2 === 0) ? dB.wings[k] : dB.spines[k];
+      markers.push({ x: (p1.x + p2.x) * 0.5, y: (p1.y + p2.y) * 0.5, type: 'bridge' });
+    }
+    // 2 Mirrored interlocks
+    for (const k of [1, 3]) {
+      markers.push({
+        x: (mA.wings[k].x + mB.wings[k].x) * 0.5,
+        y: (mA.wings[k].y + mB.wings[k].y) * 0.5,
+        type: 'bridge'
+      });
+    }
+    // 2U hollow zones on Mirrored
+    for (const rk of [0, 2]) {
+      gapBoxes.push({
+        x: (mA.spines[rk].x + mB.spines[rk].x) * 0.5,
+        y: (mA.spines[rk].y + mB.spines[rk].y) * 0.5,
+        w: 280, d: 600, psi: 0
+      });
+    }
+
+    polyGroups.push({ pts: convexHull2D(chainPts(dA).concat(chainPts(dB))), color: 0xf4b46e });
+    polyGroups.push({ pts: convexHull2D(chainPts(mA).concat(chainPts(mB))), color: 0x6de39b });
+
+    S.spacingText = '左 2U (5U宽) ｜ 右 3U (6U宽)';
+    S.yawDeg = Math.abs(leadDeg);
+    S.activeLinksText = '左 4 处 ｜ 右 2 处';
+    S.focus.set(0, 0, 260);
+  }
+
+  updateOverlays(polyGroups, markers, velArrows, gapBoxes);
+  updateTelemetryUI();
+}
+
+// ============================================================================
+// 8. Orbit Camera
+// ============================================================================
+const cam = {
+  az: 0.72,
+  el: 0.62,
+  dist: 2900,
+  target: new THREE.Vector3(0, 0, 260),
+  drag: null
+};
+const VIEW_PRESETS = {
+  iso: [0.72, 0.62],
+  top: [0.005, 1.55],
+  side: [Math.PI / 2, 0.14]
+};
+
+function fitCameraForScenario(id) {
+  const map = {
+    single_zipper: [0.72, 0.58, 2200],
+    dense_zipper: [0.68, 0.65, 3150],
+    mirrored_sparse: [0.68, 0.65, 3400],
+    compare_both: [0.02, 1.28, 4900]
+  };
+  const [az, el, dist] = map[id] || [0.72, 0.62, 3000];
+  cam.az = az; cam.el = el; cam.dist = dist;
+  cam.target.copy(S.focus);
+}
+
+function updateCamera() {
+  if (followCam) cam.target.lerp(S.focus, 0.12);
+  camera.position.set(
+    cam.target.x + cam.dist * Math.cos(cam.az) * Math.cos(cam.el),
+    cam.target.y - cam.dist * Math.sin(cam.az) * Math.cos(cam.el),
+    cam.target.z + cam.dist * Math.sin(cam.el)
+  );
+  camera.lookAt(cam.target);
+}
+
+host.addEventListener('pointerdown', e => {
+  host.setPointerCapture(e.pointerId);
+  cam.drag = { x: e.clientX, y: e.clientY, mode: e.button === 2 ? 'pan' : 'orbit' };
+  if (e.button === 2) {
+    followCam = false;
+    document.getElementById('btn-follow').setAttribute('aria-pressed', 'false');
+  }
+});
+host.addEventListener('pointermove', e => {
+  if (!cam.drag) return;
+  const dx = e.clientX - cam.drag.x, dy = e.clientY - cam.drag.y;
+  cam.drag.x = e.clientX; cam.drag.y = e.clientY;
+  if (cam.drag.mode === 'orbit') {
+    cam.az += dx * 0.007;
+    cam.el = clamp(cam.el + dy * 0.006, 0.08, 1.56);
+  } else {
+    const sc = cam.dist * 0.0014;
+    const right = new THREE.Vector3(Math.sin(cam.az), Math.cos(cam.az), 0);
+    const fwd = new THREE.Vector3(-Math.cos(cam.az), Math.sin(cam.az), 0);
+    cam.target.addScaledVector(right, -dx * sc);
+    cam.target.addScaledVector(fwd, dy * sc);
+  }
+});
+host.addEventListener('pointerup', () => { cam.drag = null; });
+host.addEventListener('contextmenu', e => e.preventDefault());
+host.addEventListener('wheel', e => {
+  e.preventDefault();
+  cam.dist = clamp(cam.dist * (1 + Math.sign(e.deltaY) * 0.1), 800, 9500);
+}, { passive: false });
+
+function resize() {
+  const w = Math.max(1, host.clientWidth);
+  const h = Math.max(1, host.clientHeight);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+new ResizeObserver(resize).observe(host);
+
+// ============================================================================
+// 9. UI Binding
+// ============================================================================
+function buildSidebar() {
+  const g1 = document.getElementById('list-single');
+  const g2 = document.getElementById('list-dual');
+  for (const sc of SCENARIOS) {
+    const btn = document.createElement('button');
+    btn.className = 'scenario-btn';
+    btn.dataset.id = sc.id;
+    btn.innerHTML = `<div class="s-top"><span>${sc.title}</span><span class="s-tag">${sc.tag}</span></div><div class="s-desc">${sc.short}</div>`;
+    btn.onclick = () => loadScenario(sc.id);
+    (sc.group === 'single' ? g1 : g2).appendChild(btn);
+  }
+}
+
+function renderSidebarActive() {
+  document.querySelectorAll('.scenario-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.id === currentScenario.id);
+  });
+}
+
+function renderSubmodes() {
+  const bar = document.getElementById('submode-bar');
+  bar.innerHTML = '';
+  if (!currentScenario.submodes) {
+    bar.classList.remove('visible');
+    return;
+  }
+  bar.classList.add('visible');
+  for (const sm of currentScenario.submodes) {
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.textContent = sm.label;
+    btn.setAttribute('aria-pressed', sm.id === currentSubmode ? 'true' : 'false');
+    btn.onclick = () => loadScenario(currentScenario.id, sm.id);
+    bar.appendChild(btn);
+  }
+}
+
+function setKV(id, val, cls) {
+  const el = document.getElementById(id);
+  el.textContent = val;
+  el.className = cls || '';
+}
+
+function updateInspectorStatic() {
+  const sc = currentScenario;
+  document.getElementById('badge-title').textContent = sc.badgeTitle;
+  document.getElementById('badge-body').textContent = sc.badgeBody;
+  document.getElementById('steer-label').textContent = sc.steerLabel;
+
+  const pill = document.getElementById('rigidity-pill');
+  pill.textContent = sc.pill[0];
+  pill.className = 'pill ' + sc.pill[1];
+
+  setKV('m-scale', sc.scale);
+  setKV('m-width', sc.width);
+  setKV('m-links', sc.links);
+  setKV('m-rigid', sc.rigid[0], sc.rigid[1]);
+  setKV('m-decouple', sc.decouple);
+  document.getElementById('notes-list').innerHTML = sc.notes.map(n => `<li>${n}</li>`).join('');
+}
+
+function updateTelemetryUI() {
+  document.getElementById('t-spacing').textContent = S.spacingText;
+  const yawEl = document.getElementById('t-yaw');
+  yawEl.textContent = `${S.yawDeg.toFixed(1)}° / ±30°`;
+  yawEl.className = S.yawDeg > 25 ? 'val-warn' : (S.yawDeg > 1 ? 'val-accent' : 'val-teal');
+
+  const gapEl = document.getElementById('t-winggap');
+  if (S.wingGapMm == null) {
+    gapEl.textContent = '—'; gapEl.className = '';
+  } else {
+    gapEl.textContent = `${Math.round(S.wingGapMm)} mm` + (S.wingGapMm < 120 ? ' (近限位)' : '');
+    gapEl.className = S.wingGapMm < 120 ? 'val-warn' : 'val-ok';
+  }
+
+  document.getElementById('t-active-links').textContent = S.activeLinksText;
+  const slipEl = document.getElementById('t-slip');
+  slipEl.textContent = `${S.slipPct.toFixed(1)}%`;
+  slipEl.className = S.slipPct > 12 ? 'val-warn' : (S.slipPct > 4 ? 'val-accent' : 'val-ok');
+  document.getElementById('t-skew').textContent = S.skewText;
+
+  const pb = document.getElementById('phase-banner');
+  if (S.phaseText) {
+    pb.textContent = S.phaseText;
+    pb.classList.add('visible');
+  } else {
+    pb.classList.remove('visible');
+  }
+}
+
+// Toolbar buttons
+document.getElementById('btn-play').onclick = e => {
+  playing = !playing;
+  e.target.textContent = playing ? '暂停演示' : '继续演示';
+  e.target.setAttribute('aria-pressed', playing ? 'true' : 'false');
+};
+document.getElementById('btn-reset').onclick = () => { resetState(); stepSim(0); };
+document.getElementById('btn-follow').onclick = e => {
+  followCam = !followCam;
+  e.target.setAttribute('aria-pressed', followCam ? 'true' : 'false');
+};
+document.getElementById('btn-cargo').onclick = e => {
+  showCargo = !showCargo;
+  e.target.setAttribute('aria-pressed', showCargo ? 'true' : 'false');
+  e.target.textContent = showCargo ? '显示货箱' : '隐藏货箱';
+};
+document.querySelectorAll('[data-view]').forEach(btn => {
+  btn.onclick = () => {
+    const [az, el] = VIEW_PRESETS[btn.dataset.view];
+    cam.az = az; cam.el = el;
+    document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+  };
+});
+
+const chkAuto = document.getElementById('chk-auto');
+const slSpeed = document.getElementById('sl-speed');
+const slSteer = document.getElementById('sl-steer');
+function syncModePill() {
+  const p = document.getElementById('mode-pill');
+  p.textContent = chkAuto.checked ? '自动演练' : '手动操控';
+  p.className = 'pill ' + (chkAuto.checked ? 'ok' : 'mid');
+}
+chkAuto.onchange = syncModePill;
+slSpeed.oninput = () => {
+  document.getElementById('out-speed').textContent = `${slSpeed.value}%`;
+  if (chkAuto.checked) { chkAuto.checked = false; syncModePill(); }
+};
+slSteer.oninput = () => {
+  document.getElementById('out-steer').textContent = `${slSteer.value}%`;
+  if (chkAuto.checked) { chkAuto.checked = false; syncModePill(); }
+};
+
+// ============================================================================
+// 10. Start Loop
+// ============================================================================
+buildSidebar();
+loadScenario('mirrored_sparse', 'break1'); // Start on the star feature: Mirrored Sparse "断1留1"
+resize();
+
+let lastTs = performance.now();
+function animate(ts) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  stepSim(dt);
+  updateCamera();
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

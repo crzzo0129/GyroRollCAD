@@ -1,0 +1,33 @@
+{
+  "fig3": {
+    "v_crit_phi3": 0.930618894002102,
+    "v_crit_phi6": 0.8273024729475466,
+    "J_max_solo": 0.1,
+    "J_first_fail_solo": 0.12,
+    "J_max_pair": 4.2
+  },
+  "fig4": {
+    "snapshot_gap_mm": 77.3939615205646,
+    "snapshot_hinge_deg": 13.748555122808876,
+    "turn_locked": {
+      "mission": "turn",
+      "survived": true,
+      "turn_peak_tau": 1.5841277271095606,
+      "turn_mean_pcu": 45.03978385132637,
+      "max_hinge_deg": 0.4190526121891807,
+      "max_gap_mm": 0.0,
+      "relatch_after_exit_s": null,
+      "final_heading_deg": 84.44346665225055
+    },
+    "turn_outer": {
+      "mission": "turn",
+      "survived": true,
+      "turn_peak_tau": 0.30669151525682353,
+      "turn_mean_pcu": 0.36341053684816116,
+      "max_hinge_deg": 13.943004592967238,
+      "max_gap_mm": 78.30027735468437,
+      "relatch_after_exit_s": 0.9830091830127587,
+      "final_heading_deg": 91.56442734695179
+    }
+  }
+}

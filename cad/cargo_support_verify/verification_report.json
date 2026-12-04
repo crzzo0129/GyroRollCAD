@@ -1,0 +1,494 @@
+{
+  "cad": {
+    "step_file": "GyroRoll_R1B_2x2_Turntable_Simplified.step",
+    "dome_apex_clearance_mm": 9.0,
+    "saddle_radial_clearance_mm": 0.6,
+    "shoulder_contact_area_per_robot_mm2": 8693.9,
+    "saddle_est_mass_g": 747.9,
+    "bridge_est_mass_g": 2839.1,
+    "total_top_height_mm": 519.0,
+    "static_dome_interference_mm3": 0.0,
+    "all_dynamic_checks_passed": true,
+    "dynamic_checks_count": 15,
+    "dynamic_checks": [
+      {
+        "turntable_yaw_deg": 0,
+        "cargo_tilt_deg": 0,
+        "cargo_vs_dome_overlap_mm3": 0.0,
+        "cargo_vs_bridge_overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "turntable_yaw_deg": 0,
+        "cargo_tilt_deg": 3,
+        "cargo_vs_dome_overlap_mm3": 0.0,
+        "cargo_vs_bridge_overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "turntable_yaw_deg": 0,
+        "cargo_tilt_deg": -3,
+        "cargo_vs_dome_overlap_mm3": 0.0,
+        "cargo_vs_bridge_overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "turntable_yaw_deg": 30,
+        "cargo_tilt_deg": 0,
+        "cargo_vs_dome_overlap_mm3": 0.0,
+        "cargo_vs_bridge_overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "turntable_yaw_deg": 30,
+        "cargo_tilt_deg": 3,
+        "cargo_vs_dome_overlap_mm3": 0.0,
+        "cargo_vs_bridge_overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "turntable_yaw_deg": 30,
+        "cargo_tilt_deg": -3,
+        "cargo_vs_dome_overlap_mm3": 0.0,
+        "cargo_vs_bridge_overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "turntable_yaw_deg": -30,
+        "cargo_tilt_deg": 0,
+        "cargo_vs_dome_overlap_mm3": 0.0,
+        "cargo_vs_bridge_overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "turntable_yaw_deg": -30,
+        "cargo_tilt_deg": 3,
+        "cargo_vs_dome_overlap_mm3": 0.0,
+        "cargo_vs_bridge_overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "turntable_yaw_deg": -30,
+        "cargo_tilt_deg": -3,
+        "cargo_vs_dome_overlap_mm3": 0.0,
+        "cargo_vs_bridge_overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "turntable_yaw_deg": 45,
+        "cargo_tilt_deg": 0,
+        "cargo_vs_dome_overlap_mm3": 0.0,
+        "cargo_vs_bridge_overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "turntable_yaw_deg": 45,
+        "cargo_tilt_deg": 3,
+        "cargo_vs_dome_overlap_mm3": 0.0,
+        "cargo_vs_bridge_overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "turntable_yaw_deg": 45,
+        "cargo_tilt_deg": -3,
+        "cargo_vs_dome_overlap_mm3": 0.0,
+        "cargo_vs_bridge_overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "turntable_yaw_deg": -45,
+        "cargo_tilt_deg": 0,
+        "cargo_vs_dome_overlap_mm3": 0.0,
+        "cargo_vs_bridge_overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "turntable_yaw_deg": -45,
+        "cargo_tilt_deg": 3,
+        "cargo_vs_dome_overlap_mm3": 0.0,
+        "cargo_vs_bridge_overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "turntable_yaw_deg": -45,
+        "cargo_tilt_deg": -3,
+        "cargo_vs_dome_overlap_mm3": 0.0,
+        "cargo_vs_bridge_overlap_mm3": 0.0,
+        "pass": true
+      }
+    ]
+  },
+  "mechanics": {
+    "assumptions": {
+      "robot_mass_kg": 5.01,
+      "magnet_hold_N": 150.0,
+      "elastomer_pad": "5 mm Shore 50A PU/Silicone (k_pad = 35 N/mm, mu = 0.75)",
+      "bare_dome_mu": 0.18,
+      "indoor_floor_skid_mu": 0.45,
+      "belt_reduction": 3.0,
+      "motor_peak_torque_Nm": 1.8
+    },
+    "cases": [
+      {
+        "cargo_kg_per_unit": 20.0,
+        "spmt_dual_total_cargo_kg": 40.0,
+        "floor_bump_mm": 0.0,
+        "rigid_mount": {
+          "wheel_loads_N": [
+            103.6,
+            103.6,
+            103.6,
+            103.6
+          ],
+          "max_wheel_load_N": 103.6,
+          "min_wheel_load_N": 103.6,
+          "load_imbalance_pct": 0.0,
+          "magnet_bending_Nm": 0.0,
+          "magnet_peel_N": 0.0,
+          "magnet_safe": true
+        },
+        "elastomer_5mm_mount": {
+          "wheel_loads_N": [
+            103.6,
+            103.6,
+            103.6,
+            103.6
+          ],
+          "max_wheel_load_N": 103.6,
+          "min_wheel_load_N": 103.6,
+          "load_imbalance_pct": 0.0,
+          "magnet_bending_Nm": 0.0,
+          "magnet_peel_N": 0.0,
+          "magnet_safe": true
+        },
+        "petg_shoulder_stress_MPa": 0.012,
+        "petg_yield_MPa": 45.0,
+        "sf_slide_pu_2ms2": 3.68,
+        "sf_slide_bare_dome_2ms2": 0.88,
+        "sf_tip_2ms2": 1.19,
+        "skid_motor_torque_Nm": 0.96,
+        "motor_torque_margin": 1.87
+      },
+      {
+        "cargo_kg_per_unit": 20.0,
+        "spmt_dual_total_cargo_kg": 40.0,
+        "floor_bump_mm": 3.0,
+        "rigid_mount": {
+          "wheel_loads_N": [
+            207.2,
+            0.0,
+            0.0,
+            207.2
+          ],
+          "max_wheel_load_N": 207.2,
+          "min_wheel_load_N": 0.0,
+          "load_imbalance_pct": 200.0,
+          "magnet_bending_Nm": 4.14,
+          "magnet_peel_N": 207.2,
+          "magnet_safe": false
+        },
+        "elastomer_5mm_mount": {
+          "wheel_loads_N": [
+            125.6,
+            81.6,
+            81.6,
+            125.6
+          ],
+          "max_wheel_load_N": 125.6,
+          "min_wheel_load_N": 81.6,
+          "load_imbalance_pct": 42.4,
+          "magnet_bending_Nm": 0.88,
+          "magnet_peel_N": 44.0,
+          "magnet_safe": true
+        },
+        "petg_shoulder_stress_MPa": 0.014,
+        "petg_yield_MPa": 45.0,
+        "sf_slide_pu_2ms2": 3.68,
+        "sf_slide_bare_dome_2ms2": 0.88,
+        "sf_tip_2ms2": 1.19,
+        "skid_motor_torque_Nm": 0.96,
+        "motor_torque_margin": 1.87
+      },
+      {
+        "cargo_kg_per_unit": 20.0,
+        "spmt_dual_total_cargo_kg": 40.0,
+        "floor_bump_mm": 5.0,
+        "rigid_mount": {
+          "wheel_loads_N": [
+            207.2,
+            0.0,
+            0.0,
+            207.2
+          ],
+          "max_wheel_load_N": 207.2,
+          "min_wheel_load_N": 0.0,
+          "load_imbalance_pct": 200.0,
+          "magnet_bending_Nm": 4.14,
+          "magnet_peel_N": 207.2,
+          "magnet_safe": false
+        },
+        "elastomer_5mm_mount": {
+          "wheel_loads_N": [
+            140.2,
+            67.0,
+            67.0,
+            140.2
+          ],
+          "max_wheel_load_N": 140.2,
+          "min_wheel_load_N": 67.0,
+          "load_imbalance_pct": 70.7,
+          "magnet_bending_Nm": 1.47,
+          "magnet_peel_N": 73.3,
+          "magnet_safe": true
+        },
+        "petg_shoulder_stress_MPa": 0.016,
+        "petg_yield_MPa": 45.0,
+        "sf_slide_pu_2ms2": 3.68,
+        "sf_slide_bare_dome_2ms2": 0.88,
+        "sf_tip_2ms2": 1.19,
+        "skid_motor_torque_Nm": 0.96,
+        "motor_torque_margin": 1.87
+      },
+      {
+        "cargo_kg_per_unit": 40.0,
+        "spmt_dual_total_cargo_kg": 80.0,
+        "floor_bump_mm": 0.0,
+        "rigid_mount": {
+          "wheel_loads_N": [
+            152.6,
+            152.6,
+            152.6,
+            152.6
+          ],
+          "max_wheel_load_N": 152.6,
+          "min_wheel_load_N": 152.6,
+          "load_imbalance_pct": 0.0,
+          "magnet_bending_Nm": 0.0,
+          "magnet_peel_N": 0.0,
+          "magnet_safe": true
+        },
+        "elastomer_5mm_mount": {
+          "wheel_loads_N": [
+            152.6,
+            152.6,
+            152.6,
+            152.6
+          ],
+          "max_wheel_load_N": 152.6,
+          "min_wheel_load_N": 152.6,
+          "load_imbalance_pct": 0.0,
+          "magnet_bending_Nm": 0.0,
+          "magnet_peel_N": 0.0,
+          "magnet_safe": true
+        },
+        "petg_shoulder_stress_MPa": 0.018,
+        "petg_yield_MPa": 45.0,
+        "sf_slide_pu_2ms2": 3.68,
+        "sf_slide_bare_dome_2ms2": 0.88,
+        "sf_tip_2ms2": 1.19,
+        "skid_motor_torque_Nm": 1.42,
+        "motor_torque_margin": 1.27
+      },
+      {
+        "cargo_kg_per_unit": 40.0,
+        "spmt_dual_total_cargo_kg": 80.0,
+        "floor_bump_mm": 3.0,
+        "rigid_mount": {
+          "wheel_loads_N": [
+            278.6,
+            26.7,
+            26.7,
+            278.6
+          ],
+          "max_wheel_load_N": 278.6,
+          "min_wheel_load_N": 26.7,
+          "load_imbalance_pct": 165.0,
+          "magnet_bending_Nm": 5.04,
+          "magnet_peel_N": 251.9,
+          "magnet_safe": false
+        },
+        "elastomer_5mm_mount": {
+          "wheel_loads_N": [
+            174.6,
+            130.7,
+            130.7,
+            174.6
+          ],
+          "max_wheel_load_N": 174.6,
+          "min_wheel_load_N": 130.7,
+          "load_imbalance_pct": 28.8,
+          "magnet_bending_Nm": 0.88,
+          "magnet_peel_N": 44.0,
+          "magnet_safe": true
+        },
+        "petg_shoulder_stress_MPa": 0.02,
+        "petg_yield_MPa": 45.0,
+        "sf_slide_pu_2ms2": 3.68,
+        "sf_slide_bare_dome_2ms2": 0.88,
+        "sf_tip_2ms2": 1.19,
+        "skid_motor_torque_Nm": 1.42,
+        "motor_torque_margin": 1.27
+      },
+      {
+        "cargo_kg_per_unit": 40.0,
+        "spmt_dual_total_cargo_kg": 80.0,
+        "floor_bump_mm": 5.0,
+        "rigid_mount": {
+          "wheel_loads_N": [
+            305.3,
+            0.0,
+            0.0,
+            305.3
+          ],
+          "max_wheel_load_N": 305.3,
+          "min_wheel_load_N": 0.0,
+          "load_imbalance_pct": 200.0,
+          "magnet_bending_Nm": 6.11,
+          "magnet_peel_N": 305.3,
+          "magnet_safe": false
+        },
+        "elastomer_5mm_mount": {
+          "wheel_loads_N": [
+            189.3,
+            116.0,
+            116.0,
+            189.3
+          ],
+          "max_wheel_load_N": 189.3,
+          "min_wheel_load_N": 116.0,
+          "load_imbalance_pct": 48.0,
+          "magnet_bending_Nm": 1.47,
+          "magnet_peel_N": 73.3,
+          "magnet_safe": true
+        },
+        "petg_shoulder_stress_MPa": 0.022,
+        "petg_yield_MPa": 45.0,
+        "sf_slide_pu_2ms2": 3.68,
+        "sf_slide_bare_dome_2ms2": 0.88,
+        "sf_tip_2ms2": 1.19,
+        "skid_motor_torque_Nm": 1.42,
+        "motor_torque_margin": 1.27
+      },
+      {
+        "cargo_kg_per_unit": 60.0,
+        "spmt_dual_total_cargo_kg": 120.0,
+        "floor_bump_mm": 0.0,
+        "rigid_mount": {
+          "wheel_loads_N": [
+            201.7,
+            201.7,
+            201.7,
+            201.7
+          ],
+          "max_wheel_load_N": 201.7,
+          "min_wheel_load_N": 201.7,
+          "load_imbalance_pct": 0.0,
+          "magnet_bending_Nm": 0.0,
+          "magnet_peel_N": 0.0,
+          "magnet_safe": true
+        },
+        "elastomer_5mm_mount": {
+          "wheel_loads_N": [
+            201.7,
+            201.7,
+            201.7,
+            201.7
+          ],
+          "max_wheel_load_N": 201.7,
+          "min_wheel_load_N": 201.7,
+          "load_imbalance_pct": 0.0,
+          "magnet_bending_Nm": 0.0,
+          "magnet_peel_N": 0.0,
+          "magnet_safe": true
+        },
+        "petg_shoulder_stress_MPa": 0.023,
+        "petg_yield_MPa": 45.0,
+        "sf_slide_pu_2ms2": 3.68,
+        "sf_slide_bare_dome_2ms2": 0.88,
+        "sf_tip_2ms2": 1.19,
+        "skid_motor_torque_Nm": 1.87,
+        "motor_torque_margin": 0.96
+      },
+      {
+        "cargo_kg_per_unit": 60.0,
+        "spmt_dual_total_cargo_kg": 120.0,
+        "floor_bump_mm": 3.0,
+        "rigid_mount": {
+          "wheel_loads_N": [
+            327.6,
+            75.8,
+            75.8,
+            327.6
+          ],
+          "max_wheel_load_N": 327.6,
+          "min_wheel_load_N": 75.8,
+          "load_imbalance_pct": 124.9,
+          "magnet_bending_Nm": 5.04,
+          "magnet_peel_N": 251.9,
+          "magnet_safe": false
+        },
+        "elastomer_5mm_mount": {
+          "wheel_loads_N": [
+            223.7,
+            179.7,
+            179.7,
+            223.7
+          ],
+          "max_wheel_load_N": 223.7,
+          "min_wheel_load_N": 179.7,
+          "load_imbalance_pct": 21.8,
+          "magnet_bending_Nm": 0.88,
+          "magnet_peel_N": 44.0,
+          "magnet_safe": true
+        },
+        "petg_shoulder_stress_MPa": 0.026,
+        "petg_yield_MPa": 45.0,
+        "sf_slide_pu_2ms2": 3.68,
+        "sf_slide_bare_dome_2ms2": 0.88,
+        "sf_tip_2ms2": 1.19,
+        "skid_motor_torque_Nm": 1.87,
+        "motor_torque_margin": 0.96
+      },
+      {
+        "cargo_kg_per_unit": 60.0,
+        "spmt_dual_total_cargo_kg": 120.0,
+        "floor_bump_mm": 5.0,
+        "rigid_mount": {
+          "wheel_loads_N": [
+            403.4,
+            0.0,
+            0.0,
+            403.4
+          ],
+          "max_wheel_load_N": 403.4,
+          "min_wheel_load_N": 0.0,
+          "load_imbalance_pct": 200.0,
+          "magnet_bending_Nm": 8.07,
+          "magnet_peel_N": 403.4,
+          "magnet_safe": false
+        },
+        "elastomer_5mm_mount": {
+          "wheel_loads_N": [
+            238.3,
+            165.1,
+            165.1,
+            238.3
+          ],
+          "max_wheel_load_N": 238.3,
+          "min_wheel_load_N": 165.1,
+          "load_imbalance_pct": 36.3,
+          "magnet_bending_Nm": 1.47,
+          "magnet_peel_N": 73.3,
+          "magnet_safe": true
+        },
+        "petg_shoulder_stress_MPa": 0.027,
+        "petg_yield_MPa": 45.0,
+        "sf_slide_pu_2ms2": 3.68,
+        "sf_slide_bare_dome_2ms2": 0.88,
+        "sf_tip_2ms2": 1.19,
+        "skid_motor_torque_Nm": 1.87,
+        "motor_torque_margin": 0.96
+      }
+    ]
+  }
+}

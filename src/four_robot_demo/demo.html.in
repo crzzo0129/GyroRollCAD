@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GyroRoll R1B · 4 机黄金最小集与连续协同 10 场景 3D 演示</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0e151d;--panel:#14202c;--card:#1a2938;--line:#2b3e50;
+  --ink:#ebf3f7;--muted:#9ab0c4;--accent:#f4b46e;--teal:#68e0c9;--blue:#67b7ff;--warn:#ff7b6b;--ok:#6de39b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+.app{display:grid;grid-template-rows:50px minmax(680px,1fr)}
+header{display:flex;align-items:center;gap:12px;padding:0 16px;background:#101a25;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:15px;font-weight:650;white-space:nowrap}
+header h1 span{color:var(--accent);font-weight:500;margin-left:8px;font-size:12.5px}
+header .meta{margin-left:auto;display:flex;gap:8px;align-items:center}
+header a{color:var(--ink);text-decoration:none;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:#182635;font-size:12px}
+header a:hover{border-color:#6991b0;background:#223447}
+
+.workspace{display:grid;grid-template-columns:270px minmax(0,1fr) 305px;min-height:680px}
+nav.sidebar{background:var(--panel);border-right:1px solid var(--line);padding:11px 10px;overflow-y:auto;display:flex;flex-direction:column;gap:11px}
+.group-title{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted);padding:0 5px;margin:2px 0 4px}
+.scenario-list{display:flex;flex-direction:column;gap:5px}
+.scenario-btn{
+  text-align:left;width:100%;padding:7px 9px;border-radius:8px;border:1px solid transparent;
+  background:#182634;color:var(--ink);cursor:pointer;font:inherit;transition:all .14s ease;
+}
+.scenario-btn:hover{background:#203244;border-color:#3a5268}
+.scenario-btn.active{background:linear-gradient(135deg,#21394f,#1a2d40);border-color:var(--accent)}
+.scenario-btn .s-top{display:flex;align-items:center;justify-content:space-between;gap:5px;font-weight:600;font-size:12.5px}
+.scenario-btn .s-tag{font-size:10px;padding:1px 6px;border-radius:99px;background:#101a24;color:var(--teal);border:1px solid #2b4456;white-space:nowrap}
+.scenario-btn.active .s-tag{background:rgba(244,180,110,.16);color:var(--accent);border-color:rgba(244,180,110,.45)}
+.scenario-btn .s-desc{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.32}
+
+.stage{position:relative;overflow:hidden;background:#0f1822}
+#view{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#view:active{cursor:grabbing}
+.hud-top{position:absolute;top:11px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.hud-top>*{pointer-events:auto}
+.btn{font:inherit;font-size:12px;color:var(--ink);padding:5px 9px;border-radius:6px;border:1px solid var(--line);background:rgba(20,32,44,.9);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#6991b0;background:#24384c}
+.btn[aria-pressed=true],.btn.primary{border-color:var(--accent);color:#ffe4c4;background:rgba(52,41,28,.92)}
+
+.phase-pill{
+  position:absolute;top:50px;left:12px;
+  background:rgba(16,32,46,.92);border:1px solid var(--teal);color:var(--teal);
+  padding:4px 11px;border-radius:99px;font-size:12px;font-weight:600;pointer-events:none;
+}
+.hud-badge{
+  position:absolute;bottom:42px;left:12px;max-width:540px;
+  background:rgba(16,25,35,.88);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:12px;pointer-events:none;
+}
+.hud-badge .b-title{font-weight:650;color:var(--accent);margin-bottom:2px}
+.hud-badge .b-body{color:#c9d8e5;line-height:1.4}
+.hud-bottom{position:absolute;bottom:9px;left:12px;right:12px;display:flex;justify-content:space-between;font-size:11px;color:var(--muted);pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:9px;background:rgba(16,25,35,.85);padding:3px 9px;border-radius:6px;border:1px solid var(--line)}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+aside.inspector{background:var(--panel);border-left:1px solid var(--line);padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.card h2{margin:0 0 8px;font-size:13px;font-weight:650;display:flex;align-items:center;justify-content:space-between}
+.pill{font-size:10.5px;padding:1px 7px;border-radius:99px;font-weight:600}
+.pill.ok{background:rgba(109,227,155,.16);color:var(--ok);border:1px solid rgba(109,227,155,.4)}
+.pill.warn{background:rgba(255,123,107,.16);color:var(--warn);border:1px solid rgba(255,123,107,.4)}
+.pill.mid{background:rgba(244,180,110,.16);color:var(--accent);border:1px solid rgba(244,180,110,.4)}
+
+.motor-bar{height:8px;background:#101a24;border-radius:99px;overflow:hidden;border:1px solid var(--line);margin:6px 0}
+.motor-fill{height:100%;background:linear-gradient(90deg,var(--ok),var(--accent));transition:width .2s ease}
+.robot-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.r-chip{background:#121e2a;border:1px solid #26394b;border-radius:7px;padding:6px 8px;font-size:11.5px}
+.r-chip .r-head{display:flex;align-items:center;justify-content:space-between;font-weight:700;margin-bottom:2px}
+.r-chip .r-state{color:var(--muted);font-size:11px}
+dl.kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:12px}
+dl.kv dt{color:var(--muted)}
+dl.kv dd{margin:0;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.ok-t{color:var(--ok)!important;font-weight:600}
+.acc-t{color:var(--accent)!important;font-weight:600}
+.warn-t{color:var(--warn)!important;font-weight:600}
+.note-list{margin:0;padding-left:16px;font-size:12px;color:#c7d6e4;line-height:1.48}
+.note-list li+li{margin-top:4px}
+
+@media(max-width:960px){
+  .app{grid-template-rows:auto auto}
+  header .meta{display:none}
+  .workspace{grid-template-columns:1fr;min-height:0}
+  nav.sidebar{border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+  .scenario-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:5px}
+  .scenario-btn .s-desc{display:none}
+  .stage{height:460px}
+  aside.inspector{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:visible}
+}
+@media(max-width:560px){aside.inspector{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>GyroRoll R1B <span>4 机“黄金最小集” · 性能四幕剧本 & 1～4 号连续协同 6 场景</span></h1>
+    <div class="meta">
+      <a href="../swarm_demo/index.html">全拓扑与货运 Demo</a>
+      <a href="../zipper_demo/index.html">16 机 Zipper 扩展</a>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <nav class="sidebar">
+      <div>
+        <div class="group-title">一、黄金最小集 · 四幕性能剧本</div>
+        <div class="scenario-list" id="list-acts"></div>
+      </div>
+      <div>
+        <div class="group-title">二、1～4 号协同合作与连续换任务（6 场景）</div>
+        <div class="scenario-list" id="list-coop"></div>
+      </div>
+    </nav>
+
+    <section class="stage">
+      <div id="view"></div>
+      <div class="hud-top">
+        <button class="btn primary" id="btn-play" aria-pressed="true">暂停</button>
+        <button class="btn" id="btn-replay">重播本幕</button>
+        <span style="width:4px"></span>
+        <button class="btn" data-view="iso" aria-pressed="true">等轴</button>
+        <button class="btn" data-view="top" aria-pressed="false">俯视</button>
+        <button class="btn" data-view="side" aria-pressed="false">侧视</button>
+        <button class="btn" id="btn-follow" aria-pressed="true">跟随</button>
+      </div>
+      <div class="phase-pill" id="phase-pill">● 演示进行中</div>
+      <div class="hud-badge">
+        <div class="b-title" id="badge-title">—</div>
+        <div class="b-body" id="badge-body">—</div>
+      </div>
+      <div class="hud-bottom">
+        <div class="legend">
+          <span><i class="dot" style="background:#56b4e9"></i>#1 号</span>
+          <span><i class="dot" style="background:#6de39b"></i>#2 号</span>
+          <span><i class="dot" style="background:#f4b46e"></i>#3 号</span>
+          <span><i class="dot" style="background:#c58af9"></i>#4 号</span>
+          <span><i class="dot" style="background:#ff944d"></i>飞轮开启</span>
+          <span><i class="dot" style="background:#ff5e5e"></i>瘫痪/沟壑</span>
+        </div>
+        <span>左键旋转 · 滚轮缩放 · 右键平移</span>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <div class="card">
+        <h2>活跃驱动器统计 <span class="pill ok" id="motor-pill">2 / 8 电机</span></h2>
+        <div class="motor-bar"><div class="motor-fill" id="motor-fill" style="width:25%"></div></div>
+        <dl class="kv">
+          <dt>活跃电机数</dt><dd id="m-motors" class="ok-t">—</dd>
+          <dt>飞轮能耗状态</dt><dd id="m-fly">—</dd>
+          <dt>当前集群构型</dt><dd id="m-topo">—</dd>
+          <dt>同时投入机器人</dt><dd id="m-used">—</dd>
+        </dl>
+      </div>
+
+      <div class="card">
+        <h2>1～4 号实时角色追踪</h2>
+        <div class="robot-grid" id="robot-chips"></div>
+      </div>
+
+      <div class="card">
+        <h2>本幕核心看点</h2>
+        <ul class="note-list" id="notes-list"></ul>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+/* THREE_BUNDLE */
+</script>
+<script>
+(() => {
+'use strict';
+
+const U = 320;
+const FACE = 160;
+const PIVOT_X = -128;
+const ARM = 32;
+const WHEEL_R = 87.5;
+const ROOF_Z = 400;
+const DEG = Math.PI / 180;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = t => { const u = clamp(t, 0, 1); return u * u * (3 - 2 * u); };
+const wrap = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+
+const ROBOT_COLORS = [0x56b4e9, 0x6de39b, 0xf4b46e, 0xc58af9]; // #1 blue, #2 green, #3 amber, #4 violet
+
+const SCENARIOS = [
+  // Group 1: 4robot场景.md (Golden Minimum 4 Acts)
+  {
+    id: 'act1_infiltrate', group: 'acts',
+    title: '第一幕：窄缝潜入', tag: '8/8 电机',
+    short: '4 台独立独轮开启飞轮，穿过普通四轮车进不去的狭窄门缝',
+    badgeTitle: '第一幕 · 潜入（4 台独立独轮 · 8/8 电机全开）',
+    badgeBody: '4 台车各自开启飞轮维持平衡，凭借极窄的单机宽度依次穿过普通四轮车无法通过的狭窄障碍通道，抵达目标货区集结。',
+    motors: '8 / 8 (全开)', motorPct: 100, fly: ['4 台飞轮全开 (高耗电)', 'warn-t'], topo: '4× 独立独轮', used: '4 台',
+    notes: [
+      '展示独轮形态不可替代的窄通道通过性（单机车身宽仅 154 mm，含磁臂 320 mm）。',
+      '代价是 4 台车共 8 个电机（4 主轮 + 4 飞轮）全部耗电工作，为下一幕“合体省 75% 电机”做对比铺垫。'
+    ]
+  },
+  {
+    id: 'act2_eco_t', group: 'acts',
+    title: '第二幕：T 型省电运货', tag: '仅 2/8 电机',
+    short: '拼成对称 T 型，4 飞轮全关，仅靠前排左右 2 轮差速拉货（省 75%）',
+    badgeTitle: '第二幕 · 省电运货（4 机对称 T 型 · 仅 2/8 活跃电机，省 75%！）',
+    badgeBody: '1/2/3 号前排刚性并排托住货箱，4 号吸在 2 号后置 Yaw 铰链上充当防倾覆尾轮（不触货）。4 个飞轮全部断电休眠，2 号与 4 号主轮自由滑行，仅靠 1、3 号 2 个轮子差速拉货无侧滑过弯！',
+    motors: '2 / 8 (省 75%！)', motorPct: 25, fly: ['0 W · 4 飞轮全休眠', 'ok-t'], topo: '对称 T 型 (1×3 + 尾1)', used: '4 台',
+    notes: [
+      '硬核指标：活跃驱动器从 8 个骤降至 2 个（省 75%），实现 0 飞轮静稳定 + 近零侧滑转向。',
+      '注意 4 号尾车顶部完全不接触货箱，随动摆角避免甩尾干涉。'
+    ]
+  },
+  {
+    id: 'act3_gap', group: 'acts',
+    title: '第三幕：闭环悬臂跨沟', tag: '2×2 刚性板',
+    short: '重组为 2×2 闭环锁死铰链，以刚性平板悬臂直跨宽沟壑',
+    badgeTitle: '第三幕 · 闭环跨沟（2×2 闭环自锁 · 4/8 接地轮接力）',
+    badgeBody: '遇到单机绝对无法通过的宽沟壑（220 mm 宽深沟）：四机锁死为 2×2 闭环刚性平板，前排悬空时由后排支撑直推，前排着陆后拉动后排过沟，全程 0 飞轮稳态通过！',
+    motors: '4 / 8 (接地轮接力)', motorPct: 50, fly: ['0 W · 4 飞轮全休眠', 'ok-t'], topo: '2×2 闭环刚性平板', used: '4 台',
+    notes: [
+      '几何闭环自动锁死后置 Yaw 铰链，四轮对称抗扭极强，绝不会像单链跨沟那样侧翻。',
+      '过沟后再解开恢复 T 型即可继续零侧滑转弯。'
+    ]
+  },
+  {
+    id: 'act4_rescue', group: 'acts',
+    title: '第四幕：残缺自救 (3健+1残)', tag: '容错扛走',
+    short: '4 号断电瘫痪，其余 3 台靠拢吸合将其拼入 T 型尾轮扛走',
+    badgeTitle: '第四幕 · 残缺自救（3 健 + 1 残 · 2~3/8 电机）',
+    badgeBody: '模拟 4 号车飞轮与主轮彻底断电瘫痪（红灯闪烁，单机必倒）。1、2、3 号组成前排靠拢，2 号后置 Yaw 磁头直接吸住瘫痪的 4 号，将其变成被动尾轮“扛”走继续完成任务！',
+    motors: '2 / 8 (仅 1、3 号驱动)', motorPct: 25, fly: ['0 W · 瘫痪机无需平衡', 'ok-t'], topo: '3 健 + 1 残 (T 型拖拽)', used: '4 台',
+    notes: [
+      '彻底克服独轮机器人“一断电就倒地瘫痪”的固有脆弱性。',
+      '瘫痪单机切入自由滚转后，反而正好充当 T 型构型里原本就不需要驱动的被动防倾覆尾轮！'
+    ]
+  },
+
+  // Group 2: ChatGPT 6 Cooperative & Reconfiguration Scenarios (1, 2, 3, 4, 6, 8)
+  {
+    id: 'sc1_single', group: 'coop',
+    title: '场景 1：单机小件配送', tag: '1 台 (#1)',
+    short: '1 号携带小箱穿过窄通道到达工位，保留外伸接口展示净宽',
+    badgeTitle: '场景 1 · 单机小件配送（仅 1 号 · 独立作业）',
+    badgeBody: '1 号机器人顶载小料箱独立穿过窄通道抵达工位。保留机身两侧外伸四向磁吸接口，直观验证单机独立工作能力与实际通行宽度。',
+    motors: '2 / 2 (#1 全开)', motorPct: 100, fly: ['1 台飞轮工作', 'acc-t'], topo: '单机独立', used: '1 台 (#1)',
+    notes: [
+      '验证单机在未连接状态下具备完整的窄道独立配送能力。',
+      '两侧磁臂外伸至 ±160 mm（总宽 320 mm），通道净宽清晰可见。'
+    ]
+  },
+  {
+    id: 'sc2_pair', group: 'coop',
+    title: '场景 2：双机滑入锁止共运', tag: '2 台 (#1+#2)',
+    short: '1 号就位 → 2 号侧后滑入锁止 → 共运宽箱差速转弯 → 卸货退出',
+    badgeTitle: '场景 2 · 双机共同搬运（#1 + #2 · 完整对接/转弯/解锁）',
+    badgeBody: '1 号在装货位就位，2 号从侧后方沿行驶方向滑入并锁止左右刚性接口；两台共同承运宽箱并差速过弯（0 飞轮、0 侧滑）；工位接货后两台解锁退出。',
+    motors: '2 / 4 (0 飞轮)', motorPct: 50, fly: ['合体后 0 W 休眠', 'ok-t'], topo: '1×2 左右刚性并排', used: '2 台 (#1+#2)',
+    notes: [
+      '完整展示一次左右刚性接口的“对接锁止 → 差速共运 → 卸货解锁”动作闭环。',
+      '合体后两台飞轮即可停机，共轴双轮纯差速过弯无侧滑。'
+    ]
+  },
+  {
+    id: 'sc3_swap', group: 'coop',
+    title: '场景 3：三机角色互换', tag: '3 台 (#1~#3)',
+    short: '第一单 1+2 运主体、3 运配件；第二单 2+3 运主体、1 运配件',
+    badgeTitle: '场景 3 · 三机角色互换（重点追踪 #3 号从单机变为组合成员）',
+    badgeBody: '第一单由 1+2 结对运大主体、3 号单机送小配件；交付后 1 号退出改为单机送配件，3 号滑入与 2 号结对运第二单主体——同一台同构机器人自由切换角色！',
+    motors: '4 / 6 (双机0飞轮)', motorPct: 66, fly: ['仅单机开飞轮', 'acc-t'], topo: '(1×2) + 1 动态互换', used: '3 台 (#1~#3)',
+    notes: [
+      '全程编号固定，重点追踪橙色 #3 号：先独立配送配件，随后立刻加入双机组承运主体。',
+      '证明全员同构设计无需区分“主车/从车”，任意两台均可随时配对。'
+    ]
+  },
+  {
+    id: 'sc4_rigid4', group: 'coop',
+    title: '场景 4：四机共运跨排长板', tag: '4 台 (对比6)',
+    short: '1+2 前排、3+4 后排共托一块跨排刚性长板过弯（透明货架）',
+    badgeTitle: '场景 4 · 四机共运一件刚性大货物（1+2 前排 + 3+4 后排 · 与场景 6 对比）',
+    badgeBody: '1+2 与 3+4 组成前后两排，共同托住一块跨两排刚性长板过弯。顶部超薄平面推力转盘吸收前后排相对转角，0 飞轮全静稳定、0% 侧滑顺滑过弯！',
+    motors: '4 / 8 (0 飞轮)', motorPct: 50, fly: ['0 W · 4 飞轮全休眠', 'ok-t'], topo: '双 1×2 SPMT 跨排共载', used: '4 台 (#1~#4)',
+    notes: [
+      '建议与「场景 6」连着对比观看：同样的 1~4 号、同样的前后两排开场，只因装了一块跨排刚性长板，两排协同走双弧线共运。',
+      '透明货板下可清晰看到前后旋转托盘如何吸收夹角变化。'
+    ]
+  },
+  {
+    id: 'sc6_split', group: 'coop',
+    title: '场景 6：四机两节车列分流', tag: '4 台 (岔口解钩)',
+    short: '同样前后两排各载一箱走主道，岔口解开前后连接各走各路',
+    badgeTitle: '场景 6 · 四机两节车列分流（与场景 4 同构型开场 → 岔口解钩分流）',
+    badgeBody: '与场景 4 完全相同的前后两排编队（1+2 前节、3+4 后节），但改为每节各载一个独立料箱。行至分岔口短暂减速解开前后连接，前节直行、后节转向驶入支路！',
+    motors: '4 / 8 (0 飞轮)', motorPct: 50, fly: ['0 W · 各自保留 1×2', 'ok-t'], topo: '两节 1×2 车列 → 分流', used: '4 台 (#1~#4)',
+    notes: [
+      '只解开前后连接，两节各自保留左右刚接，分开后每节依然是独立差速单元。',
+      '与场景 4 对比，一眼说明“货物是否跨排”决定了四台车何时共载、何时分流。'
+    ]
+  },
+  {
+    id: 'sc8_continuous', group: 'coop',
+    title: '场景 8：四机一镜到底换任务', tag: '收尾全景',
+    short: '全员送小件 → 1+2 结对运宽箱 → 3+4 结对汇合四机运大板 → 拆分',
+    badgeTitle: '场景 8 · 四机连续换任务（一镜到底全景追踪 #1~#4）',
+    badgeBody: '同一班次内：四台先独立分送小件；收到宽箱订单后 1+2 结对、3/4 继续分送；交付后 3+4 也结对并与 1+2 汇合共运跨排大板；工位接货后四台再次拆分！',
+    motors: '动态 4~8 / 8', motorPct: 60, fly: ['按任务动态启停', 'ok-t'], topo: '4×1 → 1×2+2 → 四机 → 拆分', used: '4 台 (#1~#4)',
+    notes: [
+      '每次构型重组都发生在上一票货物被工位承接之后，逻辑严密。',
+      '追踪橙色 #3 号：从单机送小件 → 继续单机配送 → 与 #4 结对 → 汇合四机共运大板，完整回答“为什么值得自动重组”。'
+    ]
+  }
+];
+
+// ============================================================================
+// Three.js Setup (Z-up, mm)
+// ============================================================================
+const host = document.getElementById('view');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#101923');
+scene.fog = new THREE.Fog('#101923', 4800, 14000);
+
+const camera = new THREE.PerspectiveCamera(38, 1, 20, 18000);
+camera.up.set(0, 0, 1);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+host.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xdceeff, 0x2a3b4c, 1.4));
+const sun = new THREE.DirectionalLight(0xfff6e8, 1.5);
+sun.position.set(1400, -1800, 2600);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+const sd = 2600;
+sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd;
+sun.shadow.camera.top = sd; sun.shadow.camera.bottom = -sd;
+scene.add(sun);
+
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(18000, 18000),
+  new THREE.MeshStandardMaterial({ color: 0x131f2b, roughness: 0.92 })
+);
+ground.receiveShadow = true;
+scene.add(ground);
+
+const grid = new THREE.GridHelper(12000, 60, 0x385066, 0x1c2c3c);
+grid.rotation.x = Math.PI / 2; grid.position.z = 0.8;
+scene.add(grid);
+
+const propGroup = new THREE.Group();
+const cargoGroup = new THREE.Group();
+scene.add(propGroup, cargoGroup);
+
+// Shared materials
+const M = {
+  tire: new THREE.MeshStandardMaterial({ color: 0x20272f, roughness: 0.85 }),
+  hub: new THREE.MeshStandardMaterial({ color: 0x8ea3b5, roughness: 0.35, metalness: 0.65 }),
+  frame: new THREE.MeshStandardMaterial({ color: 0x2e4152, roughness: 0.6, metalness: 0.3 }),
+  body: new THREE.MeshStandardMaterial({ color: 0x4f7d91, roughness: 0.55, metalness: 0.15 }),
+  arm: new THREE.MeshStandardMaterial({ color: 0x3d5b70, roughness: 0.55, metalness: 0.35 }),
+  yawArm: new THREE.MeshStandardMaterial({ color: 0xd9934c, roughness: 0.45, metalness: 0.35 }),
+  flyIdle: new THREE.MeshStandardMaterial({ color: 0x526575, roughness: 0.45, metalness: 0.6 }),
+  flyOn: new THREE.MeshStandardMaterial({ color: 0xff944d, emissive: 0x7a3200, roughness: 0.35 }),
+  dead: new THREE.MeshStandardMaterial({ color: 0xff4d4d, emissive: 0x660000, roughness: 0.5 }),
+  cargo: new THREE.MeshStandardMaterial({ color: 0xd69b5c, transparent: true, opacity: 0.36, depthWrite: false }),
+  cargoSolid: new THREE.MeshStandardMaterial({ color: 0xc98f54, roughness: 0.72 }),
+  cargoEdge: new THREE.LineBasicMaterial({ color: 0xffe2be, transparent: true, opacity: 0.8 }),
+  turntable: new THREE.MeshStandardMaterial({ color: 0x5aaef2, roughness: 0.4, metalness: 0.45 }),
+  wall: new THREE.MeshStandardMaterial({ color: 0x354b5e, roughness: 0.8 }),
+  gapPit: new THREE.MeshStandardMaterial({ color: 0x070a0f, roughness: 1.0 }),
+  gapRim: new THREE.MeshStandardMaterial({ color: 0xd96b52, roughness: 0.7 }),
+  station: new THREE.MeshStandardMaterial({ color: 0x253e52, roughness: 0.75 })
+};
+
+// Create numbered badge canvas texture (#1..#4) on top of flat deck
+function makeBadgeTexture(num, hexColor) {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#182836';
+  ctx.fillRect(0, 0, 128, 128);
+  ctx.strokeStyle = '#' + hexColor.toString(16).padStart(6, '0');
+  ctx.lineWidth = 10;
+  ctx.strokeRect(8, 8, 112, 112);
+  ctx.fillStyle = '#' + hexColor.toString(16).padStart(6, '0');
+  ctx.font = 'bold 74px Segoe UI, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(String(num), 64, 68);
+  return new THREE.CanvasTexture(c);
+}
+
+// Create the 4 persistent isomorphic flat-top robots (#1..#4)
+const GEO_TIRE = new THREE.TorusGeometry(62.5, 25, 16, 28);
+const GEO_HUB = new THREE.CylinderGeometry(64, 64, 48, 20);
+const GEO_FLY = new THREE.TorusGeometry(42, 5.5, 8, 18);
+
+function createRobot(idx) {
+  const root = new THREE.Group();
+  const wheelG = new THREE.Group();
+  wheelG.position.z = WHEEL_R;
+  const tire = new THREE.Mesh(GEO_TIRE, M.tire);
+  tire.rotation.x = Math.PI / 2; tire.castShadow = true;
+  const hub = new THREE.Mesh(GEO_HUB, M.hub);
+  const spoke = new THREE.Mesh(new THREE.BoxGeometry(116, 52, 9), M.frame);
+  wheelG.add(tire, hub, spoke);
+  root.add(wheelG);
+
+  const flys = [];
+  for (const s of [-1, 1]) {
+    const fw = new THREE.Mesh(GEO_FLY, M.flyIdle);
+    fw.rotation.y = Math.PI / 2;
+    fw.position.set(0, s * 56, 205);
+    root.add(fw);
+    flys.push(fw);
+  }
+
+  const lower = new THREE.Mesh(new THREE.BoxGeometry(176, 148, 130), M.frame);
+  lower.position.z = 220; lower.castShadow = true;
+  const upper = new THREE.Mesh(new THREE.BoxGeometry(180, 154, 92), M.body);
+  upper.position.z = 354; upper.castShadow = true;
+
+  // Flat-top numbered ID plate (#1..#4) inside quick-mount recess
+  const badge = new THREE.Mesh(
+    new THREE.PlaneGeometry(132, 110),
+    new THREE.MeshBasicMaterial({ map: makeBadgeTexture(idx + 1, ROBOT_COLORS[idx]) })
+  );
+  badge.position.z = ROOF_Z + 1.2;
+  // Front LED strip (+X)
+  const ledMat = new THREE.MeshBasicMaterial({ color: ROBOT_COLORS[idx] });
+  const led = new THREE.Mesh(new THREE.BoxGeometry(5, 64, 9), ledMat);
+  led.position.set(92, 0, 390);
+
+  // 4-way magnetic arms (front/left/right rigid + rear yaw pivot)
+  const armF = new THREE.Mesh(new THREE.BoxGeometry(70, 24, 20), M.arm);
+  armF.position.set(125, 0, 295);
+  const armY = new THREE.Mesh(new THREE.BoxGeometry(24, 320, 20), M.arm);
+  armY.position.set(0, 0, 295);
+  const rearB = new THREE.Mesh(new THREE.BoxGeometry(40, 26, 20), M.arm);
+  rearB.position.set(-108, 0, 295);
+  const yawPivot = new THREE.Group();
+  yawPivot.position.set(PIVOT_X, 0, 295);
+  const rearS = new THREE.Mesh(new THREE.BoxGeometry(34, 22, 18), M.yawArm);
+  rearS.position.set(-17, 0, 0);
+  yawPivot.add(rearS);
+
+  root.add(lower, upper, badge, led, armF, armY, rearB, yawPivot);
+  scene.add(root);
+
+  return {
+    id: idx + 1, root, wheelG, flys, yawPivot, led, ledMat,
+    wheelAngle: 0, flyAngle: idx,
+    set(x, y, psi, yawRad, vRoll, dt, flyOn, isDead, visible = true) {
+      root.visible = visible;
+      root.position.set(x, y, 0);
+      root.rotation.z = psi;
+      yawPivot.rotation.z = yawRad || 0;
+      this.wheelAngle += (vRoll * dt) / WHEEL_R;
+      wheelG.rotation.y = this.wheelAngle;
+      for (const fw of flys) {
+        fw.material = isDead ? M.dead : (flyOn ? M.flyOn : M.flyIdle);
+        if (flyOn && !isDead) fw.rotation.x += 0.35;
+      }
+      ledMat.color.setHex(isDead ? 0xff4444 : ROBOT_COLORS[idx]);
+    }
+  };
+}
+
+const R = [0, 1, 2, 3].map(createRobot);
+
+// Helper builders
+function clearGroup(g) {
+  while (g.children.length) {
+    const c = g.children.pop();
+    if (c.geometry) c.geometry.dispose();
+  }
+}
+function makeBox(w, d, h, trans = true) {
+  const g = new THREE.Group();
+  const geo = new THREE.BoxGeometry(w, d, h);
+  const m = new THREE.Mesh(geo, trans ? M.cargo : M.cargoSolid);
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), M.cargoEdge);
+  g.add(m, e);
+  return g;
+}
+function makeTurntable() {
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(85, 85, 18, 24), M.turntable);
+  c.rotation.x = Math.PI / 2;
+  return c;
+}
+function addWall(x, y, w, d, h = 420) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, d, h), M.wall);
+  m.position.set(x, y, h / 2); m.castShadow = true;
+  propGroup.add(m);
+}
+function addStation(x, y, w = 420, d = 420) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, d, 12), M.station);
+  m.position.set(x, y, 6);
+  propGroup.add(m);
+}
+
+// ============================================================================
+// Scenario Loading & Animation
+// ============================================================================
+let current = null;
+let playing = true;
+let follow = true;
+let t = 0;
+let focusTarget = new THREE.Vector3(0, 0, 260);
+let cargoObjs = [];
+
+function loadScenario(id) {
+  current = SCENARIOS.find(s => s.id === id) || SCENARIOS[0];
+  t = 0;
+  clearGroup(propGroup);
+  clearGroup(cargoGroup);
+  cargoObjs = [];
+
+  if (id === 'act1_infiltrate') {
+    // Narrow doorway (gap 440 mm wide — 4-wheel cart can't enter, single 320 mm GyroRolls weave through!)
+    addWall(0, 560, 120, 680);
+    addWall(0, -560, 120, 680);
+    const goalBox = makeBox(460, 680, 220, true);
+    goalBox.position.set(1100, 0, 110);
+    propGroup.add(goalBox);
+  } else if (id === 'act2_eco_t') {
+    const crate = makeBox(300, 880, 210, true);
+    cargoGroup.add(crate); cargoObjs.push(crate);
+  } else if (id === 'act3_gap') {
+    // Wide 220 mm trench across X = 0!
+    const pit = new THREE.Mesh(new THREE.BoxGeometry(220, 2400, 14), M.gapPit);
+    pit.position.set(0, 0, 2);
+    const rim1 = new THREE.Mesh(new THREE.BoxGeometry(22, 2400, 18), M.gapRim); rim1.position.set(-115, 0, 4);
+    const rim2 = new THREE.Mesh(new THREE.BoxGeometry(22, 2400, 18), M.gapRim); rim2.position.set(115, 0, 4);
+    propGroup.add(pit, rim1, rim2);
+    const crate = makeBox(520, 520, 190, true);
+    cargoGroup.add(crate); cargoObjs.push(crate);
+  } else if (id === 'act4_rescue') {
+    const crate = makeBox(280, 820, 180, true);
+    cargoGroup.add(crate); cargoObjs.push(crate);
+  } else if (id === 'sc1_single') {
+    addWall(0, 420, 1600, 140);
+    addWall(0, -420, 1600, 140);
+    addStation(1050, 0, 340, 340);
+    const small = makeBox(160, 140, 120, false);
+    cargoGroup.add(small); cargoObjs.push(small);
+  } else if (id === 'sc2_pair') {
+    addStation(-650, 0, 380, 520);
+    addStation(950, 420, 440, 560);
+    const wide = makeBox(260, 540, 180, true);
+    cargoGroup.add(wide); cargoObjs.push(wide);
+  } else if (id === 'sc3_swap') {
+    addStation(900, 320, 420, 540);
+    addStation(900, -420, 320, 320);
+    const mainBox = makeBox(260, 520, 180, true);
+    const accBox = makeBox(150, 140, 110, false);
+    cargoGroup.add(mainBox, accBox); cargoObjs.push(mainBox, accBox);
+  } else if (id === 'sc4_rigid4') {
+    const longBoard = makeBox(1450, 520, 160, true);
+    const tt1 = makeTurntable(), tt2 = makeTurntable();
+    cargoGroup.add(longBoard, tt1, tt2);
+    cargoObjs.push(longBoard, tt1, tt2);
+  } else if (id === 'sc6_split') {
+    // Y-junction guide lines on ground
+    const b1 = makeBox(260, 500, 170, true);
+    const b2 = makeBox(260, 500, 170, true);
+    cargoGroup.add(b1, b2); cargoObjs.push(b1, b2);
+    addStation(1250, 0, 360, 520);
+    addStation(920, -820, 360, 520);
+  } else if (id === 'sc8_continuous') {
+    addStation(950, 620, 360, 360);
+    addStation(950, -620, 360, 360);
+    addStation(1200, 0, 500, 660);
+    const s1 = makeBox(150, 130, 100, false);
+    const wide = makeBox(260, 520, 170, true);
+    const big = makeBox(1180, 520, 170, true);
+    cargoGroup.add(s1, wide, big); cargoObjs.push(s1, wide, big);
+  }
+
+  renderSidebarActive();
+  updateStaticUI();
+  step(0);
+}
+
+function setChips(states) {
+  const box = document.getElementById('robot-chips');
+  box.innerHTML = states.map((st, i) => `
+    <div class="r-chip">
+      <div class="r-head"><span style="color:#${ROBOT_COLORS[i].toString(16).padStart(6,'0')}">#${i + 1} 号</span><span style="font-size:10px;color:${st.col || '#9ab0c4'}">${st.badge}</span></div>
+      <div class="r-state">${st.text}</div>
+    </div>
+  `).join('');
+}
+
+function step(dt) {
+  if (playing) t += dt;
+  const id = current.id;
+  let phase = '';
+
+  // ------------------------------------------------------------------
+  // ACT 1: Narrow gap infiltration (4 independent robots, 8/8 motors)
+  // ------------------------------------------------------------------
+  if (id === 'act1_infiltrate') {
+    const cyc = (t % 12) / 12;
+    const baseX = lerp(-1300, 950, cyc);
+    for (let i = 0; i < 4; i++) {
+      const x = baseX - i * 330;
+      const spreadY = (i - 1.5) * 280;
+      // Funnel smoothly through X=0 narrow doorway
+      const funnel = 1 - Math.exp(-Math.pow(x / 460, 2));
+      const y = spreadY * funnel;
+      const dy = spreadY * (2 * x / (460 * 460)) * Math.exp(-Math.pow(x / 460, 2));
+      const psi = Math.atan2(dy, 1);
+      R[i].set(x, y, psi, 0, playing ? 190 : 0, dt, true, false, true);
+    }
+    phase = '第一幕：4 台独立独轮开飞轮纵队穿过窄门缝（活跃电机 8/8）';
+    focusTarget.set(clamp(baseX - 400, -700, 600), 0, 240);
+    setChips([0,1,2,3].map(() => ({ badge: '2/2 电机', col: '#f4b46e', text: '独立独轮 + 飞轮开' })));
+  }
+
+  // ------------------------------------------------------------------
+  // ACT 2: Symmetric T-type eco haul (ONLY 2/8 motors active, -75%!)
+  // ------------------------------------------------------------------
+  else if (id === 'act2_eco_t') {
+    const ang = 0.55 * Math.sin(t * 0.55);
+    const rad = 1250;
+    const cx = rad * Math.sin(t * 0.28);
+    const cy = 420 * Math.sin(t * 0.56);
+    const psi = Math.atan2(420 * 0.56 * Math.cos(t * 0.56), rad * 0.28 * Math.cos(t * 0.28));
+    const tailYaw = clamp(-ang * 0.55, -28 * DEG, 28 * DEG);
+    const ys = [U, 0, -U];
+    for (let i = 0; i < 3; i++) {
+      const rx = cx - ys[i] * Math.sin(psi), ry = cy + ys[i] * Math.cos(psi);
+      R[i].set(rx, ry, psi, i === 1 ? tailYaw : 0, playing ? 220 : 0, dt, false, false, true);
+    }
+    const pX = cx + PIVOT_X * Math.cos(psi), pY = cy + PIVOT_X * Math.sin(psi);
+    const tPsi = psi + tailYaw;
+    R[3].set(pX - (ARM + FACE) * Math.cos(tPsi), pY - (ARM + FACE) * Math.sin(tPsi), tPsi, 0, playing ? 220 : 0, dt, false, false, true);
+    cargoObjs[0].position.set(cx, cy, ROOF_Z + 110);
+    cargoObjs[0].rotation.z = psi;
+    phase = '第二幕：对称 T 型巡航 — 仅 #1/#3 轮驱动，4 飞轮全关（省 75% 电机！）';
+    focusTarget.set(cx, cy, 260);
+    setChips([
+      { badge: '主驱 1/2', col: '#6de39b', text: '左翼主动差速驱动' },
+      { badge: '0 驱动', col: '#68e0c9', text: '中脊承重 · 轮自由滑行' },
+      { badge: '主驱 1/2', col: '#6de39b', text: '右翼主动差速驱动' },
+      { badge: '0 驱动', col: '#68e0c9', text: '防倾覆尾轮 · 不触货' }
+    ]);
+  }
+
+  // ------------------------------------------------------------------
+  // ACT 3: 2x2 Closed-Loop Cantilever Trench Crossing
+  // ------------------------------------------------------------------
+  else if (id === 'act3_gap') {
+    const cyc = (t % 10) / 10;
+    const cx = lerp(-900, 900, cyc);
+    const coords = [[160, 160], [160, -160], [-160, 160], [-160, -160]];
+    const frontOver = Math.abs(cx + 160) < 110;
+    const rearOver = Math.abs(cx - 160) < 110;
+    for (let i = 0; i < 4; i++) {
+      R[i].set(cx + coords[i][0], coords[i][1], 0, 0, playing ? 180 : 0, dt, false, false, true);
+    }
+    cargoObjs[0].position.set(cx, 0, ROOF_Z + 100);
+    phase = frontOver ? '第三幕：前排悬空过沟！后排接地直推（2×2 闭环刚性悬臂）'
+      : (rearOver ? '第三幕：前排着陆拉动后排过沟！（接地轮接力）' : '第三幕：2×2 闭环自锁刚性平板平稳驶近/通过沟壑');
+    focusTarget.set(cx, 0, 260);
+    setChips([
+      { badge: frontOver ? '悬空' : '接地驱', col: frontOver ? '#f4b46e' : '#6de39b', text: '前左闭环锁死' },
+      { badge: frontOver ? '悬空' : '接地驱', col: frontOver ? '#f4b46e' : '#6de39b', text: '前右闭环锁死' },
+      { badge: rearOver ? '悬空' : '接地驱', col: rearOver ? '#f4b46e' : '#6de39b', text: '后左闭环锁死' },
+      { badge: rearOver ? '悬空' : '接地驱', col: rearOver ? '#f4b46e' : '#6de39b', text: '后右闭环锁死' }
+    ]);
+  }
+
+  // ------------------------------------------------------------------
+  // ACT 4: 3 Healthy + 1 Disabled Self-Rescue
+  // ------------------------------------------------------------------
+  else if (id === 'act4_rescue') {
+    const cyc = t % 12;
+    let cx, d4x, docked = false;
+    if (cyc < 4.5) {
+      const u = smooth(cyc / 4.5);
+      cx = lerp(-600, 320, u);
+      d4x = 0;
+      phase = '第四幕 · 阶段 1：#4 号断电瘫痪（红灯），#1~#3 组成前排靠拢对接';
+    } else {
+      const u = smooth((cyc - 4.5) / 7.5);
+      cx = lerp(320, 1250, u);
+      d4x = cx - U;
+      docked = true;
+      phase = '第四幕 · 阶段 2：#2 后磁头吸合瘫痪 #4 变为被动尾轮，直接扛走运货！';
+    }
+    const ys = [U, 0, -U];
+    for (let i = 0; i < 3; i++) R[i].set(cx, ys[i], 0, 0, playing ? 160 : 0, dt, false, false, true);
+    R[3].set(d4x, 0, 0, 0, docked && playing ? 160 : 0, dt, false, true, true);
+    cargoObjs[0].position.set(cx, 0, ROOF_Z + 95);
+    focusTarget.set((cx + d4x) * 0.5, 0, 260);
+    setChips([
+      { badge: '主驱', col: '#6de39b', text: '左翼牵引' },
+      { badge: '吸合桥', col: '#68e0c9', text: '后磁头挂接 #4' },
+      { badge: '主驱', col: '#6de39b', text: '右翼牵引' },
+      { badge: '断电瘫痪', col: '#ff7b6b', text: docked ? '已被吸合扛走' : '原地断电待救援' }
+    ]);
+  }
+
+  // ------------------------------------------------------------------
+  // SCENE 1: Single robot small parcel narrow corridor
+  // ------------------------------------------------------------------
+  else if (id === 'sc1_single') {
+    const u = (t % 9) / 9;
+    const x = lerp(-950, 950, u);
+    R[0].set(x, 0, 0, 0, playing ? 210 : 0, dt, true, false, true);
+    for (let i = 1; i < 4; i++) R[i].set(0, -2000, 0, 0, 0, 0, false, false, false);
+    cargoObjs[0].position.set(x, 0, ROOF_Z + 62);
+    phase = '场景 1：#1 号独立携带小箱穿过窄通道抵达工位（保留四向磁臂展示净宽）';
+    focusTarget.set(x, 0, 240);
+    setChips([
+      { badge: '独立配送', col: '#56b4e9', text: '顶载小箱 · 飞轮开' },
+      { badge: '待命', col: '#667b8e', text: '未投入' },
+      { badge: '待命', col: '#667b8e', text: '未投入' },
+      { badge: '待命', col: '#667b8e', text: '未投入' }
+    ]);
+  }
+
+  // ------------------------------------------------------------------
+  // SCENE 2: 2-robot slide-in dock -> carry wide box -> turn -> undock
+  // ------------------------------------------------------------------
+  else if (id === 'sc2_pair') {
+    const c = t % 14;
+    let r1x = -650, r1y = 160, r1p = 0;
+    let r2x = -1100, r2y = -160, r2p = 0;
+    let bx = -650, by = 0, bp = 0, fly = true;
+    if (c < 3.5) {
+      const u = smooth(c / 3.5);
+      r2x = lerp(-1150, -650, u);
+      phase = '场景 2 · 1/3：#1 就位，#2 从侧后方沿行驶方向滑入并锁止左右接口';
+    } else if (c < 10.5) {
+      const u = smooth((c - 3.5) / 7.0);
+      fly = false;
+      const cx = lerp(-650, 950, u);
+      const cy = 420 * smooth(u);
+      const psi = Math.atan2(420 * 1.1 * Math.sin(u * Math.PI), 1600);
+      r1x = cx - 160 * Math.sin(psi); r1y = cy + 160 * Math.cos(psi); r1p = psi;
+      r2x = cx + 160 * Math.sin(psi); r2y = cy - 160 * Math.cos(psi); r2p = psi;
+      bx = cx; by = cy; bp = psi;
+      phase = '场景 2 · 2/3：双机锁止共运宽箱差速过弯（0 飞轮 · 0% 侧滑）';
+    } else {
+      const u = smooth((c - 10.5) / 3.5);
+      bx = 950; by = 420; bp = 0;
+      r1x = 950 - u * 260; r1y = 420 + 160 + u * 160;
+      r2x = 950 - u * 260; r2y = 420 - 160 - u * 160;
+      phase = '场景 2 · 3/3：工位承接宽箱后，#1、#2 解锁并向两侧退出';
+    }
+    R[0].set(r1x, r1y, r1p, 0, playing ? 180 : 0, dt, fly, false, true);
+    R[1].set(r2x, r2y, r2p, 0, playing ? 180 : 0, dt, fly, false, true);
+    R[2].set(0, -2000, 0, 0, 0, 0, false, false, false);
+    R[3].set(0, -2000, 0, 0, 0, 0, false, false, false);
+    cargoObjs[0].position.set(bx, by, ROOF_Z + 92); cargoObjs[0].rotation.z = bp;
+    focusTarget.set((r1x + r2x) * 0.5, (r1y + r2y) * 0.5, 250);
+    setChips([
+      { badge: fly ? '单机' : '结对左', col: '#56b4e9', text: fly ? '就位/退出' : '双机共运 (0飞轮)' },
+      { badge: fly ? '滑入/退' : '结对右', col: '#6de39b', text: fly ? '侧后滑入锁止' : '双机共运 (0飞轮)' },
+      { badge: '待命', col: '#667b8e', text: '未投入' },
+      { badge: '待命', col: '#667b8e', text: '未投入' }
+    ]);
+  }
+
+  // ------------------------------------------------------------------
+  // SCENE 3: 3-robot role swap (Order 1: 1+2 main, 3 acc -> Order 2: 2+3 main, 1 acc)
+  // ------------------------------------------------------------------
+  else if (id === 'sc3_swap') {
+    const c = t % 16;
+    let p1, p2, p3, bm, ba;
+    if (c < 7.0) {
+      const u = smooth(c / 7.0);
+      const x = lerp(-850, 880, u);
+      p1 = [x, 480, 0, false]; p2 = [x, 160, 0, false]; p3 = [x, -420, 0, true];
+      bm = [x, 320]; ba = [x, -420];
+      phase = '场景 3 · 第一单：#1+#2 结对运主体，#3 单机送配件';
+      setChips([
+        { badge: '双机主体', col: '#56b4e9', text: '与 #2 结对' },
+        { badge: '双机主体', col: '#6de39b', text: '与 #1 结对' },
+        { badge: '★ 追踪 #3', col: '#f4b46e', text: '单机配送配件' },
+        { badge: '待命', col: '#667b8e', text: '未投入' }
+      ]);
+    } else if (c < 10.0) {
+      const u = smooth((c - 7.0) / 3.0);
+      p1 = [lerp(880, -850, u), lerp(480, -420, u), Math.PI, true];
+      p2 = [lerp(880, -850, u), lerp(160, 480, u), Math.PI, true];
+      p3 = [lerp(880, -850, u), lerp(-420, 160, u), Math.PI, true];
+      bm = [900, 320]; ba = [900, -420];
+      phase = '场景 3 · 角色互换：#3 驶入与 #2 结对，#1 转为单机配件配送！';
+      setChips([
+        { badge: '转单机', col: '#56b4e9', text: '切换去接配件' },
+        { badge: '换搭档', col: '#6de39b', text: '等待 #3 滑入锁止' },
+        { badge: '★ 追踪 #3', col: '#f4b46e', text: '滑入加入双机组！' },
+        { badge: '待命', col: '#667b8e', text: '未投入' }
+      ]);
+    } else {
+      const u = smooth((c - 10.0) / 6.0);
+      const x = lerp(-850, 880, u);
+      p1 = [x, -420, 0, true]; p2 = [x, 480, 0, false]; p3 = [x, 160, 0, false];
+      bm = [x, 320]; ba = [x, -420];
+      phase = '场景 3 · 第二单：#2+#3 结对运主体，#1 单机运配件！';
+      setChips([
+        { badge: '单机配件', col: '#56b4e9', text: '独立送配件' },
+        { badge: '双机主体', col: '#6de39b', text: '与 #3 结对' },
+        { badge: '★ 追踪 #3', col: '#f4b46e', text: '已切换为双机成员！' },
+        { badge: '待命', col: '#667b8e', text: '未投入' }
+      ]);
+    }
+    R[0].set(p1[0], p1[1], p1[2], 0, playing ? 190 : 0, dt, p1[3], false, true);
+    R[1].set(p2[0], p2[1], p2[2], 0, playing ? 190 : 0, dt, p2[3], false, true);
+    R[2].set(p3[0], p3[1], p3[2], 0, playing ? 190 : 0, dt, p3[3], false, true);
+    R[3].set(0, -2000, 0, 0, 0, 0, false, false, false);
+    cargoObjs[0].position.set(bm[0], bm[1], ROOF_Z + 92);
+    cargoObjs[1].position.set(ba[0], ba[1], ROOF_Z + 58);
+    focusTarget.set(p3[0] * 0.7, 0, 260);
+  }
+
+  // ------------------------------------------------------------------
+  // SCENE 4: 4 robots carrying ONE rigid long board (paired with Scene 6!)
+  // ------------------------------------------------------------------
+  else if (id === 'sc4_rigid4') {
+    const a = 0.55 * Math.sin(t * 0.5);
+    const b1x = 520 * Math.cos(a * 0.4) + 320 * Math.sin(t * 0.35), b1y = 320 * Math.sin(t * 0.35) * 0.6;
+    const b2x = b1x - 960 * Math.cos(a * 0.25), b2y = b1y - 960 * Math.sin(a * 0.25);
+    const cargoPsi = Math.atan2(b1y - b2y, b1x - b2x);
+    const psi1 = cargoPsi + a * 0.55;
+    const psi2 = cargoPsi - a * 0.45;
+    // Front pair #1+#2
+    R[0].set(b1x - 160 * Math.sin(psi1), b1y + 160 * Math.cos(psi1), psi1, 0, playing ? 200 : 0, dt, false, false, true);
+    R[1].set(b1x + 160 * Math.sin(psi1), b1y - 160 * Math.cos(psi1), psi1, 0, playing ? 200 : 0, dt, false, false, true);
+    // Rear pair #3+#4
+    R[2].set(b2x - 160 * Math.sin(psi2), b2y + 160 * Math.cos(psi2), psi2, 0, playing ? 200 : 0, dt, false, false, true);
+    R[3].set(b2x + 160 * Math.sin(psi2), b2y - 160 * Math.cos(psi2), psi2, 0, playing ? 200 : 0, dt, false, false, true);
+    cargoObjs[0].position.set((b1x + b2x) * 0.5, (b1y + b2y) * 0.5, ROOF_Z + 102);
+    cargoObjs[0].rotation.z = cargoPsi;
+    cargoObjs[1].position.set(b1x, b1y, ROOF_Z + 10);
+    cargoObjs[2].position.set(b2x, b2y, ROOF_Z + 10);
+    phase = '场景 4（与场景 6 对比）：跨排刚性长板由 #1+#2 与 #3+#4 协同转盘共运（0 飞轮 · 0% 侧滑）';
+    focusTarget.set((b1x + b2x) * 0.5, (b1y + b2y) * 0.5, 280);
+    setChips([
+      { badge: '前排左', col: '#56b4e9', text: '前转盘差速转向' },
+      { badge: '前排右', col: '#6de39b', text: '前转盘差速转向' },
+      { badge: '后排左', col: '#f4b46e', text: '后转盘反向协同' },
+      { badge: '后排右', col: '#c58af9', text: '后转盘反向协同' }
+    ]);
+  }
+
+  // ------------------------------------------------------------------
+  // SCENE 6: 4 robots two-car train split at junction (paired with Scene 4!)
+  // ------------------------------------------------------------------
+  else if (id === 'sc6_split') {
+    const c = t % 12;
+    let f1x, f1y, f1p, f2x, f2y, f2p;
+    if (c < 4.5) {
+      const u = smooth(c / 4.5);
+      f1x = lerp(-850, 0, u); f1y = 0; f1p = 0;
+      f2x = f1x - 420; f2y = 0; f2p = 0;
+      phase = '场景 6 · 阶段 1：前后两节各载一独立料箱，首尾编队行进至岔口';
+    } else if (c < 6.0) {
+      f1x = 0; f1y = 0; f1p = 0;
+      f2x = -420; f2y = 0; f2p = 0;
+      phase = '场景 6 · 阶段 2：岔口停车，解开前后连接（各自保留左右 1×2 刚接！）';
+    } else {
+      const u = smooth((c - 6.0) / 6.0);
+      f1x = lerp(0, 1220, u); f1y = 0; f1p = 0;
+      const ang = -0.68 * u;
+      f2x = lerp(-420, 880, u);
+      f2y = -820 * smooth(u);
+      f2p = ang;
+      phase = '场景 6 · 阶段 3：前节 (#1+#2) 继续直行，后节 (#3+#4) 转向驶入支路！';
+    }
+    R[0].set(f1x, f1y + 160, f1p, 0, playing ? 190 : 0, dt, false, false, true);
+    R[1].set(f1x, f1y - 160, f1p, 0, playing ? 190 : 0, dt, false, false, true);
+    R[2].set(f2x - 160 * Math.sin(f2p), f2y + 160 * Math.cos(f2p), f2p, 0, playing ? 190 : 0, dt, false, false, true);
+    R[3].set(f2x + 160 * Math.sin(f2p), f2y - 160 * Math.cos(f2p), f2p, 0, playing ? 190 : 0, dt, false, false, true);
+    cargoObjs[0].position.set(f1x, f1y, ROOF_Z + 88); cargoObjs[0].rotation.z = f1p;
+    cargoObjs[1].position.set(f2x, f2y, ROOF_Z + 88); cargoObjs[1].rotation.z = f2p;
+    focusTarget.set((f1x + f2x) * 0.5, (f1y + f2y) * 0.5, 260);
+    setChips([
+      { badge: '前节左', col: '#56b4e9', text: '保留左右刚接直行' },
+      { badge: '前节右', col: '#6de39b', text: '保留左右刚接直行' },
+      { badge: '后节左', col: '#f4b46e', text: c > 6 ? '解钩驶入支路' : '车列跟随' },
+      { badge: '后节右', col: '#c58af9', text: c > 6 ? '解钩驶入支路' : '车列跟随' }
+    ]);
+  }
+
+  // ------------------------------------------------------------------
+  // SCENE 8: Continuous 4-robot one-take multi-task reconfiguration!
+  // ------------------------------------------------------------------
+  else if (id === 'sc8_continuous') {
+    const c = t % 20;
+    const [s1, wide, big] = cargoObjs;
+    s1.visible = false; wide.visible = false; big.visible = false;
+    if (c < 5.0) {
+      // Phase 1: All 4 independent small parcel delivery
+      const u = smooth(c / 5.0);
+      const ys = [620, 220, -220, -620];
+      for (let i = 0; i < 4; i++) R[i].set(lerp(-900, 820, u), ys[i], 0, 0, playing ? 210 : 0, dt, true, false, true);
+      s1.visible = true; s1.position.set(lerp(-900, 820, u), -220, ROOF_Z + 52);
+      phase = '场景 8 · 1/4：四台独立分送小件（追踪橙色 #3 号）';
+      setChips([0,1,2,3].map(i => ({ badge: i===2?'★ #3 单机':'单机配送', col: i===2?'#f4b46e':'#6de39b', text: '独立送小件' })));
+    } else if (c < 10.5) {
+      // Phase 2: 1+2 pair up for wide box, 3 & 4 continue solo
+      const u = smooth((c - 5.0) / 5.5);
+      const x = lerp(-850, 880, u);
+      R[0].set(x, 480, 0, 0, playing ? 200 : 0, dt, false, false, true);
+      R[1].set(x, 160, 0, 0, playing ? 200 : 0, dt, false, false, true);
+      R[2].set(x, -300, 0, 0, playing ? 200 : 0, dt, true, false, true);
+      R[3].set(x, -640, 0, 0, playing ? 200 : 0, dt, true, false, true);
+      wide.visible = true; wide.position.set(x, 320, ROOF_Z + 88);
+      phase = '场景 8 · 2/4：宽箱订单到来 → #1+#2 结对承运，#3、#4 继续单机分送';
+      setChips([
+        { badge: '结对运宽箱', col: '#56b4e9', text: '与 #2 并排' },
+        { badge: '结对运宽箱', col: '#6de39b', text: '与 #1 并排' },
+        { badge: '★ #3 单机', col: '#f4b46e', text: '继续独立配送' },
+        { badge: '单机配送', col: '#c58af9', text: '继续独立配送' }
+      ]);
+    } else if (c < 16.5) {
+      // Phase 3: 3+4 also pair up -> all 4 converge to haul big board!
+      const u = smooth((c - 10.5) / 6.0);
+      const cx = lerp(-650, 950, u);
+      R[0].set(cx + 420, 160, 0, 0, playing ? 190 : 0, dt, false, false, true);
+      R[1].set(cx + 420, -160, 0, 0, playing ? 190 : 0, dt, false, false, true);
+      R[2].set(cx - 420, 160, 0, 0, playing ? 190 : 0, dt, false, false, true);
+      R[3].set(cx - 420, -160, 0, 0, playing ? 190 : 0, dt, false, false, true);
+      big.visible = true; big.position.set(cx, 0, ROOF_Z + 96);
+      phase = '场景 8 · 3/4：大板订单到来 → #3+#4 结对，四机汇合共运跨排大板（0 飞轮！）';
+      setChips([
+        { badge: '四机前排', col: '#56b4e9', text: '共运大板 (0飞轮)' },
+        { badge: '四机前排', col: '#6de39b', text: '共运大板 (0飞轮)' },
+        { badge: '★ #3 四机后排', col: '#f4b46e', text: '已结对汇合运大板！' },
+        { badge: '四机后排', col: '#c58af9', text: '与 #3 结对承运' }
+      ]);
+    } else {
+      // Phase 4: Delivered -> split back into 4 independent units!
+      const u = smooth((c - 16.5) / 3.5);
+      big.visible = true; big.position.set(1200, 0, ROOF_Z + 96);
+      R[0].set(lerp(950, 420, u), lerp(160, 620, u), Math.PI, 0, playing ? 180 : 0, dt, true, false, true);
+      R[1].set(lerp(950, 420, u), lerp(-160, 220, u), Math.PI, 0, playing ? 180 : 0, dt, true, false, true);
+      R[2].set(lerp(530, 120, u), lerp(160, -220, u), Math.PI, 0, playing ? 180 : 0, dt, true, false, true);
+      R[3].set(lerp(530, 120, u), lerp(-160, -620, u), Math.PI, 0, playing ? 180 : 0, dt, true, false, true);
+      phase = '场景 8 · 4/4：工位承接大板后，四机解锁拆分，迎接下一批订单！';
+      setChips([0,1,2,3].map(i => ({ badge: '已拆分', col: '#68e0c9', text: '返回待命接新单' })));
+    }
+    focusTarget.set(150, 0, 280);
+  }
+
+  document.getElementById('phase-pill').textContent = '● ' + phase;
+}
+
+// Sidebar & UI
+function buildSidebar() {
+  const g1 = document.getElementById('list-acts');
+  const g2 = document.getElementById('list-coop');
+  for (const sc of SCENARIOS) {
+    const b = document.createElement('button');
+    b.className = 'scenario-btn'; b.dataset.id = sc.id;
+    b.innerHTML = `<div class="s-top"><span>${sc.title}</span><span class="s-tag">${sc.tag}</span></div><div class="s-desc">${sc.short}</div>`;
+    b.onclick = () => loadScenario(sc.id);
+    (sc.group === 'acts' ? g1 : g2).appendChild(b);
+  }
+}
+function renderSidebarActive() {
+  document.querySelectorAll('.scenario-btn').forEach(b => b.classList.toggle('active', b.dataset.id === current.id));
+}
+function updateStaticUI() {
+  document.getElementById('badge-title').textContent = current.badgeTitle;
+  document.getElementById('badge-body').textContent = current.badgeBody;
+  document.getElementById('motor-pill').textContent = current.motors;
+  document.getElementById('motor-fill').style.width = `${current.motorPct}%`;
+  document.getElementById('m-motors').textContent = current.motors;
+  const f = document.getElementById('m-fly');
+  f.textContent = current.fly[0]; f.className = current.fly[1];
+  document.getElementById('m-topo').textContent = current.topo;
+  document.getElementById('m-used').textContent = current.used;
+  document.getElementById('notes-list').innerHTML = current.notes.map(n => `<li>${n}</li>`).join('');
+}
+
+// Camera orbit
+const cam = { az: 0.72, el: 0.56, dist: 2700, target: new THREE.Vector3(0, 0, 260), drag: null };
+const VIEWS = { iso: [0.72, 0.56], top: [0.005, 1.54], side: [Math.PI / 2, 0.14] };
+document.querySelectorAll('[data-view]').forEach(btn => {
+  btn.onclick = () => {
+    [cam.az, cam.el] = VIEWS[btn.dataset.view];
+    document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+  };
+});
+document.getElementById('btn-play').onclick = e => {
+  playing = !playing;
+  e.target.textContent = playing ? '暂停' : '继续';
+  e.target.setAttribute('aria-pressed', playing ? 'true' : 'false');
+};
+document.getElementById('btn-replay').onclick = () => { t = 0; };
+document.getElementById('btn-follow').onclick = e => {
+  follow = !follow; e.target.setAttribute('aria-pressed', follow ? 'true' : 'false');
+};
+
+host.addEventListener('pointerdown', e => {
+  host.setPointerCapture(e.pointerId);
+  cam.drag = { x: e.clientX, y: e.clientY, mode: e.button === 2 ? 'pan' : 'orbit' };
+  if (e.button === 2) { follow = false; document.getElementById('btn-follow').setAttribute('aria-pressed', 'false'); }
+});
+host.addEventListener('pointermove', e => {
+  if (!cam.drag) return;
+  const dx = e.clientX - cam.drag.x, dy = e.clientY - cam.drag.y;
+  cam.drag.x = e.clientX; cam.drag.y = e.clientY;
+  if (cam.drag.mode === 'orbit') {
+    cam.az += dx * 0.007; cam.el = clamp(cam.el + dy * 0.006, 0.08, 1.55);
+  } else {
+    const s = cam.dist * 0.0014;
+    cam.target.x -= Math.sin(cam.az) * dx * s; cam.target.y -= Math.cos(cam.az) * dx * s;
+  }
+});
+host.addEventListener('pointerup', () => { cam.drag = null; });
+host.addEventListener('contextmenu', e => e.preventDefault());
+host.addEventListener('wheel', e => {
+  e.preventDefault();
+  cam.dist = clamp(cam.dist * (1 + Math.sign(e.deltaY) * 0.1), 850, 7200);
+}, { passive: false });
+
+function resize() {
+  const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+new ResizeObserver(resize).observe(host);
+
+buildSidebar();
+loadScenario('act2_eco_t');
+resize();
+
+let last = performance.now();
+(function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  step(dt);
+  if (follow) cam.target.lerp(focusTarget, 0.1);
+  camera.position.set(
+    cam.target.x + cam.dist * Math.cos(cam.az) * Math.cos(cam.el),
+    cam.target.y - cam.dist * Math.sin(cam.az) * Math.cos(cam.el),
+    cam.target.z + cam.dist * Math.sin(cam.el)
+  );
+  camera.lookAt(cam.target);
+  renderer.render(scene, camera);
+})(last);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+{
+  "solo_vcrit_sweep": [
+    {
+      "vx_ms": 0.4,
+      "phi_deg": 6.000000000000001,
+      "wz_rads": 1.5921606867539049,
+      "centripetal_ms2": 0.636864274701562,
+      "grav_req_ms2": 1.0310725479562863,
+      "wf_end_rpm": 1721.0837996986102,
+      "supercritical": false
+    },
+    {
+      "vx_ms": 0.6,
+      "phi_deg": 6.000000000000001,
+      "wz_rads": 1.61421070757295,
+      "centripetal_ms2": 0.9685264245437699,
+      "grav_req_ms2": 1.0310725479562863,
+      "wf_end_rpm": 1934.6375667684517,
+      "supercritical": false
+    },
+    {
+      "vx_ms": 0.8,
+      "phi_deg": 6.000000000000001,
+      "wz_rads": 1.0573671789483305,
+      "centripetal_ms2": 0.8458937431586645,
+      "grav_req_ms2": 1.0310725479562863,
+      "wf_end_rpm": 277.072990775868,
+      "supercritical": false
+    },
+    {
+      "vx_ms": 0.9,
+      "phi_deg": 6.000000000000001,
+      "wz_rads": 1.079029113688933,
+      "centripetal_ms2": 0.9711262023200397,
+      "grav_req_ms2": 1.0310725479562863,
+      "wf_end_rpm": -1199.1253832227533,
+      "supercritical": false
+    },
+    {
+      "vx_ms": 1.0,
+      "phi_deg": 6.000000000000001,
+      "wz_rads": 1.0792662691522,
+      "centripetal_ms2": 1.0792662691522,
+      "grav_req_ms2": 1.0310725479562863,
+      "wf_end_rpm": -1921.157262495168,
+      "supercritical": true
+    },
+    {
+      "vx_ms": 1.2,
+      "phi_deg": 6.000000000000001,
+      "wz_rads": 0.8732214747229754,
+      "centripetal_ms2": 1.0478657696675704,
+      "grav_req_ms2": 1.0310725479562863,
+      "wf_end_rpm": -1886.777740229021,
+      "supercritical": true
+    },
+    {
+      "vx_ms": 1.4,
+      "phi_deg": 6.000000000000001,
+      "wz_rads": 0.9814537895415612,
+      "centripetal_ms2": 1.3740353053581855,
+      "grav_req_ms2": 1.0310725479562863,
+      "wf_end_rpm": -1823.9277947657863,
+      "supercritical": true
+    },
+    {
+      "vx_ms": 1.6,
+      "phi_deg": 6.000000000000001,
+      "wz_rads": 1.2180813464078,
+      "centripetal_ms2": 1.94893015425248,
+      "grav_req_ms2": 1.0310725479562863,
+      "wf_end_rpm": -1708.409568512796,
+      "supercritical": true
+    }
+  ],
+  "impulse_recovery": [
+    {
+      "topology": "single",
+      "impulse_nms": 0.08,
+      "survived": true,
+      "max_roll_deg": 1.2858042723570005,
+      "max_wf_rpm": 1668.540227233307
+    },
+    {
+      "topology": "single",
+      "impulse_nms": 0.18,
+      "survived": false,
+      "max_roll_deg": 64.38471614839636,
+      "max_wf_rpm": 1814.7160625079728
+    },
+    {
+      "topology": "side_1x2",
+      "impulse_nms": 0.18,
+      "survived": true,
+      "max_roll_deg": 0.010956447388120844,
+      "max_wf_rpm": 0.05201456726240727
+    }
+  ],
+  "turn_90deg_4robot": [
+    {
+      "mode": "grid_2x2_closed",
+      "mass_kg": 21.997083999999997,
+      "dist_m": 5.785149306646276,
+      "total_energy_J": 748.1266670771073,
+      "cot": 0.5992753895832316,
+      "mean_power_W": 62.34388892309229,
+      "turn_power_W": 96.5690236552549,
+      "turn_slip_pct": 0.7982902354116711,
+      "turn_peak_tau_Nm": 1.725980144693491,
+      "max_roll_deg": 0.02259551980305898,
+      "max_pitch_deg": 0.6003447737163932,
+      "max_hinge_deg": 0.21319812602167962,
+      "max_gap_mm": 0.015581887859861572,
+      "relatched_time_s": null
+    },
+    {
+      "mode": "grid_2x2_break1",
+      "mass_kg": 21.997083999999997,
+      "dist_m": 5.787824508623162,
+      "total_energy_J": 38.196423403932215,
+      "cot": 0.03058251684980068,
+      "mean_power_W": 3.1830352836610194,
+      "turn_power_W": 2.9488160808573913,
+      "turn_slip_pct": 0.22721044425403703,
+      "turn_peak_tau_Nm": 0.07189423274318017,
+      "max_roll_deg": 0.01800469630904328,
+      "max_pitch_deg": 0.08452603142271446,
+      "max_hinge_deg": 12.816134064973383,
+      "max_gap_mm": 64.65694988908882,
+      "relatched_time_s": 8.16
+    },
+    {
+      "mode": "t_shape_3p1",
+      "mass_kg": 21.997083999999997,
+      "dist_m": 5.78850350121808,
+      "total_energy_J": 39.40914095124194,
+      "cot": 0.031549795399277686,
+      "mean_power_W": 3.2840950792701595,
+      "turn_power_W": 3.1578952843247,
+      "turn_slip_pct": 0.21445165564498642,
+      "turn_peak_tau_Nm": 0.0906881515106111,
+      "max_roll_deg": 0.004980896731003943,
+      "max_pitch_deg": 0.13466468712892285,
+      "max_hinge_deg": 11.502528195718778,
+      "max_gap_mm": 0.0,
+      "relatched_time_s": null
+    },
+    {
+      "mode": "t_shape_dead_tow",
+      "mass_kg": 21.997083999999997,
+      "dist_m": 5.787266404275582,
+      "total_energy_J": 42.86240495977668,
+      "cot": 0.03432171177462575,
+      "mean_power_W": 3.5718670799813874,
+      "turn_power_W": 3.2215546342978514,
+      "turn_slip_pct": 0.21757176490103697,
+      "turn_peak_tau_Nm": 0.12601157902458,
+      "max_roll_deg": 0.004678239812361706,
+      "max_pitch_deg": 0.2790164002025177,
+      "max_hinge_deg": 11.520558510712016,
+      "max_gap_mm": 0.0,
+      "relatched_time_s": null
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+% RSS 2027 Stage-1 Extended Abstract (5 pages content + 1 page references)
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb,bm,booktabs,graphicx,xcolor,cite}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+
+\newcommand{\keyinsight}[1]{%
+  \par\smallskip\noindent\textbf{Key Insight:} \emph{#1}\par\smallskip
+}
+
+\newcounter{proposition}
+\newenvironment{proposition}[1][]{%
+  \par\smallskip\refstepcounter{proposition}%
+  \noindent\textbf{Proposition~\theproposition\ifx&#1&\else\ (#1)\fi.}\enspace\itshape\ignorespaces
+}{%
+  \upshape\par\smallskip
+}
+
+\newenvironment{paperproof}{%
+  \par\noindent\textit{Proof.}\enspace\ignorespaces
+}{%
+  \unskip\hfill$\square$\par\smallskip
+}
+
+\title{SwarmCycle: A Self-Assembling Unicycle System for Solo Mobility, Coupled Locomotion, and Cooperative Transport}
+
+\author{\IEEEauthorblockN{Author Names Omitted for Anonymous Review}
+\IEEEauthorblockA{Extended Abstract Submitted to Robotics: Science and Systems (RSS 2027)}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+\begin{abstract}
+Single-wheeled balancing robots can thread narrow bottlenecks where multi-wheeled carts cannot fit, yet operating solo demands continuous reaction-wheel power, suffers from a critical turning speed boundary, and saturates under sustained lateral impulses. We present \textsc{SwarmCycle}, an isomorphic self-assembling unicycle system in which identical two-motor modules ($N\le 4$ minimal complete collective) operate solo through tight gaps, dock into multi-robot morphologies that eliminate active roll-balance power, and switch between rigid decks and pure-rolling trees. Each $5.50\text{ kg}$ module pairs a toroidal drive wheel, co-driven symmetric roll flywheels, and a flat cargo deck with an \emph{asymmetric four-port magnetic waist}: three rigid faces (front, left, right) and one passive rear yaw hinge ($\pm 30^\circ$). Without adding steering servos or omnidirectional wheels, connection topology alone unlocks progressive capabilities verified in full-CAD MuJoCo rigid-body simulation: (1) \emph{Solo mobility} ($N{=}1$) threads $320\text{ mm}$ corridors ($0.96\text{ W}$ cruise) while exposing the underactuated critical turning speed ($v_{\mathrm{crit}}\approx 0.92\text{ m/s}$) and $6\text{S}$ roll-impulse saturation limit; (2) \emph{Coupled locomotion} ($N{=}2\text{--}3$): side-by-side $1\times 2$ docking cuts flywheel power to $0\text{--}0.03\text{ W}$ and unlocks full-speed differential steering ($0.014\text{ rad/s}$ yaw RMSE), while a $3\times 1$ serial snake traverses $1U$ narrow corridors at $0.76\text{ m/s}$ with all flywheels strictly off ($0\text{ W}$); and (3) \emph{Four-robot cycle vs.\ tree reconfiguration} ($N{=}4$): closing a $2\times 2$ loop passively locks rear hinges into a rigid $2U$-wide deck that scrubs heavily on $90^\circ$ turns ($1.73\text{ Nm}$ peak torque, $96.6\text{ W}$), whereas unlatching a single rear magnet (\emph{break-1}) cuts peak torque $24\times$ ($0.072\text{ Nm}$), turning power $32.7\times$ ($2.95\text{ W}$), and passively realigns within $<3\text{ mm}$ in $1.16\text{ s}$ for vision-free relatching; alternatively, a naturally acyclic \emph{Symmetric-T} ($3{+}1$) achieves $0\text{ W}$-flywheel pure-rolling turns without magnet switching and can tow a completely unpowered tail teammate using only $2$ of $8$ motors.
+\end{abstract}
+
+\input{sec/intro}
+\input{sec/platform_model}
+\input{sec/kinematics_theory}
+\input{sec/evaluation}
+\input{sec/discussion_charter}
+
+\clearpage
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

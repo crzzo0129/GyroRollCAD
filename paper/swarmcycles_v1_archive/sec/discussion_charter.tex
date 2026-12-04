@@ -1,0 +1,43 @@
+\section{Discussion, Scaling Potential, and Stage-2 Plan}
+\label{sec:discussion}
+
+\textbf{System Positioning:} Table~\ref{tab:novelty} contrasts \textsc{SwarmCycle} with representative balancing and modular collectives. Whereas aerial collectives \cite{saldana2018modquad} keep burning hover power after docking, ground-contact expansion lets \textsc{SwarmCycle} power down its flywheels completely ($0\text{ W}$) during coupled locomotion. And unlike single-wheel transport collectives \cite{wang2023aggregating} that add dedicated omnidirectional or steering drives per robot, \textsc{SwarmCycle} retains minimal two-motor unicycles---unlocking solo bottleneck traversal, pure-rolling coupled turns, and compact payload support purely through port-level asymmetry and topology.
+
+\textbf{Scaling Potential to Larger Grid Collectives:} While our Stage-2 physical prototype focuses on the minimal complete four-robot collective ($N\le 4$), the $2\times 2$ \emph{break-1} mechanism serves as the minimal repeating unit for larger mesh collectives (e.g., multi-row \emph{Zipper} grids). By alternating rigid lateral bridges with unlatched rear links during turns, larger teams can similarly open closed loops into pure-rolling kinematic trees and rely on exponential trailer convergence~\eqref{eq:trailer_ode} to passively realign on straightaways. Extending payload transport to heavy loads over uneven floors ($\Delta h>0$) will also motivate adding compliant elastomer pads on the flat roof deck to relieve hyperstatic magnet peeling forces.
+
+\begin{table}[t]
+\centering
+\caption{System Comparison Across Solo, Coupled, and Transport Capabilities}
+\label{tab:novelty}
+\footnotesize
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{2.9pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{System} & \textbf{Solo Move} & \textbf{0W Coupled} & \textbf{Extra Steer} & \textbf{0-Slip Turn} & \textbf{Flat Deck} \\
+\midrule
+Wheelbot \cite{geist2022wheelbot} & Yes (RW) & No ($N{=}1$) & None & Yes ($N{=}1$) & None \\
+Granulobot \cite{saintyves2024granulobot} & Static & Yes & Gear link & No (skid) & Push only \\
+ModQuad \cite{saldana2018modquad} & Yes (air) & No (hover) & Thrusters & N/A (air) & Sling/frame \\
+Wang et al.\ \cite{wang2023aggregating} & Caster/tilt & Frame-dep. & Active omni & Omni-based & Dedicated rig \\
+\textbf{SwarmCycle} & \textbf{Yes (RW)} & \textbf{Yes ($\ge 2$)} & \textbf{None (2 mot.)} & \textbf{Yes (tree)} & \textbf{Unmodified} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{-0.7em}
+\end{table}
+
+\textbf{Practical Hardware Boundaries:} Translating Stage-1 full-CAD simulations to Stage-2 hardware highlights three engineering boundaries:
+\begin{enumerate}
+\item \emph{Electro-Permanent Magnets (EPMs) vs.\ DC Coils:} Continuous DC coils ($4\text{--}6\text{ W}$) would erode flywheel power savings; Stage-2 prototypes adopt EPMs ($0\text{ W}$ steady hold, pulsed only to switch) with hall-effect engagement sensing to execute $2\times 2$ \emph{break-1} transitions.
+\item \emph{Indoor Floor Scope:} Waist magnets ($150\text{ N}$ hold, ${\sim}2.4\text{ Nm}$ bending limit) are sized for continuous indoor floors rather than trench cantilevering across wide gaps.
+\item \emph{Docking Alignment:} Autonomous docking requires low-speed approach ($0.15\text{ m/s}$) with onboard visual/ToF guidance into the $\pm 12\text{ mm}$ hermaphroditic shear-pin funnel.
+\end{enumerate}
+
+\textbf{Stage-2 Four-Robot Hardware Plan:} Four physical \textsc{SwarmCycle} R1B prototypes form the minimal complete testbed spanning every validated morphology ($N=1\text{--}4$). We commit to three falsifiable hardware benchmarks:
+\begin{itemize}
+\item \textbf{B1 (Solo $v_{\mathrm{crit}}$ \& $1\times 2$ Roll Offloading):} Measure solo turning saturation below $0.9\text{ m/s}$, traverse a $360\text{ mm}$ bottleneck, dock into a $1\times 2$ pair, and verify $0\text{ W}$ flywheel power under lateral impulses ($n=15$ trials).
+\item \textbf{B2 ($2\times 2$ Break-1 Relatching \& $3\times 1$ Corridor):} Quantify EPM unlatch/relatch reliability and passive straight-exit gap convergence over $90^\circ$ turns ($n=20$ trials), alongside $1U$ narrow-corridor $3\times 1$ traversal.
+\item \textbf{B3 (Symmetric-T Dead-Tail Tow \& Compact Cargo):} Compare $2\times 2$ closed-loop vs.\ Symmetric-T ($4/8$ and $2/8$ dead-tail motors) motor current and CoT over $90^\circ$ turns both unloaded and carrying unmodified compact boxes on the flat $1\times 3$ front deck.
+\end{itemize}

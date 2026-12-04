@@ -1,0 +1,93 @@
+{
+  "eval_8_commands": {
+    "topology": "t_shape_3p1",
+    "n_robots": 4,
+    "survival_rate_pct": 100.0,
+    "vx_rmse_ms": 0.0662,
+    "wz_rmse_rads": 0.1063,
+    "mean_total_power_W": 22.41,
+    "mean_power_per_robot_W": 5.6,
+    "mean_wheel_power_per_robot_W": 5.6,
+    "mean_flywheel_power_per_robot_W": 0.0,
+    "mean_flywheel_rpm": 0.0,
+    "max_abs_roll_deg": 0.03,
+    "max_abs_pitch_deg": 1.39,
+    "max_abs_hinge_deg": 33.52,
+    "per_command": [
+      {
+        "vx_cmd": 0.0,
+        "wz_cmd": 0.0,
+        "survived": true,
+        "vx_rmse": 0.0011,
+        "wz_rmse": 0.0,
+        "mean_power_W": 0.0
+      },
+      {
+        "vx_cmd": 0.5,
+        "wz_cmd": 0.0,
+        "survived": true,
+        "vx_rmse": 0.0463,
+        "wz_rmse": 0.0002,
+        "mean_power_W": 3.36
+      },
+      {
+        "vx_cmd": -0.5,
+        "wz_cmd": 0.0,
+        "survived": true,
+        "vx_rmse": 0.0478,
+        "wz_rmse": 0.0687,
+        "mean_power_W": 35.86
+      },
+      {
+        "vx_cmd": 0.9,
+        "wz_cmd": 0.0,
+        "survived": true,
+        "vx_rmse": 0.1066,
+        "wz_rmse": 0.0004,
+        "mean_power_W": 7.22
+      },
+      {
+        "vx_cmd": -0.9,
+        "wz_cmd": 0.0,
+        "survived": true,
+        "vx_rmse": 0.1118,
+        "wz_rmse": 0.2354,
+        "mean_power_W": 66.75
+      },
+      {
+        "vx_cmd": 0.5,
+        "wz_cmd": 0.4,
+        "survived": true,
+        "vx_rmse": 0.0462,
+        "wz_rmse": 0.0168,
+        "mean_power_W": 4.14
+      },
+      {
+        "vx_cmd": 0.5,
+        "wz_cmd": -0.4,
+        "survived": true,
+        "vx_rmse": 0.0462,
+        "wz_rmse": 0.0168,
+        "mean_power_W": 4.13
+      },
+      {
+        "vx_cmd": -0.5,
+        "wz_cmd": 0.4,
+        "survived": true,
+        "vx_rmse": 0.0497,
+        "wz_rmse": 0.1721,
+        "mean_power_W": 57.84
+      }
+    ]
+  },
+  "eval_12s_4phase": {
+    "survived_12s": true,
+    "vx_rmse_12s": 0.1205,
+    "wz_rmse_12s": 0.0631,
+    "mean_total_power_12s_W": 13.22,
+    "mean_power_per_robot_12s_W": 3.3,
+    "mean_flywheel_power_12s_W": 0.0,
+    "max_abs_roll_12s_deg": 0.02,
+    "max_abs_pitch_12s_deg": 0.59
+  }
+}

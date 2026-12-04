@@ -1,0 +1,774 @@
+{
+  "bench8": {
+    "single": {
+      "topology": "single",
+      "n_robots": 1,
+      "survival_pct": 100.0,
+      "vx_rmse": 0.153,
+      "wz_rmse": 0.2325,
+      "P_wheel_W": 0.017,
+      "P_fly_W": 0.045,
+      "P_total_W": 0.062,
+      "P_per_robot_W": 0.062,
+      "fly_rpm": 161.5,
+      "per_robot_Pw_W": [
+        0.017
+      ],
+      "per_robot_Pf_W": [
+        0.045
+      ],
+      "per_cmd": {
+        "hover": {
+          "vx_cmd": 0.0,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0011,
+          "wz_rmse": 0.0,
+          "Pw_W": 0.0,
+          "Pf_W": 0.001,
+          "rpm": 78.6
+        },
+        "straight": {
+          "vx_cmd": 0.5,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0238,
+          "wz_rmse": 0.0155,
+          "Pw_W": 0.015,
+          "Pf_W": 0.001,
+          "rpm": 116.3
+        },
+        "fast": {
+          "vx_cmd": 0.8,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0479,
+          "wz_rmse": 0.0723,
+          "Pw_W": 0.017,
+          "Pf_W": 0.015,
+          "rpm": 382.7
+        },
+        "reverse": {
+          "vx_cmd": -0.4,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0163,
+          "wz_rmse": 0.0104,
+          "Pw_W": 0.016,
+          "Pf_W": 0.001,
+          "rpm": 100.3
+        },
+        "turn_L": {
+          "vx_cmd": 0.6,
+          "wz_cmd": 0.4,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.2812,
+          "wz_rmse": 0.0423,
+          "Pw_W": 0.035,
+          "Pf_W": 0.165,
+          "rpm": 151.2
+        },
+        "turn_R": {
+          "vx_cmd": 0.6,
+          "wz_cmd": -0.4,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.3234,
+          "wz_rmse": 0.0514,
+          "Pw_W": 0.038,
+          "Pf_W": 0.175,
+          "rpm": 266.2
+        },
+        "spin": {
+          "vx_cmd": 0.0,
+          "wz_cmd": 0.5,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0011,
+          "wz_rmse": 0.5,
+          "Pw_W": 0.0,
+          "Pf_W": 0.001,
+          "rpm": 78.6
+        },
+        "rev_turn": {
+          "vx_cmd": -0.5,
+          "wz_cmd": 0.4,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0228,
+          "wz_rmse": 0.4153,
+          "Pw_W": 0.015,
+          "Pf_W": 0.001,
+          "rpm": 117.9
+        }
+      }
+    },
+    "side_1x2": {
+      "topology": "side_1x2",
+      "n_robots": 2,
+      "survival_pct": 100.0,
+      "vx_rmse": 0.0141,
+      "wz_rmse": 0.0013,
+      "P_wheel_W": 0.071,
+      "P_fly_W": 0.0,
+      "P_total_W": 0.071,
+      "P_per_robot_W": 0.035,
+      "fly_rpm": 0.0,
+      "per_robot_Pw_W": [
+        0.03,
+        0.041
+      ],
+      "per_robot_Pf_W": [
+        0.0,
+        0.0
+      ],
+      "per_cmd": {
+        "hover": {
+          "vx_cmd": 0.0,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0013,
+          "wz_rmse": 0.0001,
+          "Pw_W": 0.001,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "straight": {
+          "vx_cmd": 0.5,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0142,
+          "wz_rmse": 0.0004,
+          "Pw_W": 0.033,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "fast": {
+          "vx_cmd": 0.8,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0228,
+          "wz_rmse": 0.0005,
+          "Pw_W": 0.043,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "reverse": {
+          "vx_cmd": -0.4,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0116,
+          "wz_rmse": 0.0005,
+          "Pw_W": 0.034,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "turn_L": {
+          "vx_cmd": 0.6,
+          "wz_cmd": 0.4,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0166,
+          "wz_rmse": 0.0012,
+          "Pw_W": 0.102,
+          "Pf_W": 0.0,
+          "rpm": 0.1
+        },
+        "turn_R": {
+          "vx_cmd": 0.6,
+          "wz_cmd": -0.4,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0166,
+          "wz_rmse": 0.0012,
+          "Pw_W": 0.101,
+          "Pf_W": 0.0,
+          "rpm": 0.1
+        },
+        "spin": {
+          "vx_cmd": 0.0,
+          "wz_cmd": 0.5,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.001,
+          "wz_rmse": 0.0029,
+          "Pw_W": 0.155,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "rev_turn": {
+          "vx_cmd": -0.5,
+          "wz_cmd": 0.4,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0137,
+          "wz_rmse": 0.0012,
+          "Pw_W": 0.097,
+          "Pf_W": 0.0,
+          "rpm": 0.1
+        }
+      }
+    },
+    "side_1x3": {
+      "topology": "side_1x3",
+      "n_robots": 3,
+      "survival_pct": 100.0,
+      "vx_rmse": 0.0141,
+      "wz_rmse": 0.0011,
+      "P_wheel_W": 0.072,
+      "P_fly_W": 0.0,
+      "P_total_W": 0.072,
+      "P_per_robot_W": 0.024,
+      "fly_rpm": 0.0,
+      "per_robot_Pw_W": [
+        0.024,
+        0.014,
+        0.034
+      ],
+      "per_robot_Pf_W": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "per_cmd": {
+        "hover": {
+          "vx_cmd": 0.0,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0013,
+          "wz_rmse": 0.0001,
+          "Pw_W": 0.001,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "straight": {
+          "vx_cmd": 0.5,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0143,
+          "wz_rmse": 0.0003,
+          "Pw_W": 0.049,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "fast": {
+          "vx_cmd": 0.8,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0228,
+          "wz_rmse": 0.0005,
+          "Pw_W": 0.064,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "reverse": {
+          "vx_cmd": -0.4,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0116,
+          "wz_rmse": 0.0003,
+          "Pw_W": 0.052,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "turn_L": {
+          "vx_cmd": 0.6,
+          "wz_cmd": 0.4,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0165,
+          "wz_rmse": 0.0011,
+          "Pw_W": 0.102,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "turn_R": {
+          "vx_cmd": 0.6,
+          "wz_cmd": -0.4,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0165,
+          "wz_rmse": 0.0011,
+          "Pw_W": 0.101,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "spin": {
+          "vx_cmd": 0.0,
+          "wz_cmd": 0.5,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0009,
+          "wz_rmse": 0.0023,
+          "Pw_W": 0.112,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "rev_turn": {
+          "vx_cmd": -0.5,
+          "wz_cmd": 0.4,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0137,
+          "wz_rmse": 0.0012,
+          "Pw_W": 0.095,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        }
+      }
+    },
+    "snake_3x1": {
+      "topology": "snake_3x1",
+      "n_robots": 3,
+      "survival_pct": 100.0,
+      "vx_rmse": 0.0911,
+      "wz_rmse": 0.2699,
+      "P_wheel_W": 0.166,
+      "P_fly_W": 0.983,
+      "P_total_W": 1.149,
+      "P_per_robot_W": 0.383,
+      "fly_rpm": 190.0,
+      "per_robot_Pw_W": [
+        0.064,
+        0.026,
+        0.075
+      ],
+      "per_robot_Pf_W": [
+        0.328,
+        0.328,
+        0.328
+      ],
+      "per_cmd": {
+        "hover": {
+          "vx_cmd": 0.0,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0,
+          "wz_rmse": 0.0,
+          "Pw_W": 0.0,
+          "Pf_W": 0.002,
+          "rpm": 78.7
+        },
+        "straight": {
+          "vx_cmd": 0.5,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0009,
+          "wz_rmse": 0.0123,
+          "Pw_W": 0.084,
+          "Pf_W": 0.003,
+          "rpm": 100.0
+        },
+        "fast": {
+          "vx_cmd": 0.8,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0018,
+          "wz_rmse": 0.0374,
+          "Pw_W": 0.148,
+          "Pf_W": 0.012,
+          "rpm": 200.1
+        },
+        "reverse": {
+          "vx_cmd": -0.4,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0068,
+          "wz_rmse": 0.0889,
+          "Pw_W": 0.305,
+          "Pf_W": 0.049,
+          "rpm": 76.9
+        },
+        "turn_L": {
+          "vx_cmd": 0.6,
+          "wz_cmd": 0.4,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.1545,
+          "wz_rmse": 0.052,
+          "Pw_W": 0.138,
+          "Pf_W": 0.038,
+          "rpm": 118.6
+        },
+        "turn_R": {
+          "vx_cmd": 0.6,
+          "wz_cmd": -0.4,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.205,
+          "wz_rmse": 0.0293,
+          "Pw_W": 0.151,
+          "Pf_W": 0.037,
+          "rpm": 139.4
+        },
+        "spin": {
+          "vx_cmd": 0.0,
+          "wz_cmd": 0.5,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0,
+          "wz_rmse": 0.5,
+          "Pw_W": 0.0,
+          "Pf_W": 0.002,
+          "rpm": 78.7
+        },
+        "rev_turn": {
+          "vx_cmd": -0.5,
+          "wz_cmd": 0.4,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0212,
+          "wz_rmse": 0.5655,
+          "Pw_W": 0.499,
+          "Pf_W": 7.724,
+          "rpm": 727.3
+        }
+      }
+    },
+    "snake_4x1": {
+      "topology": "snake_4x1",
+      "n_robots": 4,
+      "survival_pct": 100.0,
+      "vx_rmse": 0.1696,
+      "wz_rmse": 0.2442,
+      "P_wheel_W": 0.62,
+      "P_fly_W": 23.459,
+      "P_total_W": 24.08,
+      "P_per_robot_W": 6.02,
+      "fly_rpm": 2312.2,
+      "per_robot_Pw_W": [
+        0.094,
+        0.204,
+        0.075,
+        0.248
+      ],
+      "per_robot_Pf_W": [
+        5.865,
+        5.865,
+        5.865,
+        5.865
+      ],
+      "per_cmd": {
+        "hover": {
+          "vx_cmd": 0.0,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0,
+          "wz_rmse": 0.0,
+          "Pw_W": 0.0,
+          "Pf_W": 0.002,
+          "rpm": 78.8
+        },
+        "straight": {
+          "vx_cmd": 0.5,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0009,
+          "wz_rmse": 0.0105,
+          "Pw_W": 0.105,
+          "Pf_W": 0.003,
+          "rpm": 95.5
+        },
+        "fast": {
+          "vx_cmd": 0.8,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0018,
+          "wz_rmse": 0.0299,
+          "Pw_W": 0.181,
+          "Pf_W": 0.013,
+          "rpm": 171.8
+        },
+        "reverse": {
+          "vx_cmd": -0.4,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.059,
+          "wz_rmse": 0.3084,
+          "Pw_W": 1.223,
+          "Pf_W": 74.779,
+          "rpm": 5794.7
+        },
+        "turn_L": {
+          "vx_cmd": 0.6,
+          "wz_cmd": 0.4,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.308,
+          "wz_rmse": 0.0327,
+          "Pw_W": 0.461,
+          "Pf_W": 0.239,
+          "rpm": 970.4
+        },
+        "turn_R": {
+          "vx_cmd": 0.6,
+          "wz_cmd": -0.4,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.3527,
+          "wz_rmse": 0.038,
+          "Pw_W": 0.509,
+          "Pf_W": 0.671,
+          "rpm": 1524.5
+        },
+        "spin": {
+          "vx_cmd": 0.0,
+          "wz_cmd": 0.5,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0,
+          "wz_rmse": 0.5,
+          "Pw_W": 0.0,
+          "Pf_W": 0.002,
+          "rpm": 78.8
+        },
+        "rev_turn": {
+          "vx_cmd": -0.5,
+          "wz_cmd": 0.4,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0867,
+          "wz_rmse": 0.3585,
+          "Pw_W": 2.484,
+          "Pf_W": 111.968,
+          "rpm": 9782.7
+        }
+      }
+    },
+    "t_shape_3p1": {
+      "topology": "t_shape_3p1",
+      "n_robots": 4,
+      "survival_pct": 100.0,
+      "vx_rmse": 0.007,
+      "wz_rmse": 0.2051,
+      "P_wheel_W": 5.168,
+      "P_fly_W": 0.0,
+      "P_total_W": 5.168,
+      "P_per_robot_W": 1.292,
+      "fly_rpm": 0.1,
+      "per_robot_Pw_W": [
+        0.39,
+        0.0,
+        4.778,
+        0.0
+      ],
+      "per_robot_Pf_W": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "per_cmd": {
+        "hover": {
+          "vx_cmd": 0.0,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0,
+          "wz_rmse": 0.0,
+          "Pw_W": 0.0,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "straight": {
+          "vx_cmd": 0.5,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0014,
+          "wz_rmse": 0.001,
+          "Pw_W": 0.182,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "fast": {
+          "vx_cmd": 0.8,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0035,
+          "wz_rmse": 0.0009,
+          "Pw_W": 0.205,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "reverse": {
+          "vx_cmd": -0.4,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0016,
+          "wz_rmse": 0.0011,
+          "Pw_W": 0.157,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "turn_L": {
+          "vx_cmd": 0.6,
+          "wz_cmd": 0.4,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0035,
+          "wz_rmse": 0.0016,
+          "Pw_W": 0.206,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "turn_R": {
+          "vx_cmd": 0.6,
+          "wz_cmd": -0.4,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0035,
+          "wz_rmse": 0.002,
+          "Pw_W": 0.206,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "spin": {
+          "vx_cmd": 0.0,
+          "wz_cmd": 0.5,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0148,
+          "wz_rmse": 0.0829,
+          "Pw_W": 21.806,
+          "Pf_W": 0.0,
+          "rpm": 0.4
+        },
+        "rev_turn": {
+          "vx_cmd": -0.5,
+          "wz_cmd": 0.4,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0117,
+          "wz_rmse": 0.5741,
+          "Pw_W": 18.578,
+          "Pf_W": 0.0,
+          "rpm": 0.5
+        }
+      }
+    },
+    "grid_2x2": {
+      "topology": "grid_2x2",
+      "n_robots": 4,
+      "survival_pct": 100.0,
+      "vx_rmse": 0.0065,
+      "wz_rmse": 0.0194,
+      "P_wheel_W": 0.172,
+      "P_fly_W": 0.0,
+      "P_total_W": 0.172,
+      "P_per_robot_W": 0.043,
+      "fly_rpm": 0.0,
+      "per_robot_Pw_W": [
+        0.055,
+        0.067,
+        0.02,
+        0.031
+      ],
+      "per_robot_Pf_W": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "per_cmd": {
+        "hover": {
+          "vx_cmd": 0.0,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0002,
+          "wz_rmse": 0.0,
+          "Pw_W": 0.002,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "straight": {
+          "vx_cmd": 0.5,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0014,
+          "wz_rmse": 0.0013,
+          "Pw_W": 0.077,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "fast": {
+          "vx_cmd": 0.8,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.003,
+          "wz_rmse": 0.0024,
+          "Pw_W": 0.124,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "reverse": {
+          "vx_cmd": -0.4,
+          "wz_cmd": 0.0,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0011,
+          "wz_rmse": 0.0007,
+          "Pw_W": 0.077,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "turn_L": {
+          "vx_cmd": 0.6,
+          "wz_cmd": 0.4,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0085,
+          "wz_rmse": 0.0392,
+          "Pw_W": 0.289,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "turn_R": {
+          "vx_cmd": 0.6,
+          "wz_cmd": -0.4,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0084,
+          "wz_rmse": 0.0382,
+          "Pw_W": 0.291,
+          "Pf_W": 0.0,
+          "rpm": 0.0
+        },
+        "spin": {
+          "vx_cmd": 0.0,
+          "wz_cmd": 0.5,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.001,
+          "wz_rmse": 0.0016,
+          "Pw_W": 0.314,
+          "Pf_W": 0.0,
+          "rpm": 0.1
+        },
+        "rev_turn": {
+          "vx_cmd": -0.5,
+          "wz_cmd": 0.4,
+          "surv_pct": 100.0,
+          "vx_rmse": 0.0136,
+          "wz_rmse": 0.0013,
+          "Pw_W": 0.201,
+          "Pf_W": 0.0,
+          "rpm": 0.1
+        }
+      }
+    }
+  },
+  "single_dual_regime": {
+    "low_nod_L": {
+      "ok": true,
+      "mean_vx": -0.0,
+      "mean_wz": -0.0,
+      "dyaw_deg_8s": 0.0,
+      "P_total_W": 0.0,
+      "mean_rpm": 78.6
+    },
+    "low_nod_R": {
+      "ok": true,
+      "mean_vx": -0.0,
+      "mean_wz": -0.0,
+      "dyaw_deg_8s": 0.0,
+      "P_total_W": 0.0,
+      "mean_rpm": 78.6
+    },
+    "high_carve_L": {
+      "ok": true,
+      "mean_vx": 0.879,
+      "mean_wz": 0.488,
+      "dyaw_deg_8s": 199.5,
+      "P_total_W": 0.55,
+      "mean_rpm": 162.1
+    },
+    "high_carve_R": {
+      "ok": true,
+      "mean_vx": 0.906,
+      "mean_wz": -0.486,
+      "dyaw_deg_8s": -199.7,
+      "P_total_W": 0.87,
+      "mean_rpm": 266.6
+    },
+    "high_straight": {
+      "ok": true,
+      "mean_vx": 1.215,
+      "mean_wz": -0.027,
+      "dyaw_deg_8s": -9.9,
+      "P_total_W": 0.04,
+      "mean_rpm": 289.7
+    }
+  }
+}

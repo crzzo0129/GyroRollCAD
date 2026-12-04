@@ -36,7 +36,7 @@
     <geom name="floor" size="0 0 0.05" type="plane" material="groundplane" contype="1" conaffinity="7" condim="4" friction="1.0 0.005 0.0005" />
     <body name="r0_chassis" pos="0.000000 -0.160000 0.000000">
       <freejoint name="r0_root" />
-      <inertial pos="0.001099 0.000416 0.273158" mass="3.196441" fullinertia="2.44476032e-02 2.52739090e-02 2.05971979e-02 -5.60861663e-06 -1.23065721e-03 -2.47009769e-05" />
+      <inertial pos="0.004087 0.000457 0.258088" mass="3.161853" fullinertia="2.15013958e-02 2.25073017e-02 2.16765023e-02 -7.32481035e-06 -1.89773557e-03 -3.01387394e-05" />
       <geom name="r0_col_upper_cabin" class="collision_chassis" type="box" pos="0 0 0.3515" size="0.090 0.077 0.046" />
       <geom name="r0_col_fork_left" class="collision_chassis" type="box" pos="0 -0.052 0.215" size="0.068 0.008 0.090" />
       <geom name="r0_col_fork_right" class="collision_chassis" type="box" pos="0 0.052 0.215" size="0.068 0.008 0.090" />
@@ -59,26 +59,26 @@
       </body>
       <body name="r0_flywheel_left" pos="0.000000 -0.090000 0.184057">
         <joint name="r0_flywheel_left_joint" type="hinge" axis="1 0 0" damping="0.0002" />
-        <inertial pos="0.007156 0.000000 0.000000" mass="0.346125" fullinertia="3.10101807e-04 3.28322123e-04 3.28326640e-04 -4.87227613e-10 -2.62846464e-10 -3.42132459e-09" />
+        <inertial pos="0.006978 0.000001 0.000001" mass="0.363213" fullinertia="3.11404085e-04 3.30143427e-04 3.30147944e-04 -1.42891990e-09 -1.19104757e-09 -3.42127973e-09" />
       </body>
       <body name="r0_flywheel_right" pos="0.000000 0.090000 0.184057">
         <joint name="r0_flywheel_right_joint" type="hinge" axis="1 0 0" damping="0.0002" />
-        <inertial pos="0.011462 0.000000 0.000000" mass="0.354806" fullinertia="3.10171254e-04 4.43365940e-04 4.43370456e-04 2.31480356e-10 1.24877552e-10 -3.42132565e-09" />
+        <inertial pos="0.011091 0.000001 0.000001" mass="0.371894" fullinertia="3.11473532e-04 4.46019474e-04 4.46023990e-04 -2.89053671e-10 -3.67211144e-10 -3.42128330e-09" />
       </body>
       <body name="r0_flywheel_motor_rotor" pos="0.000000 0.000000 0.197500">
         <joint name="r0_flywheel_motor_joint" type="hinge" axis="1 0 0" damping="0.0002" />
         <inertial pos="0.015588 -0.000002 -0.000000" mass="0.125482" fullinertia="1.03528267e-04 3.19697078e-04 3.19695564e-04 1.45952408e-09 2.84894068e-18 -9.75639344e-20" />
       </body>
       <body name="r0_rear_head" pos="-0.128000 0.000000 0.292500">
-        <joint name="r0_rear_head_joint" type="hinge" axis="0 0 1" limited="true" range="-0.523599 0.523599" damping="0.01" frictionloss="0.005" />
-        <inertial pos="-0.021732 -0.000033 -0.000010" mass="0.099326" fullinertia="1.58201213e-05 1.24740051e-05 1.37254263e-05 -3.02527226e-08 -1.41406023e-08 3.17094792e-11" />
+        <joint name="r0_rear_head_joint" type="hinge" axis="0 0 1" limited="true" range="-0.523599 0.523599" damping="0.01" frictionloss="0.005" solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001" />
+        <inertial pos="-0.021219 0.000000 -0.000000" mass="0.110742" fullinertia="2.11489935e-05 1.67003200e-05 1.67262490e-05 -8.03556302e-15 1.27248404e-13 -1.96225327e-17" />
         <geom name="r0_col_rear_head" class="collision_chassis" type="box" pos="-0.016 0 0" size="0.018 0.024 0.020" />
         <site name="r0_dock_rear" pos="-0.032 0 0" size="0.008" rgba="0.2 0.6 1.0 0.8" />
       </body>
     </body>
     <body name="r1_chassis" pos="0.000000 0.160000 0.000000">
       <freejoint name="r1_root" />
-      <inertial pos="0.001099 0.000416 0.273158" mass="3.196441" fullinertia="2.44476032e-02 2.52739090e-02 2.05971979e-02 -5.60861663e-06 -1.23065721e-03 -2.47009769e-05" />
+      <inertial pos="0.004087 0.000457 0.258088" mass="3.161853" fullinertia="2.15013958e-02 2.25073017e-02 2.16765023e-02 -7.32481035e-06 -1.89773557e-03 -3.01387394e-05" />
       <geom name="r1_col_upper_cabin" class="collision_chassis" type="box" pos="0 0 0.3515" size="0.090 0.077 0.046" />
       <geom name="r1_col_fork_left" class="collision_chassis" type="box" pos="0 -0.052 0.215" size="0.068 0.008 0.090" />
       <geom name="r1_col_fork_right" class="collision_chassis" type="box" pos="0 0.052 0.215" size="0.068 0.008 0.090" />
@@ -101,19 +101,19 @@
       </body>
       <body name="r1_flywheel_left" pos="0.000000 -0.090000 0.184057">
         <joint name="r1_flywheel_left_joint" type="hinge" axis="1 0 0" damping="0.0002" />
-        <inertial pos="0.007156 0.000000 0.000000" mass="0.346125" fullinertia="3.10101807e-04 3.28322123e-04 3.28326640e-04 -4.87227613e-10 -2.62846464e-10 -3.42132459e-09" />
+        <inertial pos="0.006978 0.000001 0.000001" mass="0.363213" fullinertia="3.11404085e-04 3.30143427e-04 3.30147944e-04 -1.42891990e-09 -1.19104757e-09 -3.42127973e-09" />
       </body>
       <body name="r1_flywheel_right" pos="0.000000 0.090000 0.184057">
         <joint name="r1_flywheel_right_joint" type="hinge" axis="1 0 0" damping="0.0002" />
-        <inertial pos="0.011462 0.000000 0.000000" mass="0.354806" fullinertia="3.10171254e-04 4.43365940e-04 4.43370456e-04 2.31480356e-10 1.24877552e-10 -3.42132565e-09" />
+        <inertial pos="0.011091 0.000001 0.000001" mass="0.371894" fullinertia="3.11473532e-04 4.46019474e-04 4.46023990e-04 -2.89053671e-10 -3.67211144e-10 -3.42128330e-09" />
       </body>
       <body name="r1_flywheel_motor_rotor" pos="0.000000 0.000000 0.197500">
         <joint name="r1_flywheel_motor_joint" type="hinge" axis="1 0 0" damping="0.0002" />
         <inertial pos="0.015588 -0.000002 -0.000000" mass="0.125482" fullinertia="1.03528267e-04 3.19697078e-04 3.19695564e-04 1.45952408e-09 2.84894068e-18 -9.75639344e-20" />
       </body>
       <body name="r1_rear_head" pos="-0.128000 0.000000 0.292500">
-        <joint name="r1_rear_head_joint" type="hinge" axis="0 0 1" limited="true" range="-0.523599 0.523599" damping="0.01" frictionloss="0.005" />
-        <inertial pos="-0.021732 -0.000033 -0.000010" mass="0.099326" fullinertia="1.58201213e-05 1.24740051e-05 1.37254263e-05 -3.02527226e-08 -1.41406023e-08 3.17094792e-11" />
+        <joint name="r1_rear_head_joint" type="hinge" axis="0 0 1" limited="true" range="-0.523599 0.523599" damping="0.01" frictionloss="0.005" solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001" />
+        <inertial pos="-0.021219 0.000000 -0.000000" mass="0.110742" fullinertia="2.11489935e-05 1.67003200e-05 1.67262490e-05 -8.03556302e-15 1.27248404e-13 -1.96225327e-17" />
         <geom name="r1_col_rear_head" class="collision_chassis" type="box" pos="-0.016 0 0" size="0.018 0.024 0.020" />
         <site name="r1_dock_rear" pos="-0.032 0 0" size="0.008" rgba="0.2 0.6 1.0 0.8" />
       </body>

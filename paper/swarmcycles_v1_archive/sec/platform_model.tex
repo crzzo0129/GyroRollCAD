@@ -1,0 +1,71 @@
+\section{System Architecture and Solo Mobility}
+\label{sec:model}
+
+\keyinsight{Each \textup{\textsc{SwarmCycle}} module uses only two motors for solo balancing, while its flat top deck and 3-rigid / 1-passive-hinge magnetic waist prepare identical units to assemble into statically stable, pure-rolling collectives.}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_hardware.pdf}
+\vspace{-1.4em}
+\caption{\textbf{Hardware Architecture of \textsc{SwarmCycle} R1B:} (a)~Assembled $5.50\text{ kg}$ module (168-part CAD, $0.000\text{ mm}^3$ interference) with flat aluminum load deck ($Z=400\text{ mm}$), toroidal drive tire, co-driven dual roll flywheels, and waist magnetic ports. (b)~Exploded view detailing the two-motor belt drivetrains (3:1 wheel drive, 2:1 symmetric flywheel drive), central $6\text{S}$ battery/compute bay, hermaphroditic shear-pin ports, and the passive $\pm 30^\circ$ vertical-pin rear yaw hinge.}
+\label{fig:hardware}
+\vspace{-0.8em}
+\end{figure*}
+
+\subsection{Module Hardware Architecture}
+Each \textsc{SwarmCycle} robot (hardware revision R1B; Fig.~\ref{fig:hardware}, Table~\ref{tab:params}) is a self-contained $5.50\text{ kg}$ balancing unicycle modeled as a complete 168-part Open CASCADE assembly with strictly $0.000\text{ mm}^3$ boolean interference across solo and docked poses. Only two actuators are used per module: (i)~a belt-driven ground wheel (DD9015-1, $3{:}1$ reduction, $\tau_{w,\max}=5.4\text{ Nm}$ at the wheel) with a toroidal rubber crown ($\varnothing 175\times 50\text{ mm}$) for longitudinal propulsion and sagittal pitch balance, and (ii)~a single brushless motor (M6C12, $2{:}1$ belt) that co-drives a symmetric left--right pair of steel reaction flywheels via a shared shaft, stabilizing lateral roll while canceling gyroscopic yaw-precession asymmetry. Placing the $6\text{S}$ battery forward of the rear drivetrain centers horizontal CoM within $1.0\text{ mm}$ of the wheel axis.
+
+\begin{table}[t]
+\centering
+\caption{System Parameters of One \textsc{SwarmCycle} Module (168-Part CAD)}
+\label{tab:params}
+\footnotesize
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{3.4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Subsystem} & \textbf{Key Value} & \textbf{Engineering Detail} \\
+\midrule
+Mass \& pitch & $m{=}5.50\text{ kg}$, $U{=}0.320\text{ m}$ & CoM height $h_c{=}0.207\text{ m}$ \\
+Principal inertia & $[5.93,5.89,3.43]{\times}10^{-2}\text{ kg}{\cdot}\text{m}^2$ & Closed-mesh $[I_{xx},I_{yy},I_{zz}]$ \\
+Ground wheel & $\varnothing 175{\times}50\text{ mm}$, $\tau_{m,\max}{=}1.8\text{ Nm}$ & DD9015-1, $3{:}1$ belt ($5.4\text{ Nm}$ wheel) \\
+Dual roll flywheels & $I_{f,\text{eff}}{=}9.60{\times}10^{-4}\text{ kg}{\cdot}\text{m}^2$ & $2{\times}\varnothing 100$ disks, M6C12, $2{:}1$ belt \\
+6S flywheel ceiling & $\omega_{f,\max}{=}1665\text{ RPM}$, $H_{f,\max}{=}0.167\text{ Nms}$ & $150\text{ KV}$ motor on $22.2\text{ V}$ bus \\
+4-way waist ports & $d_f{=}160\text{ mm}$ ($Z{=}295\text{ mm}$) & $4{\times}\varnothing 32$ magnets ($F_{\text{hold}}{=}150\text{ N}$) \\
+Rear passive hinge & $x_p{=}-128\text{ mm}$, $L_a{=}32\text{ mm}$ & Vertical $\varnothing 6$ pin, $|\delta_i|\le 30^\circ$ stop \\
+Flat load deck & $Z_{\text{roof}}{=}400\text{ mm}$ & Flush aluminum top plate \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{-0.7em}
+\end{table}
+
+Three mechanical choices bridge solo agility with multi-robot locomotion and payload support:
+\begin{itemize}
+\item \textbf{Flat Load Deck over Ball-Dome:} Replacing an earlier hemispherical top dome with a flush aluminum deck ($Z=400\text{ mm}$) triples bearing area and lets unmodified flat-bottomed boxes rest directly across coupled modules without custom shelf sockets.
+\item \textbf{Asymmetric 3-Rigid + 1-Hinged Waist:} At $Z=295\text{ mm}$, four magnetic port faces sit at $d_f=160\text{ mm}$ from the module center ($U=2d_f=320\text{ mm}$ grid pitch). The front ($+X$), left ($+Y$), and right ($-Y$) ports are rigid, while the rear ($-X$) port swings passively on a vertical pin at $x_p=-128\text{ mm}$ ($L_a=32\text{ mm}$ arm, $\pm 30^\circ$ hard stops).
+\item \textbf{Hermaphroditic Shear Pins:} Because flat magnets slip under vertical shear, every port face pairs a tapered male pin on its local left with a female socket ($0.25\text{ mm}$ clearance) on its right; any two mated faces cross-lock two pins to transfer vertical loads mechanically.
+\end{itemize}
+
+\subsection{Solo Mobility and Its Two Physical Boundaries}
+In a system of $N$ modules with docking graph $\mathcal{G}=(\mathcal{V},\mathcal{E})$, generalized coordinates $q$ and velocities $v$ satisfy
+\begin{equation}
+\label{eq:dynamics}
+M_{\mathcal{G}}(q)\dot{v} + h_{\mathcal{G}}(q,v) = B u + J_g(q)^\top \lambda_g + J_d^{\mathcal{G}}(q)^\top \lambda_d,
+\end{equation}
+where $u\in\R^{2N}$ stacks wheel and flywheel torques, $\lambda_g$ is the unilateral Coulomb ground wrench, and $\lambda_d$ is the docking constraint wrench ($|\lambda_{d,\text{peel}}|\le F_{\text{hold}}$). Operating solo ($\mathcal{E}=\emptyset$, Fig.~\ref{fig:overview}a), a single module threads $320\text{ mm}$ bottlenecks efficiently ($0.96\text{ W}$ cruise), yet faces two fundamental underactuated boundaries:
+
+\textbf{1) Roll Momentum Saturation:} Because a single tire contact cannot generate ground roll torque, any lateral disturbance must be absorbed by accelerating the flywheels ($\dot{H}_f\approx\tau_f$) within the finite $6\text{S}$ momentum budget:
+\begin{equation}
+\label{eq:momentum_bound}
+|H_f(t)| = \Bigl|H_f(0)+\!\int_0^t \!\tau_f(s)\,ds\Bigr| \le I_{f,\text{eff}}\omega_{f,\max} = 0.167\text{ Nms}.
+\end{equation}
+With gravity roll stiffness $m g h_c = 11.17\text{ Nm/rad}$, sustained lateral loads or impulses above ${\sim}0.12\text{ Nms}$ drive the flywheels to $1665\text{ RPM}$ and topple the module.
+
+\textbf{2) Critical Turning Speed ($v_{\mathrm{crit}}$):} Without a dedicated yaw actuator, steady turning relies on toroidal-tire camber yawing $\omega_{z,\text{tire}}(v_x,\phi)$ balancing gravity roll torque via centripetal acceleration:
+\begin{equation}
+\label{eq:vcrit}
+v_x\,\omega_{z,\text{tire}}(v_x,\phi) \ge g\tan\phi.
+\end{equation}
+Below $v_{\mathrm{crit}}\approx 0.92\text{ m/s}$ (Sec.~\ref{sec:results}), required $\omega_{z,\text{bal}}=g\tan\phi/v_x$ exceeds tire camber yaw rate, so low-speed sustained turning inevitably saturates the flywheel---directly motivating physical coupling once clear of narrow bottlenecks.

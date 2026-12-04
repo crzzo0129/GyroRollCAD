@@ -1,0 +1,42 @@
+\section{Coupled Locomotion and Topology Mechanics}
+\label{sec:theory}
+
+\subsection{Two- and Three-Unit Morphologies: Roll Offloading \& Narrow Corridors}
+\keyinsight{Side-by-side ($1\times 2$) docking immediately eliminates low-speed turning blind spots and active roll power, while $3\times 1$ serial coupling preserves $1U$ corridor width with zero flywheel power.}
+
+Docking two modules laterally into a $1\times 2$ coaxial pair ($\text{track } U=0.32\text{ m}$, Fig.~\ref{fig:overview}b) transfers roll stabilization from~\eqref{eq:momentum_bound} to ground normal-force differentials $(\lambda_{g,z,1}-\lambda_{g,z,2})\frac{U}{2}$. Flywheel power drops to $0\text{ W}$ (or $\le 0.03\text{ W}$ under learned policies), static roll capacity jumps to $17.27\text{ Nm}$ ($>25\times$ solo impulse barrier), and differential drive $\omega_z=(v_R-v_L)/U$ completely decouples yaw rate from forward speed---eliminating the solo $v_{\mathrm{crit}}$ boundary while balancing only sagittal pitch.
+
+When corridors remain restricted to $1U$ width ($320\text{ mm}$), three modules dock front-to-rear into a $3\times 1$ articulated snake (Fig.~\ref{fig:overview}c) via two rear yaw hinges. Bending the two hinges spans a triangular ground support polygon that offloads roll stabilization to ground contacts; combining sinusoidal articulation with steer-into-fall feedback enables forward serpentine progression at $0.76\text{ m/s}$ with all three flywheels strictly off ($0\text{ W}$).
+
+\subsection{Four-Unit Mechanics: \texorpdfstring{$2\times 2$}{2x2} Cycle Lock vs.\ Open Trees}
+\keyinsight{Closing a $2\times 2$ loop passively locks rear hinges into a rigid $2U$-wide deck that scrubs on turns, whereas opening a single rear magnet (\emph{break-1}) or forming a \emph{Symmetric-T} ($3{+}1$) yields zero-flywheel, pure-rolling locomotion.}
+
+Adding a second row spans 2D ground area \cite{campion1996structural} to eliminate both roll and pitch balancing ($0\text{ W}$ flywheels, static stability at rest). With $d_f=160\text{ mm}$, $|x_p|=128\text{ mm}$, $L_a=32\text{ mm}$, and pin-to-trailing-axle lever $L_b = L_a+d_f = 192\text{ mm}$ ($L_b+|x_p|=U=320\text{ mm}$), closing a $2\times 2$ magnetic loop locks its passive hinges geometrically:
+
+\begin{proposition}[Passive Cycle-Locking vs.\ Turning Scrub]
+\label{prop:loop}
+When front modules $\{1,2\}$ and rear modules $\{3,4\}$ dock laterally via rigid left--right ports and longitudinally via rear-hinge-to-front ports ($\delta_1,\delta_2\in[-\frac{\pi}{6},\frac{\pi}{6}]$), loop closure uniquely forces $\delta_1=\delta_2=0$ and identical headings $\psi_{1..4}=\psi$. However, any yaw rate $\omega=\dot{\psi}\neq 0$ forces lateral tire scrub $|v_{\mathrm{lat},i}| = |\omega|\,d_f > 0$ on all four wheels.
+\end{proposition}
+\begin{paperproof}
+Rigid lateral docking gives $\psi_1=\psi_2$ with axle separation $[0,-U]^\top$ in $\{B_1\}$, and $\psi_3=\psi_4$ with separation $[0,-U]^\top$ in $\{B_3\}$, so $\delta_1=\delta_2\triangleq\delta$. Tracing modules $3,4$ from rear pins $[x_p,0]^\top$ and $[x_p,-U]^\top$ in $\{B_1\}$ gives $\bm{p}_4-\bm{p}_3=[0,-U]^\top$, whereas lateral docking rotated by $\delta$ requires $[U\sin\delta,-U\cos\delta]^\top$. Equating yields $\sin\delta=0$ and $1-\cos\delta=0$, hence $\delta=0$. Wheels at $[\pm d_f,\pm d_f]^\top$ then incur lateral slip $v_{\mathrm{lat},i}=\pm\omega d_f$.
+\end{paperproof}
+
+To turn smoothly without scrubbing tires or adding steering servos, a four-robot collective uses two acyclic tree strategies (Fig.~\ref{fig:overview}d--e):
+
+\begin{itemize}
+\item \textbf{Dynamic $2\times 2$ Break-1 (Compact $2U$ Footprint):} On straightaways and stationary holds, all four magnetic bonds stay closed, locking the $2\times 2$ cycle into a rigid $640\text{ mm}$-wide deck. Before entering a turn, unlatching \emph{only} the rear lateral magnet between modules $3$ and $4$ breaks the cycle into an open tree: the front $1\times 2$ axle steers differentially while modules $3$ and $4$ trail independently on their passive $\pm 30^\circ$ rear hinges.
+\item \textbf{Symmetric-T ($3{+}1$, Zero-Switch \& Fault-Tolerant Tow):} Front modules $\{1,2,3\}$ form a rigid $1\times 3$ coaxial crossbar ($640\text{ mm}$ outer wheel track, $960\text{ mm}$ deck span) while module~$4$ attaches to module~$2$'s passive rear hinge. Because the topology is naturally acyclic, all four flywheels stay off ($0\text{ W}$) and smooth turns ($|\delta_2|\le 30^\circ$) incur zero kinematic slip \emph{without ever toggling a magnet}. Moreover, because the center and tail units require zero active torque, \emph{three healthy modules can snap a completely unpowered teammate onto the rear hinge to stabilize pitch and tow it home using only $2$ of $8$ motors}, while the flat $1\times 3$ front deck supports compact unmodified cargo boxes.
+\end{itemize}
+
+\begin{proposition}[$2\times 2$ Break-1 Pure-Rolling Turn \& Passive Relatch]
+\label{prop:break1}
+When the rear lateral magnet of a $2\times 2$ collective is unlatched and the front $1\times 2$ axle moves at speed $v>0$ and yaw rate $\omega$ ($v_{1,2}=v\pm\frac{U}{2}\omega$ along $\psi_f$), (i)~all four wheels roll with zero kinematic lateral slip ($|\delta_i|\le \frac{\pi}{6}$) when rear modules $k\in\{3,4\}$ swing passively under the trailer kinematics \cite{rouchon1993flatness,altafini2001some}
+\begin{equation}
+\label{eq:trailer_ode}
+\dot{\psi}_k = \frac{1}{L_b}\bigl(-v_{P_{k-2},x}\sin\psi_k + v_{P_{k-2},y}\cos\psi_k\bigr),
+\end{equation}
+where $v_{P_j}$ is the velocity of front module $j$'s rear hinge pin. (ii)~Upon exiting onto a straightaway ($\omega\equiv 0$, $ds=v\,dt>0$), trailing heading errors decay exponentially as $|\psi_k(s)-\psi_f|=O(e^{-s/L_b})$, passively closing the rear lateral port gap $|\bm{p}_{3R}(s)-\bm{p}_{4L}(s)|\to 0$ for vision-free relatching.
+\end{proposition}
+\begin{paperproof}
+Front wheels $\{1,2\}$ share a coaxial axle ($v_{\mathrm{lat},1,2}\equiv 0$), and zeroing axle-lateral velocity on each independent rear module $k\in\{3,4\}$ gives~\eqref{eq:trailer_ode}. For $\omega=0$ and $\psi_f=0$, \eqref{eq:trailer_ode} reduces to $\frac{d\psi_k}{ds}=-\frac{1}{L_b}\sin\psi_k$; Lyapunov candidate $V_k=1-\cos\psi_k$ satisfies $\frac{dV_k}{ds}=-\frac{1}{L_b}\sin^2\psi_k<0$ on $(0,\frac{\pi}{6}]$, proving exponential convergence $\psi_3,\psi_4\to 0$ and rear port gap convergence to $0$.
+\end{paperproof}

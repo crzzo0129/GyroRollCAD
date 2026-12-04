@@ -1,0 +1,284 @@
+<mujoco model="gyroroll_r1b_side_1x3">
+  <compiler angle="radian" meshdir="../meshes" autolimits="true" />
+  <option timestep="0.001" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic" impratio="10">
+    <flag warmstart="enable" />
+  </option>
+  <default>
+    <default class="visual">
+      <geom type="mesh" contype="0" conaffinity="0" group="2" />
+    </default>
+    <default class="collision_chassis">
+      <geom contype="2" conaffinity="1" group="3" friction="0.6 0.005 0.0001" rgba="0.8 0.3 0.2 0.25" />
+    </default>
+    <default class="collision_wheel">
+      <geom contype="4" conaffinity="1" group="3" condim="4" friction="1.0 0.005 0.0005" solref="0.004 1.0" solimp="0.95 0.99 0.001" rgba="0.15 0.15 0.15 0.35" />
+    </default>
+  </default>
+  <visual>
+    <headlight diffuse="0.65 0.65 0.65" ambient="0.32 0.32 0.32" specular="0.15 0.15 0.15" />
+    <global azimuth="135" elevation="-20" offwidth="1280" offheight="720" />
+  </visual>
+  <asset>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.90 0.93 0.96" rgb2="0.82 0.86 0.90" markrgb="0.70 0.74 0.80" width="300" height="300" />
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.10" />
+    <material name="mat_frame" rgba="0.314 0.490 0.569 1" />
+    <material name="mat_roof" rgba="0.369 0.553 0.631 1" />
+    <material name="mat_dock" rgba="0.259 0.380 0.463 1" />
+    <material name="mat_magnet" rgba="0.616 0.671 0.698 1" />
+    <material name="mat_electronics" rgba="0.220 0.290 0.340 1" />
+    <material name="mat_tire" rgba="0.130 0.135 0.145 1" />
+    <material name="mat_metal" rgba="0.740 0.770 0.800 1" />
+    <material name="mat_flywheel" rgba="0.820 0.680 0.340 1" />
+    <mesh name="m_chassis_frame" file="chassis_frame.stl" />
+    <mesh name="m_chassis_roof" file="chassis_roof.stl" />
+    <mesh name="m_chassis_docks" file="chassis_docks.stl" />
+    <mesh name="m_chassis_magnets" file="chassis_magnets.stl" />
+    <mesh name="m_chassis_electronics" file="chassis_electronics.stl" />
+    <mesh name="m_wheel_tire_visual" file="wheel_tire_visual.stl" />
+    <mesh name="m_wheel_hub_visual" file="wheel_hub_visual.stl" />
+    <mesh name="m_wheel_motor_rotor" file="wheel_motor_rotor.stl" />
+    <mesh name="m_flywheel_left" file="flywheel_left.stl" />
+    <mesh name="m_flywheel_right" file="flywheel_right.stl" />
+    <mesh name="m_flywheel_motor_rotor" file="flywheel_motor_rotor.stl" />
+    <mesh name="m_rear_head_arm" file="rear_head_arm.stl" />
+    <mesh name="m_rear_head_magnet" file="rear_head_magnet.stl" />
+    <mesh name="m_wheel_tire_collision" file="wheel_tire_collision.stl" />
+  </asset>
+  <worldbody>
+    <light pos="1.2 -1.2 2.8" dir="-0.3 0.3 -1" directional="true" castshadow="false" />
+    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane" contype="1" conaffinity="7" condim="4" friction="1.0 0.005 0.0005" />
+    <body name="r0_chassis" pos="0.000000 -0.320000 0.000000">
+      <freejoint name="r0_root" />
+      <inertial pos="0.004087 0.000457 0.258088" mass="3.161853" fullinertia="2.15013958e-02 2.25073017e-02 2.16765023e-02 -7.32481035e-06 -1.89773557e-03 -3.01387394e-05" />
+      <geom name="r0_vis_chassis_frame" class="visual" mesh="m_chassis_frame" material="mat_frame" />
+      <geom name="r0_vis_chassis_roof" class="visual" mesh="m_chassis_roof" material="mat_roof" />
+      <geom name="r0_vis_chassis_docks" class="visual" mesh="m_chassis_docks" material="mat_dock" />
+      <geom name="r0_vis_chassis_magnets" class="visual" mesh="m_chassis_magnets" material="mat_magnet" />
+      <geom name="r0_vis_chassis_electronics" class="visual" mesh="m_chassis_electronics" material="mat_electronics" />
+      <geom name="r0_col_upper_cabin" class="collision_chassis" type="box" pos="0 0 0.3515" size="0.090 0.077 0.046" />
+      <geom name="r0_col_fork_left" class="collision_chassis" type="box" pos="0 -0.052 0.215" size="0.068 0.008 0.090" />
+      <geom name="r0_col_fork_right" class="collision_chassis" type="box" pos="0 0.052 0.215" size="0.068 0.008 0.090" />
+      <geom name="r0_col_dock_front" class="collision_chassis" type="box" pos="0.125 0 0.2925" size="0.035 0.024 0.020" />
+      <geom name="r0_col_dock_left" class="collision_chassis" type="box" pos="0 -0.118 0.2925" size="0.024 0.042 0.020" />
+      <geom name="r0_col_dock_right" class="collision_chassis" type="box" pos="0 0.118 0.2925" size="0.024 0.042 0.020" />
+      <site name="r0_imu_site" pos="-0.082500 -0.000000 0.253500" size="0.008" rgba="0.9 0.2 0.2 0.9" />
+      <site name="r0_payload_deck" pos="0 0 0.3975" size="0.010" rgba="0.2 0.8 0.4 0.7" />
+      <site name="r0_dock_front" pos="0.160 0 0.2925" size="0.008" rgba="0.2 0.6 1.0 0.8" />
+      <site name="r0_dock_left" pos="0 -0.160 0.2925" size="0.008" rgba="0.2 0.6 1.0 0.8" />
+      <site name="r0_dock_right" pos="0 0.160 0.2925" size="0.008" rgba="0.2 0.6 1.0 0.8" />
+      <body name="r0_wheel" pos="0.000000 0.000000 0.087500">
+        <joint name="r0_wheel_joint" type="hinge" axis="0 1 0" damping="0.002" />
+        <inertial pos="0.000000 -0.001845 0.000007" mass="1.301431" fullinertia="2.70316399e-03 4.21138341e-03 2.70308871e-03 4.54896794e-18 -7.38416409e-19 5.16022193e-08" />
+        <geom name="r0_vis_wheel_tire" class="visual" mesh="m_wheel_tire_visual" material="mat_tire" />
+        <geom name="r0_vis_wheel_hub" class="visual" mesh="m_wheel_hub_visual" material="mat_metal" />
+        <geom name="r0_col_wheel_tire" class="collision_wheel" type="mesh" mesh="m_wheel_tire_collision" />
+      </body>
+      <body name="r0_wheel_motor_rotor" pos="0.000000 -0.028644 0.255916">
+        <joint name="r0_wheel_motor_joint" type="hinge" axis="0 1 0" damping="0.0005" />
+        <inertial pos="-0.000000 -0.000000 -0.000000" mass="0.064656" fullinertia="1.69587449e-04 3.06562896e-04 1.69587449e-04 -3.40863058e-20 -2.10600453e-20 -1.86286147e-19" />
+        <geom name="r0_vis_wheel_motor_rotor" class="visual" mesh="m_wheel_motor_rotor" material="mat_metal" />
+      </body>
+      <body name="r0_flywheel_left" pos="0.000000 -0.090000 0.184057">
+        <joint name="r0_flywheel_left_joint" type="hinge" axis="1 0 0" damping="0.0002" />
+        <inertial pos="0.006978 0.000001 0.000001" mass="0.363213" fullinertia="3.11404085e-04 3.30143427e-04 3.30147944e-04 -1.42891990e-09 -1.19104757e-09 -3.42127973e-09" />
+        <geom name="r0_vis_flywheel_left" class="visual" mesh="m_flywheel_left" material="mat_flywheel" />
+      </body>
+      <body name="r0_flywheel_right" pos="0.000000 0.090000 0.184057">
+        <joint name="r0_flywheel_right_joint" type="hinge" axis="1 0 0" damping="0.0002" />
+        <inertial pos="0.011091 0.000001 0.000001" mass="0.371894" fullinertia="3.11473532e-04 4.46019474e-04 4.46023990e-04 -2.89053671e-10 -3.67211144e-10 -3.42128330e-09" />
+        <geom name="r0_vis_flywheel_right" class="visual" mesh="m_flywheel_right" material="mat_flywheel" />
+      </body>
+      <body name="r0_flywheel_motor_rotor" pos="0.000000 0.000000 0.197500">
+        <joint name="r0_flywheel_motor_joint" type="hinge" axis="1 0 0" damping="0.0002" />
+        <inertial pos="0.015588 -0.000002 -0.000000" mass="0.125482" fullinertia="1.03528267e-04 3.19697078e-04 3.19695564e-04 1.45952408e-09 2.84894068e-18 -9.75639344e-20" />
+        <geom name="r0_vis_flywheel_motor_rotor" class="visual" mesh="m_flywheel_motor_rotor" material="mat_metal" />
+      </body>
+      <body name="r0_rear_head" pos="-0.128000 0.000000 0.292500">
+        <joint name="r0_rear_head_joint" type="hinge" axis="0 0 1" limited="true" range="-0.523599 0.523599" damping="0.01" frictionloss="0.005" solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001" />
+        <inertial pos="-0.021219 0.000000 -0.000000" mass="0.110742" fullinertia="2.11489935e-05 1.67003200e-05 1.67262490e-05 -8.03556302e-15 1.27248404e-13 -1.96225327e-17" />
+        <geom name="r0_vis_rear_head_arm" class="visual" mesh="m_rear_head_arm" material="mat_dock" />
+        <geom name="r0_vis_rear_head_magnet" class="visual" mesh="m_rear_head_magnet" material="mat_magnet" />
+        <geom name="r0_col_rear_head" class="collision_chassis" type="box" pos="-0.016 0 0" size="0.018 0.024 0.020" />
+        <site name="r0_dock_rear" pos="-0.032 0 0" size="0.008" rgba="0.2 0.6 1.0 0.8" />
+      </body>
+    </body>
+    <body name="r1_chassis" pos="0.000000 0.000000 0.000000">
+      <freejoint name="r1_root" />
+      <inertial pos="0.004087 0.000457 0.258088" mass="3.161853" fullinertia="2.15013958e-02 2.25073017e-02 2.16765023e-02 -7.32481035e-06 -1.89773557e-03 -3.01387394e-05" />
+      <geom name="r1_vis_chassis_frame" class="visual" mesh="m_chassis_frame" material="mat_frame" />
+      <geom name="r1_vis_chassis_roof" class="visual" mesh="m_chassis_roof" material="mat_roof" />
+      <geom name="r1_vis_chassis_docks" class="visual" mesh="m_chassis_docks" material="mat_dock" />
+      <geom name="r1_vis_chassis_magnets" class="visual" mesh="m_chassis_magnets" material="mat_magnet" />
+      <geom name="r1_vis_chassis_electronics" class="visual" mesh="m_chassis_electronics" material="mat_electronics" />
+      <geom name="r1_col_upper_cabin" class="collision_chassis" type="box" pos="0 0 0.3515" size="0.090 0.077 0.046" />
+      <geom name="r1_col_fork_left" class="collision_chassis" type="box" pos="0 -0.052 0.215" size="0.068 0.008 0.090" />
+      <geom name="r1_col_fork_right" class="collision_chassis" type="box" pos="0 0.052 0.215" size="0.068 0.008 0.090" />
+      <geom name="r1_col_dock_front" class="collision_chassis" type="box" pos="0.125 0 0.2925" size="0.035 0.024 0.020" />
+      <geom name="r1_col_dock_left" class="collision_chassis" type="box" pos="0 -0.118 0.2925" size="0.024 0.042 0.020" />
+      <geom name="r1_col_dock_right" class="collision_chassis" type="box" pos="0 0.118 0.2925" size="0.024 0.042 0.020" />
+      <site name="r1_imu_site" pos="-0.082500 -0.000000 0.253500" size="0.008" rgba="0.9 0.2 0.2 0.9" />
+      <site name="r1_payload_deck" pos="0 0 0.3975" size="0.010" rgba="0.2 0.8 0.4 0.7" />
+      <site name="r1_dock_front" pos="0.160 0 0.2925" size="0.008" rgba="0.2 0.6 1.0 0.8" />
+      <site name="r1_dock_left" pos="0 -0.160 0.2925" size="0.008" rgba="0.2 0.6 1.0 0.8" />
+      <site name="r1_dock_right" pos="0 0.160 0.2925" size="0.008" rgba="0.2 0.6 1.0 0.8" />
+      <body name="r1_wheel" pos="0.000000 0.000000 0.087500">
+        <joint name="r1_wheel_joint" type="hinge" axis="0 1 0" damping="0.002" />
+        <inertial pos="0.000000 -0.001845 0.000007" mass="1.301431" fullinertia="2.70316399e-03 4.21138341e-03 2.70308871e-03 4.54896794e-18 -7.38416409e-19 5.16022193e-08" />
+        <geom name="r1_vis_wheel_tire" class="visual" mesh="m_wheel_tire_visual" material="mat_tire" />
+        <geom name="r1_vis_wheel_hub" class="visual" mesh="m_wheel_hub_visual" material="mat_metal" />
+        <geom name="r1_col_wheel_tire" class="collision_wheel" type="mesh" mesh="m_wheel_tire_collision" />
+      </body>
+      <body name="r1_wheel_motor_rotor" pos="0.000000 -0.028644 0.255916">
+        <joint name="r1_wheel_motor_joint" type="hinge" axis="0 1 0" damping="0.0005" />
+        <inertial pos="-0.000000 -0.000000 -0.000000" mass="0.064656" fullinertia="1.69587449e-04 3.06562896e-04 1.69587449e-04 -3.40863058e-20 -2.10600453e-20 -1.86286147e-19" />
+        <geom name="r1_vis_wheel_motor_rotor" class="visual" mesh="m_wheel_motor_rotor" material="mat_metal" />
+      </body>
+      <body name="r1_flywheel_left" pos="0.000000 -0.090000 0.184057">
+        <joint name="r1_flywheel_left_joint" type="hinge" axis="1 0 0" damping="0.0002" />
+        <inertial pos="0.006978 0.000001 0.000001" mass="0.363213" fullinertia="3.11404085e-04 3.30143427e-04 3.30147944e-04 -1.42891990e-09 -1.19104757e-09 -3.42127973e-09" />
+        <geom name="r1_vis_flywheel_left" class="visual" mesh="m_flywheel_left" material="mat_flywheel" />
+      </body>
+      <body name="r1_flywheel_right" pos="0.000000 0.090000 0.184057">
+        <joint name="r1_flywheel_right_joint" type="hinge" axis="1 0 0" damping="0.0002" />
+        <inertial pos="0.011091 0.000001 0.000001" mass="0.371894" fullinertia="3.11473532e-04 4.46019474e-04 4.46023990e-04 -2.89053671e-10 -3.67211144e-10 -3.42128330e-09" />
+        <geom name="r1_vis_flywheel_right" class="visual" mesh="m_flywheel_right" material="mat_flywheel" />
+      </body>
+      <body name="r1_flywheel_motor_rotor" pos="0.000000 0.000000 0.197500">
+        <joint name="r1_flywheel_motor_joint" type="hinge" axis="1 0 0" damping="0.0002" />
+        <inertial pos="0.015588 -0.000002 -0.000000" mass="0.125482" fullinertia="1.03528267e-04 3.19697078e-04 3.19695564e-04 1.45952408e-09 2.84894068e-18 -9.75639344e-20" />
+        <geom name="r1_vis_flywheel_motor_rotor" class="visual" mesh="m_flywheel_motor_rotor" material="mat_metal" />
+      </body>
+      <body name="r1_rear_head" pos="-0.128000 0.000000 0.292500">
+        <joint name="r1_rear_head_joint" type="hinge" axis="0 0 1" limited="true" range="-0.523599 0.523599" damping="0.01" frictionloss="0.005" solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001" />
+        <inertial pos="-0.021219 0.000000 -0.000000" mass="0.110742" fullinertia="2.11489935e-05 1.67003200e-05 1.67262490e-05 -8.03556302e-15 1.27248404e-13 -1.96225327e-17" />
+        <geom name="r1_vis_rear_head_arm" class="visual" mesh="m_rear_head_arm" material="mat_dock" />
+        <geom name="r1_vis_rear_head_magnet" class="visual" mesh="m_rear_head_magnet" material="mat_magnet" />
+        <geom name="r1_col_rear_head" class="collision_chassis" type="box" pos="-0.016 0 0" size="0.018 0.024 0.020" />
+        <site name="r1_dock_rear" pos="-0.032 0 0" size="0.008" rgba="0.2 0.6 1.0 0.8" />
+      </body>
+    </body>
+    <body name="r2_chassis" pos="0.000000 0.320000 0.000000">
+      <freejoint name="r2_root" />
+      <inertial pos="0.004087 0.000457 0.258088" mass="3.161853" fullinertia="2.15013958e-02 2.25073017e-02 2.16765023e-02 -7.32481035e-06 -1.89773557e-03 -3.01387394e-05" />
+      <geom name="r2_vis_chassis_frame" class="visual" mesh="m_chassis_frame" material="mat_frame" />
+      <geom name="r2_vis_chassis_roof" class="visual" mesh="m_chassis_roof" material="mat_roof" />
+      <geom name="r2_vis_chassis_docks" class="visual" mesh="m_chassis_docks" material="mat_dock" />
+      <geom name="r2_vis_chassis_magnets" class="visual" mesh="m_chassis_magnets" material="mat_magnet" />
+      <geom name="r2_vis_chassis_electronics" class="visual" mesh="m_chassis_electronics" material="mat_electronics" />
+      <geom name="r2_col_upper_cabin" class="collision_chassis" type="box" pos="0 0 0.3515" size="0.090 0.077 0.046" />
+      <geom name="r2_col_fork_left" class="collision_chassis" type="box" pos="0 -0.052 0.215" size="0.068 0.008 0.090" />
+      <geom name="r2_col_fork_right" class="collision_chassis" type="box" pos="0 0.052 0.215" size="0.068 0.008 0.090" />
+      <geom name="r2_col_dock_front" class="collision_chassis" type="box" pos="0.125 0 0.2925" size="0.035 0.024 0.020" />
+      <geom name="r2_col_dock_left" class="collision_chassis" type="box" pos="0 -0.118 0.2925" size="0.024 0.042 0.020" />
+      <geom name="r2_col_dock_right" class="collision_chassis" type="box" pos="0 0.118 0.2925" size="0.024 0.042 0.020" />
+      <site name="r2_imu_site" pos="-0.082500 -0.000000 0.253500" size="0.008" rgba="0.9 0.2 0.2 0.9" />
+      <site name="r2_payload_deck" pos="0 0 0.3975" size="0.010" rgba="0.2 0.8 0.4 0.7" />
+      <site name="r2_dock_front" pos="0.160 0 0.2925" size="0.008" rgba="0.2 0.6 1.0 0.8" />
+      <site name="r2_dock_left" pos="0 -0.160 0.2925" size="0.008" rgba="0.2 0.6 1.0 0.8" />
+      <site name="r2_dock_right" pos="0 0.160 0.2925" size="0.008" rgba="0.2 0.6 1.0 0.8" />
+      <body name="r2_wheel" pos="0.000000 0.000000 0.087500">
+        <joint name="r2_wheel_joint" type="hinge" axis="0 1 0" damping="0.002" />
+        <inertial pos="0.000000 -0.001845 0.000007" mass="1.301431" fullinertia="2.70316399e-03 4.21138341e-03 2.70308871e-03 4.54896794e-18 -7.38416409e-19 5.16022193e-08" />
+        <geom name="r2_vis_wheel_tire" class="visual" mesh="m_wheel_tire_visual" material="mat_tire" />
+        <geom name="r2_vis_wheel_hub" class="visual" mesh="m_wheel_hub_visual" material="mat_metal" />
+        <geom name="r2_col_wheel_tire" class="collision_wheel" type="mesh" mesh="m_wheel_tire_collision" />
+      </body>
+      <body name="r2_wheel_motor_rotor" pos="0.000000 -0.028644 0.255916">
+        <joint name="r2_wheel_motor_joint" type="hinge" axis="0 1 0" damping="0.0005" />
+        <inertial pos="-0.000000 -0.000000 -0.000000" mass="0.064656" fullinertia="1.69587449e-04 3.06562896e-04 1.69587449e-04 -3.40863058e-20 -2.10600453e-20 -1.86286147e-19" />
+        <geom name="r2_vis_wheel_motor_rotor" class="visual" mesh="m_wheel_motor_rotor" material="mat_metal" />
+      </body>
+      <body name="r2_flywheel_left" pos="0.000000 -0.090000 0.184057">
+        <joint name="r2_flywheel_left_joint" type="hinge" axis="1 0 0" damping="0.0002" />
+        <inertial pos="0.006978 0.000001 0.000001" mass="0.363213" fullinertia="3.11404085e-04 3.30143427e-04 3.30147944e-04 -1.42891990e-09 -1.19104757e-09 -3.42127973e-09" />
+        <geom name="r2_vis_flywheel_left" class="visual" mesh="m_flywheel_left" material="mat_flywheel" />
+      </body>
+      <body name="r2_flywheel_right" pos="0.000000 0.090000 0.184057">
+        <joint name="r2_flywheel_right_joint" type="hinge" axis="1 0 0" damping="0.0002" />
+        <inertial pos="0.011091 0.000001 0.000001" mass="0.371894" fullinertia="3.11473532e-04 4.46019474e-04 4.46023990e-04 -2.89053671e-10 -3.67211144e-10 -3.42128330e-09" />
+        <geom name="r2_vis_flywheel_right" class="visual" mesh="m_flywheel_right" material="mat_flywheel" />
+      </body>
+      <body name="r2_flywheel_motor_rotor" pos="0.000000 0.000000 0.197500">
+        <joint name="r2_flywheel_motor_joint" type="hinge" axis="1 0 0" damping="0.0002" />
+        <inertial pos="0.015588 -0.000002 -0.000000" mass="0.125482" fullinertia="1.03528267e-04 3.19697078e-04 3.19695564e-04 1.45952408e-09 2.84894068e-18 -9.75639344e-20" />
+        <geom name="r2_vis_flywheel_motor_rotor" class="visual" mesh="m_flywheel_motor_rotor" material="mat_metal" />
+      </body>
+      <body name="r2_rear_head" pos="-0.128000 0.000000 0.292500">
+        <joint name="r2_rear_head_joint" type="hinge" axis="0 0 1" limited="true" range="-0.523599 0.523599" damping="0.01" frictionloss="0.005" solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001" />
+        <inertial pos="-0.021219 0.000000 -0.000000" mass="0.110742" fullinertia="2.11489935e-05 1.67003200e-05 1.67262490e-05 -8.03556302e-15 1.27248404e-13 -1.96225327e-17" />
+        <geom name="r2_vis_rear_head_arm" class="visual" mesh="m_rear_head_arm" material="mat_dock" />
+        <geom name="r2_vis_rear_head_magnet" class="visual" mesh="m_rear_head_magnet" material="mat_magnet" />
+        <geom name="r2_col_rear_head" class="collision_chassis" type="box" pos="-0.016 0 0" size="0.018 0.024 0.020" />
+        <site name="r2_dock_rear" pos="-0.032 0 0" size="0.008" rgba="0.2 0.6 1.0 0.8" />
+      </body>
+    </body>
+  </worldbody>
+  <equality>
+    <joint name="r0_wheel_belt_ratio" joint1="r0_wheel_motor_joint" joint2="r0_wheel_joint" polycoef="0 3.0 0 0 0" solref="0.002 1" solimp="0.99 0.999 0.0001" />
+    <joint name="r0_flywheel_left_belt_ratio" joint1="r0_flywheel_motor_joint" joint2="r0_flywheel_left_joint" polycoef="0 2.0 0 0 0" solref="0.002 1" solimp="0.99 0.999 0.0001" />
+    <joint name="r0_flywheel_right_belt_ratio" joint1="r0_flywheel_motor_joint" joint2="r0_flywheel_right_joint" polycoef="0 2.0 0 0 0" solref="0.002 1" solimp="0.99 0.999 0.0001" />
+    <joint name="r1_wheel_belt_ratio" joint1="r1_wheel_motor_joint" joint2="r1_wheel_joint" polycoef="0 3.0 0 0 0" solref="0.002 1" solimp="0.99 0.999 0.0001" />
+    <joint name="r1_flywheel_left_belt_ratio" joint1="r1_flywheel_motor_joint" joint2="r1_flywheel_left_joint" polycoef="0 2.0 0 0 0" solref="0.002 1" solimp="0.99 0.999 0.0001" />
+    <joint name="r1_flywheel_right_belt_ratio" joint1="r1_flywheel_motor_joint" joint2="r1_flywheel_right_joint" polycoef="0 2.0 0 0 0" solref="0.002 1" solimp="0.99 0.999 0.0001" />
+    <joint name="r2_wheel_belt_ratio" joint1="r2_wheel_motor_joint" joint2="r2_wheel_joint" polycoef="0 3.0 0 0 0" solref="0.002 1" solimp="0.99 0.999 0.0001" />
+    <joint name="r2_flywheel_left_belt_ratio" joint1="r2_flywheel_motor_joint" joint2="r2_flywheel_left_joint" polycoef="0 2.0 0 0 0" solref="0.002 1" solimp="0.99 0.999 0.0001" />
+    <joint name="r2_flywheel_right_belt_ratio" joint1="r2_flywheel_motor_joint" joint2="r2_flywheel_right_joint" polycoef="0 2.0 0 0 0" solref="0.002 1" solimp="0.99 0.999 0.0001" />
+    <weld name="mag_weld_0" site1="r0_dock_right" site2="r1_dock_left" solref="0.004 1.0" solimp="0.95 0.99 0.001" />
+    <weld name="mag_weld_1" site1="r1_dock_right" site2="r2_dock_left" solref="0.004 1.0" solimp="0.95 0.99 0.001" />
+  </equality>
+  <actuator>
+    <motor name="r0_wheel_motor" joint="r0_wheel_motor_joint" gear="1" ctrllimited="true" ctrlrange="-1.8 1.8" />
+    <motor name="r0_flywheel_motor" joint="r0_flywheel_motor_joint" gear="1" ctrllimited="true" ctrlrange="-1.6 1.6" />
+    <motor name="r1_wheel_motor" joint="r1_wheel_motor_joint" gear="1" ctrllimited="true" ctrlrange="-1.8 1.8" />
+    <motor name="r1_flywheel_motor" joint="r1_flywheel_motor_joint" gear="1" ctrllimited="true" ctrlrange="-1.6 1.6" />
+    <motor name="r2_wheel_motor" joint="r2_wheel_motor_joint" gear="1" ctrllimited="true" ctrlrange="-1.8 1.8" />
+    <motor name="r2_flywheel_motor" joint="r2_flywheel_motor_joint" gear="1" ctrllimited="true" ctrlrange="-1.6 1.6" />
+  </actuator>
+  <sensor>
+    <framequat name="r0_imu_quat" objtype="site" objname="r0_imu_site" />
+    <gyro name="r0_imu_gyro" site="r0_imu_site" />
+    <accelerometer name="r0_imu_accel" site="r0_imu_site" />
+    <jointpos name="r0_wheel_pos" joint="r0_wheel_joint" />
+    <jointvel name="r0_wheel_vel" joint="r0_wheel_joint" />
+    <jointpos name="r0_wheel_motor_pos" joint="r0_wheel_motor_joint" />
+    <jointvel name="r0_wheel_motor_vel" joint="r0_wheel_motor_joint" />
+    <jointpos name="r0_flywheel_left_pos" joint="r0_flywheel_left_joint" />
+    <jointvel name="r0_flywheel_left_vel" joint="r0_flywheel_left_joint" />
+    <jointpos name="r0_flywheel_right_pos" joint="r0_flywheel_right_joint" />
+    <jointvel name="r0_flywheel_right_vel" joint="r0_flywheel_right_joint" />
+    <jointpos name="r0_flywheel_motor_pos" joint="r0_flywheel_motor_joint" />
+    <jointvel name="r0_flywheel_motor_vel" joint="r0_flywheel_motor_joint" />
+    <jointpos name="r0_rear_head_pos" joint="r0_rear_head_joint" />
+    <jointvel name="r0_rear_head_vel" joint="r0_rear_head_joint" />
+    <framequat name="r1_imu_quat" objtype="site" objname="r1_imu_site" />
+    <gyro name="r1_imu_gyro" site="r1_imu_site" />
+    <accelerometer name="r1_imu_accel" site="r1_imu_site" />
+    <jointpos name="r1_wheel_pos" joint="r1_wheel_joint" />
+    <jointvel name="r1_wheel_vel" joint="r1_wheel_joint" />
+    <jointpos name="r1_wheel_motor_pos" joint="r1_wheel_motor_joint" />
+    <jointvel name="r1_wheel_motor_vel" joint="r1_wheel_motor_joint" />
+    <jointpos name="r1_flywheel_left_pos" joint="r1_flywheel_left_joint" />
+    <jointvel name="r1_flywheel_left_vel" joint="r1_flywheel_left_joint" />
+    <jointpos name="r1_flywheel_right_pos" joint="r1_flywheel_right_joint" />
+    <jointvel name="r1_flywheel_right_vel" joint="r1_flywheel_right_joint" />
+    <jointpos name="r1_flywheel_motor_pos" joint="r1_flywheel_motor_joint" />
+    <jointvel name="r1_flywheel_motor_vel" joint="r1_flywheel_motor_joint" />
+    <jointpos name="r1_rear_head_pos" joint="r1_rear_head_joint" />
+    <jointvel name="r1_rear_head_vel" joint="r1_rear_head_joint" />
+    <framequat name="r2_imu_quat" objtype="site" objname="r2_imu_site" />
+    <gyro name="r2_imu_gyro" site="r2_imu_site" />
+    <accelerometer name="r2_imu_accel" site="r2_imu_site" />
+    <jointpos name="r2_wheel_pos" joint="r2_wheel_joint" />
+    <jointvel name="r2_wheel_vel" joint="r2_wheel_joint" />
+    <jointpos name="r2_wheel_motor_pos" joint="r2_wheel_motor_joint" />
+    <jointvel name="r2_wheel_motor_vel" joint="r2_wheel_motor_joint" />
+    <jointpos name="r2_flywheel_left_pos" joint="r2_flywheel_left_joint" />
+    <jointvel name="r2_flywheel_left_vel" joint="r2_flywheel_left_joint" />
+    <jointpos name="r2_flywheel_right_pos" joint="r2_flywheel_right_joint" />
+    <jointvel name="r2_flywheel_right_vel" joint="r2_flywheel_right_joint" />
+    <jointpos name="r2_flywheel_motor_pos" joint="r2_flywheel_motor_joint" />
+    <jointvel name="r2_flywheel_motor_vel" joint="r2_flywheel_motor_joint" />
+    <jointpos name="r2_rear_head_pos" joint="r2_rear_head_joint" />
+    <jointvel name="r2_rear_head_vel" joint="r2_rear_head_joint" />
+  </sensor>
+</mujoco>

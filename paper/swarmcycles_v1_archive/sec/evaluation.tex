@@ -1,0 +1,68 @@
+\section{Control Stack and Full-CAD Validation}
+\label{sec:results}
+
+\subsection{Unified Control Across $N=1\text{--}4$ Morphologies}
+Because connection topology and passive mechanics handle roll/pitch closure and trailer articulation, onboard control remains lightweight across all modes: (1)~\emph{Solo \& $1\times 2$ Balancing}: solo modules run closed-loop pitch/roll stabilization (LQR or energy-regularized PPO) respecting $6\text{S}$ actuator limits; upon $1\times 2$ lateral docking, flywheels ramp to $0\text{ RPM}$ and coaxial wheels track differential velocities while balancing pitch. (2)~\emph{$3\times 1$ Snake}: all three flywheels remain off ($0\text{ W}$) while wheel PI loops pair with steer-into-fall serpentine articulation. (3)~\emph{Static $N=4$ Trees ($2\times 2$ Break-1 \& Symmetric-T)}: all four flywheels sleep ($0\text{ W}$); front coaxial wheels track differential $(v_x,\omega_z)$ commands while trailing wheel references project kinematically onto each passive hinge angle $h_i$ (or freewheel at $0\text{ Nm}$ in dead-tail towing).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig3_solo_vs_coupled.pdf}
+\vspace{-0.8em}
+\caption{\textbf{Full-CAD MuJoCo Solo Boundaries vs.\ $1\times 2$ Coupling:} (a)~Solo lean-turn speed sweep ($\phi=6^\circ$): below $v_{\mathrm{crit}}\approx 0.92\text{ m/s}$, measured tire centripetal acceleration $v_x\omega_z$ falls short of gravity demand $g\tan\phi$, saturating the $6\text{S}$ flywheel; above $v_{\mathrm{crit}}$, steady lean turning succeeds. (b)~Roll torque impulse at $t=0.20\text{ s}$: a solo module survives $J_x=0.08\text{ Nms}$ (blue, reaching $1669\text{ RPM}$) but saturates and topples at $J_x=0.18\text{ Nms}$ (red), whereas a $1\times 2$ pair absorbs $J_x=0.18\text{ Nms}$ passively with flywheels off ($0\text{ W}$, $<0.02^\circ$ roll, green).}
+\label{fig:solo_coupled}
+\vspace{-0.6em}
+\end{figure*}
+
+\subsection{Full-CAD MuJoCo Evaluation ($N=1\text{--}4$)}
+All results below are generated directly in MuJoCo using the 168-part R1B rigid-body CAD meshes, closed-mesh inertias (Table~\ref{tab:params}), toroidal tire contact meshes, and realistic electrical motor power $P_{\mathrm{elec}}=\sum_i[\max(0,\tau_i\dot{q}_i)+c_{\mathrm{cu},i}\tau_i^2]$ ($c_{\mathrm{cu},w}=12.8$, $c_{\mathrm{cu},f}=22.0\text{ W/Nm}^2$).
+
+\textbf{1) Solo Boundaries vs.\ $1\times 2$ Offloading (Fig.~\ref{fig:solo_coupled}, Table~\ref{tab:metrics}):}
+Under an 8-command velocity/yaw suite, a solo module ($N{=}1$) cruises efficiently ($0.96\text{ W}$ total, $0.46\text{ W}$ flywheel, $v_x\text{ RMSE}=0.073\text{ m/s}$), yet exhibits poor low-speed yaw tracking ($\omega_z\text{ RMSE}=0.252\text{ rad/s}$) due to the toroidal-tire critical speed $v_{\mathrm{crit}}\approx 0.92\text{ m/s}$ (Fig.~\ref{fig:solo_coupled}a). Under lateral roll impulses (Fig.~\ref{fig:solo_coupled}b), solo stabilization survives $J_x=0.08\text{ Nms}$ ($1.29^\circ$ peak roll) but saturates its $1665\text{ RPM}$ ceiling and topples at $J_x=0.18\text{ Nms}$. Coupling into a $1\times 2$ pair absorbs the same $0.18\text{ Nms}$ impulse with $0\text{ W}$ flywheels ($0.01^\circ$ roll) and cuts yaw RMSE $18\times$ to $0.014\text{ rad/s}$ at just $0.71\text{ W/unit}$ ($0.03\text{ W/unit}$ flywheel).
+
+\textbf{2) Narrow-Corridor $3\times 1$ Snake (Table~\ref{tab:metrics}):}
+When corridor width prohibits lateral docking ($1U=320\text{ mm}$), the $3\times 1$ snake locks out all three flywheels ($0.00\text{ W}$) and advances $9.02\text{ m}$ over $12\text{ s}$ ($0.764\text{ m/s}$ average speed) with peak roll capped at $2.82^\circ$ and $5.16\text{ W/unit}$ total power.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig4_cycle_vs_tree.pdf}
+\vspace{-1.4em}
+\caption{\textbf{Four-Robot $90^\circ$ Turn ($v=0.5\text{ m/s}$, $0\text{ W}$ Flywheels):} Top: Closing all four magnets in a $2\times 2$ loop spikes peak motor torque to $1.73\text{ Nm}$ (near the $1.80\text{ Nm}$ limit, $96.6\text{ W}$), whereas unlatching one rear magnet (\emph{break-1}), Symmetric-T, and $2/8$-motor Dead-Tail Tow cut peak torque $14\text{--}24\times$ ($0.072\text{--}0.126\text{ Nm}$). Bottom: On the straight exit ($t>7\text{ s}$), the $64.7\text{ mm}$ unlatched rear port gap passively decays below $3\text{ mm}$ by $t=8.16\text{ s}$ ($1.16\text{ s}$) for vision-free relatching.}
+\label{fig:cycle_tree}
+\vspace{-0.6em}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Full-CAD MuJoCo Performance Across $N=1\text{--}4$ Morphologies}
+\label{tab:metrics}
+\footnotesize
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{2.7pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Morphology ($N$)} & \textbf{Width} & \textbf{Motors} & \textbf{Fly.\ Pwr} & \textbf{Peak $\tau_m$} & \textbf{Total Pwr} & \textbf{Max Roll} \\
+\midrule
+Solo ($N{=}1$, PPO v3) & $1U$ & $2/2$ & $0.46\text{ W}$ & --- & $0.96\text{ W}$ & --- \\
+$1{\times}2$ Pair ($N{=}2$, PPO v3) & $2U$ & $2/4$ & $0.03\text{ W}$ & --- & $1.43\text{ W}$ & $<0.4^\circ$ \\
+$3{\times}1$ Snake ($N{=}3$, 0W) & $1U$ & $3/6^*$ & $\mathbf{0.00\text{ W}}$ & --- & $15.48\text{ W}$ & $2.82^\circ$ \\
+\midrule
+\multicolumn{7}{@{}l}{\scriptsize \emph{Unified $90^\circ$ Turn + Straight Exit Benchmark ($N{=}4$, $22.0\text{ kg}$, $v{=}0.50\text{ m/s}$, $0\text{ W}$ Flywheels):}} \\
+$2{\times}2$ Closed Loop & $2U$ & $4/8$ & $\mathbf{0.00\text{ W}}$ & \textcolor{red!75!black}{$1.726\text{ Nm}$} & \textcolor{red!75!black}{$96.57\text{ W}$} & $0.02^\circ$ \\
+\textbf{$2{\times}2$ Break-1 Tree} & $2U$ & $4/8$ & $\mathbf{0.00\text{ W}}$ & $\mathbf{0.072\text{ Nm}}$ & $\mathbf{2.95\text{ W}}$ & $0.02^\circ$ \\
+\textbf{Symmetric-T ($3{+}1$)} & $3U$ & $4/8$ & $\mathbf{0.00\text{ W}}$ & $\mathbf{0.091\text{ Nm}}$ & $\mathbf{3.16\text{ W}}$ & $\mathbf{0.00^\circ}$ \\
+\textbf{Sym-T Dead-Tail Tow} & $3U$ & $\mathbf{2/8}$ & $\mathbf{0.00\text{ W}}$ & $\mathbf{0.126\text{ Nm}}$ & $\mathbf{3.22\text{ W}}$ & $\mathbf{0.00^\circ}$ \\
+\bottomrule
+\multicolumn{7}{@{}l}{\scriptsize $^*$Serpentine $3{\times}1$ uses wheel drives + hinge steering; all $N{=}4$ modes use zero hinge actuators.}
+\end{tabular}%
+}
+\vspace{-0.7em}
+\end{table}
+
+\textbf{3) Four-Robot Cycle Lock vs.\ Tree Turning \& Dead-Tail Tow (Fig.~\ref{fig:cycle_tree}, Table~\ref{tab:metrics}):}
+Over an identical $12\text{ s}$ maneuver ($2\text{ s}$ straight ramp to $0.50\text{ m/s}$, $5\text{ s}$ $90^\circ$ left turn at $\omega_z=0.314\text{ rad/s}$, $5\text{ s}$ straight exit) with all four flywheels strictly off ($0.00\text{ W}$):
+\begin{itemize}
+\item Keeping all four magnets locked in a \textbf{$2\times 2$ Closed Loop} forces severe tire scrubbing: peak wheel motor torque surges to $1.726\text{ Nm}$ (nearly saturating the $1.80\text{ Nm}$ DD9015-1 ceiling), turning power spikes to $96.57\text{ W}$, and full-maneuver $\text{CoT}=0.599$.
+\item Unlatching only the rear lateral magnet (\textbf{$2\times 2$ Break-1}) drops peak motor torque $\mathbf{24\times}$ to $0.072\text{ Nm}$, slashes turning power $\mathbf{32.7\times}$ to $2.95\text{ W}$ ($\text{CoT}=0.031$, $19.6\times$ lower), and keeps passive hinges within $12.8^\circ < 30^\circ$. On the straight exit ($t>7.0\text{ s}$), the $64.7\text{ mm}$ rear port gap passively contracts below $3\text{ mm}$ by $t=8.16\text{ s}$ ($1.16\text{ s}$), relatching cleanly without vision.
+\item \textbf{Symmetric-T ($3{+}1$)} achieves comparable zero-slip performance ($0.091\text{ Nm}$ peak torque, $3.16\text{ W}$, $\text{CoT}=0.032$, $0.00^\circ$ roll) \emph{without ever toggling a magnet}. Even when both the center and tail modules are completely unpowered (\textbf{Dead-Tail Tow}, $2/8$ active motors), the outer front wheels tow the $22.0\text{ kg}$ collective through the $90^\circ$ turn at just $0.126\text{ Nm}$ peak torque and $3.22\text{ W}$ ($\text{CoT}=0.034$).
+\end{itemize}

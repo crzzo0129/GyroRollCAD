@@ -1,0 +1,962 @@
+[
+  {
+    "payload_kg": 0.0,
+    "a_brake": 0.25,
+    "total_mass_kg": 21.997083999999997,
+    "survived": true,
+    "fail_phase": null,
+    "sim_time_s": 20.99,
+    "max_roll_deg_moving": 0.12198545792935768,
+    "max_pitch_deg_moving": 0.17636250399807746,
+    "max_pitch_deg_brake": 0.0843094663321923,
+    "max_hinge_deg": 14.649603628587185,
+    "vx_rmse": 0.0015247218334290317,
+    "wz_rmse": 0.015103681304553631,
+    "p99_wheel_torque_turn_Nm": 0.2801761900506582,
+    "mean_pcu_W_moving": 0.35643922751067236,
+    "max_box_slip_mm": 0.0,
+    "weld_static_force_N": {
+      "lat r0-r1": 0.32100811835603643,
+      "lat r1-r2": 0.1207183804076176,
+      "tail r1-r3": 0.6461516870682099
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 36.50248025552487,
+      "lat r1-r2": 36.68291640130175,
+      "tail r1-r3": 6.7259464474420065
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 3.048980148513864,
+      "lat r1-r2": 3.3326130580521545,
+      "tail r1-r3": 1.3963776607997456
+    }
+  },
+  {
+    "payload_kg": 5.0,
+    "a_brake": 0.25,
+    "total_mass_kg": 26.997083999999997,
+    "survived": true,
+    "fail_phase": null,
+    "sim_time_s": 20.99,
+    "max_roll_deg_moving": 0.11944860755352077,
+    "max_pitch_deg_moving": 0.21460123687414645,
+    "max_pitch_deg_brake": 0.1261658926910953,
+    "max_hinge_deg": 14.669612411192535,
+    "vx_rmse": 0.001800624033297704,
+    "wz_rmse": 0.01819542465739437,
+    "p99_wheel_torque_turn_Nm": 0.4228241818389934,
+    "mean_pcu_W_moving": 0.515749390748557,
+    "max_box_slip_mm": 0.8088965611393131,
+    "weld_static_force_N": {
+      "lat r0-r1": 0.657737334055376,
+      "lat r1-r2": 0.6072385275220971,
+      "tail r1-r3": 0.5967837107227821
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 28.36765779307531,
+      "lat r1-r2": 28.64655486999047,
+      "tail r1-r3": 10.60883374566726
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 4.278220931452085,
+      "lat r1-r2": 4.048878625911374,
+      "tail r1-r3": 1.529731689979745
+    }
+  },
+  {
+    "payload_kg": 10.0,
+    "a_brake": 0.25,
+    "total_mass_kg": 31.997083999999997,
+    "survived": true,
+    "fail_phase": null,
+    "sim_time_s": 20.99,
+    "max_roll_deg_moving": 0.11726333709690094,
+    "max_pitch_deg_moving": 0.26458374798816714,
+    "max_pitch_deg_brake": 0.16509085858680672,
+    "max_hinge_deg": 14.687590861055407,
+    "vx_rmse": 0.0020290471718637966,
+    "wz_rmse": 0.020765427327679033,
+    "p99_wheel_torque_turn_Nm": 0.5531807523201201,
+    "mean_pcu_W_moving": 0.7383908967959352,
+    "max_box_slip_mm": 0.1877142387195891,
+    "weld_static_force_N": {
+      "lat r0-r1": 0.9780216925429495,
+      "lat r1-r2": 0.9242844835433446,
+      "tail r1-r3": 0.7593634174841687
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 36.707216308067814,
+      "lat r1-r2": 36.44395421202754,
+      "tail r1-r3": 10.770574637275962
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 7.614367418022969,
+      "lat r1-r2": 6.469878393473003,
+      "tail r1-r3": 1.727723704800737
+    }
+  },
+  {
+    "payload_kg": 20.0,
+    "a_brake": 0.25,
+    "total_mass_kg": 41.997084,
+    "survived": true,
+    "fail_phase": null,
+    "sim_time_s": 20.99,
+    "max_roll_deg_moving": 0.11148531682433564,
+    "max_pitch_deg_moving": 0.3823209274202447,
+    "max_pitch_deg_brake": 0.24217957484365485,
+    "max_hinge_deg": 14.72344931588117,
+    "vx_rmse": 0.0022749744103394386,
+    "wz_rmse": 0.025599635907464596,
+    "p99_wheel_torque_turn_Nm": 0.8042127879444989,
+    "mean_pcu_W_moving": 1.4452370818279934,
+    "max_box_slip_mm": 0.12861307853404894,
+    "weld_static_force_N": {
+      "lat r0-r1": 1.4758997368876363,
+      "lat r1-r2": 1.4560012912973925,
+      "tail r1-r3": 0.8823530130120645
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 55.086062680299804,
+      "lat r1-r2": 54.551220607070626,
+      "tail r1-r3": 13.39814408892563
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 9.542602823719172,
+      "lat r1-r2": 8.265283181690391,
+      "tail r1-r3": 2.898656426136093
+    }
+  },
+  {
+    "payload_kg": 30.0,
+    "a_brake": 0.25,
+    "total_mass_kg": 51.997084,
+    "survived": true,
+    "fail_phase": null,
+    "sim_time_s": 20.99,
+    "max_roll_deg_moving": 0.10156611511042958,
+    "max_pitch_deg_moving": 0.49132431737376253,
+    "max_pitch_deg_brake": 0.3400856847422369,
+    "max_hinge_deg": 14.726223935041995,
+    "vx_rmse": 0.0024275635659099957,
+    "wz_rmse": 0.029834828909946032,
+    "p99_wheel_torque_turn_Nm": 0.955891891261229,
+    "mean_pcu_W_moving": 2.278862225107565,
+    "max_box_slip_mm": 0.15232568802907612,
+    "weld_static_force_N": {
+      "lat r0-r1": 0.5983646216699019,
+      "lat r1-r2": 0.6367343862960602,
+      "tail r1-r3": 0.9439967949609661
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 81.06740033310949,
+      "lat r1-r2": 81.12789653356633,
+      "tail r1-r3": 15.25615880389944
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 10.327818158144668,
+      "lat r1-r2": 9.199222289525222,
+      "tail r1-r3": 4.844483005392881
+    }
+  },
+  {
+    "payload_kg": 40.0,
+    "a_brake": 0.25,
+    "total_mass_kg": 61.997084,
+    "survived": true,
+    "fail_phase": null,
+    "sim_time_s": 20.99,
+    "max_roll_deg_moving": 0.10205895149963107,
+    "max_pitch_deg_moving": 0.5971717762008601,
+    "max_pitch_deg_brake": 0.4344639138056863,
+    "max_hinge_deg": 14.731423224493613,
+    "vx_rmse": 0.0029585466739841496,
+    "wz_rmse": 0.03350049604904218,
+    "p99_wheel_torque_turn_Nm": 1.0556349554122935,
+    "mean_pcu_W_moving": 2.9034935338088097,
+    "max_box_slip_mm": 0.15992045532935723,
+    "weld_static_force_N": {
+      "lat r0-r1": 1.9549068037604478,
+      "lat r1-r2": 1.7510065419778456,
+      "tail r1-r3": 1.2964819323464056
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 101.09624813466868,
+      "lat r1-r2": 100.16950454622658,
+      "tail r1-r3": 21.128198341967753
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 11.958017526886293,
+      "lat r1-r2": 9.918960474303558,
+      "tail r1-r3": 6.8095101772985815
+    }
+  },
+  {
+    "payload_kg": 0.0,
+    "a_brake": 0.5,
+    "total_mass_kg": 21.997083999999997,
+    "survived": true,
+    "fail_phase": null,
+    "sim_time_s": 19.99,
+    "max_roll_deg_moving": 0.12198545792935768,
+    "max_pitch_deg_moving": 0.17636250399807746,
+    "max_pitch_deg_brake": 0.1740482491589878,
+    "max_hinge_deg": 14.649603628587185,
+    "vx_rmse": 0.0015247218334290317,
+    "wz_rmse": 0.015103681304553631,
+    "p99_wheel_torque_turn_Nm": 0.2801761900506582,
+    "mean_pcu_W_moving": 0.35643922751067236,
+    "max_box_slip_mm": 0.0,
+    "weld_static_force_N": {
+      "lat r0-r1": 0.32100811835603643,
+      "lat r1-r2": 0.1207183804076176,
+      "tail r1-r3": 0.6461516870682099
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 36.50248025552487,
+      "lat r1-r2": 36.68291640130175,
+      "tail r1-r3": 6.7259464474420065
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 3.048980148513864,
+      "lat r1-r2": 3.3326130580521545,
+      "tail r1-r3": 1.3963776607997456
+    }
+  },
+  {
+    "payload_kg": 5.0,
+    "a_brake": 0.5,
+    "total_mass_kg": 26.997083999999997,
+    "survived": true,
+    "fail_phase": null,
+    "sim_time_s": 19.99,
+    "max_roll_deg_moving": 0.11944860755352077,
+    "max_pitch_deg_moving": 0.21460123687414645,
+    "max_pitch_deg_brake": 0.2664525049004236,
+    "max_hinge_deg": 14.669612411192535,
+    "vx_rmse": 0.001800624033297704,
+    "wz_rmse": 0.01819542465739437,
+    "p99_wheel_torque_turn_Nm": 0.4228241818389934,
+    "mean_pcu_W_moving": 0.515749390748557,
+    "max_box_slip_mm": 0.8088965611393131,
+    "weld_static_force_N": {
+      "lat r0-r1": 0.657737334055376,
+      "lat r1-r2": 0.6072385275220971,
+      "tail r1-r3": 0.5967837107227821
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 28.36765779307531,
+      "lat r1-r2": 28.64655486999047,
+      "tail r1-r3": 10.60883374566726
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 4.278220931452085,
+      "lat r1-r2": 4.048878625911374,
+      "tail r1-r3": 1.529731689979745
+    }
+  },
+  {
+    "payload_kg": 10.0,
+    "a_brake": 0.5,
+    "total_mass_kg": 31.997083999999997,
+    "survived": true,
+    "fail_phase": null,
+    "sim_time_s": 19.99,
+    "max_roll_deg_moving": 0.11726333709690094,
+    "max_pitch_deg_moving": 0.26458374798816714,
+    "max_pitch_deg_brake": 0.3562121270375933,
+    "max_hinge_deg": 14.687590861055407,
+    "vx_rmse": 0.0020290471718637966,
+    "wz_rmse": 0.020765427327679033,
+    "p99_wheel_torque_turn_Nm": 0.5531807523201201,
+    "mean_pcu_W_moving": 0.7383908967959352,
+    "max_box_slip_mm": 0.1877142387195891,
+    "weld_static_force_N": {
+      "lat r0-r1": 0.9780216925429495,
+      "lat r1-r2": 0.9242844835433446,
+      "tail r1-r3": 0.7593634174841687
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 36.707216308067814,
+      "lat r1-r2": 36.44395421202754,
+      "tail r1-r3": 10.770574637275962
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 7.614367418022969,
+      "lat r1-r2": 6.469878393473003,
+      "tail r1-r3": 1.727723704800737
+    }
+  },
+  {
+    "payload_kg": 20.0,
+    "a_brake": 0.5,
+    "total_mass_kg": 41.997084,
+    "survived": true,
+    "fail_phase": null,
+    "sim_time_s": 19.99,
+    "max_roll_deg_moving": 0.11148531682433564,
+    "max_pitch_deg_moving": 0.3823209274202447,
+    "max_pitch_deg_brake": 0.530690164935832,
+    "max_hinge_deg": 14.72344931588117,
+    "vx_rmse": 0.0022749744103394386,
+    "wz_rmse": 0.025599635907464596,
+    "p99_wheel_torque_turn_Nm": 0.8042127879444989,
+    "mean_pcu_W_moving": 1.4452370818279934,
+    "max_box_slip_mm": 0.12861307853404894,
+    "weld_static_force_N": {
+      "lat r0-r1": 1.4758997368876363,
+      "lat r1-r2": 1.4560012912973925,
+      "tail r1-r3": 0.8823530130120645
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 55.086062680299804,
+      "lat r1-r2": 54.551220607070626,
+      "tail r1-r3": 13.39814408892563
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 9.542602823719172,
+      "lat r1-r2": 8.265283181690391,
+      "tail r1-r3": 2.898656426136093
+    }
+  },
+  {
+    "payload_kg": 30.0,
+    "a_brake": 0.5,
+    "total_mass_kg": 51.997084,
+    "survived": true,
+    "fail_phase": null,
+    "sim_time_s": 19.99,
+    "max_roll_deg_moving": 0.10156611511042958,
+    "max_pitch_deg_moving": 0.49132431737376253,
+    "max_pitch_deg_brake": 0.7367033737913873,
+    "max_hinge_deg": 14.726223935041995,
+    "vx_rmse": 0.0024275635659099957,
+    "wz_rmse": 0.029834828909946032,
+    "p99_wheel_torque_turn_Nm": 0.955891891261229,
+    "mean_pcu_W_moving": 2.278862225107565,
+    "max_box_slip_mm": 0.15232568802907612,
+    "weld_static_force_N": {
+      "lat r0-r1": 0.5983646216699019,
+      "lat r1-r2": 0.6367343862960602,
+      "tail r1-r3": 0.9439967949609661
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 81.06740033310949,
+      "lat r1-r2": 81.12789653356633,
+      "tail r1-r3": 15.25615880389944
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 10.327818158144668,
+      "lat r1-r2": 9.199222289525222,
+      "tail r1-r3": 4.844483005392881
+    }
+  },
+  {
+    "payload_kg": 40.0,
+    "a_brake": 0.5,
+    "total_mass_kg": 61.997084,
+    "survived": true,
+    "fail_phase": null,
+    "sim_time_s": 19.99,
+    "max_roll_deg_moving": 0.10205895149963107,
+    "max_pitch_deg_moving": 0.5971717762008601,
+    "max_pitch_deg_brake": 0.9625990455990883,
+    "max_hinge_deg": 14.731423224493613,
+    "vx_rmse": 0.0029585466739841496,
+    "wz_rmse": 0.03350049604904218,
+    "p99_wheel_torque_turn_Nm": 1.0556349554122935,
+    "mean_pcu_W_moving": 2.9034935338088097,
+    "max_box_slip_mm": 0.15992045532935723,
+    "weld_static_force_N": {
+      "lat r0-r1": 1.9549068037604478,
+      "lat r1-r2": 1.7510065419778456,
+      "tail r1-r3": 1.2964819323464056
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 101.09624813466868,
+      "lat r1-r2": 100.16950454622658,
+      "tail r1-r3": 21.128198341967753
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 11.958017526886293,
+      "lat r1-r2": 9.918960474303558,
+      "tail r1-r3": 6.8095101772985815
+    }
+  },
+  {
+    "payload_kg": 0.0,
+    "a_brake": 1.0,
+    "total_mass_kg": 21.997083999999997,
+    "survived": true,
+    "fail_phase": null,
+    "sim_time_s": 19.49,
+    "max_roll_deg_moving": 0.12198545792935768,
+    "max_pitch_deg_moving": 0.17636250399807746,
+    "max_pitch_deg_brake": 0.39071680691816596,
+    "max_hinge_deg": 14.649603628587185,
+    "vx_rmse": 0.0015247218334290317,
+    "wz_rmse": 0.015103681304553631,
+    "p99_wheel_torque_turn_Nm": 0.2801761900506582,
+    "mean_pcu_W_moving": 0.35643922751067236,
+    "max_box_slip_mm": 0.0,
+    "weld_static_force_N": {
+      "lat r0-r1": 0.32100811835603643,
+      "lat r1-r2": 0.1207183804076176,
+      "tail r1-r3": 0.6461516870682099
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 36.50248025552487,
+      "lat r1-r2": 36.68291640130175,
+      "tail r1-r3": 6.7259464474420065
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 3.048980148513864,
+      "lat r1-r2": 3.3326130580521545,
+      "tail r1-r3": 1.3963776607997456
+    }
+  },
+  {
+    "payload_kg": 5.0,
+    "a_brake": 1.0,
+    "total_mass_kg": 26.997083999999997,
+    "survived": true,
+    "fail_phase": null,
+    "sim_time_s": 19.49,
+    "max_roll_deg_moving": 0.11944860755352077,
+    "max_pitch_deg_moving": 0.21460123687414645,
+    "max_pitch_deg_brake": 0.5812525596922892,
+    "max_hinge_deg": 14.669612411192535,
+    "vx_rmse": 0.001800624033297704,
+    "wz_rmse": 0.01819542465739437,
+    "p99_wheel_torque_turn_Nm": 0.4228241818389934,
+    "mean_pcu_W_moving": 0.515749390748557,
+    "max_box_slip_mm": 0.8088965611393131,
+    "weld_static_force_N": {
+      "lat r0-r1": 0.657737334055376,
+      "lat r1-r2": 0.6072385275220971,
+      "tail r1-r3": 0.5967837107227821
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 28.36765779307531,
+      "lat r1-r2": 28.64655486999047,
+      "tail r1-r3": 10.60883374566726
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 4.278220931452085,
+      "lat r1-r2": 4.048878625911374,
+      "tail r1-r3": 1.529731689979745
+    }
+  },
+  {
+    "payload_kg": 10.0,
+    "a_brake": 1.0,
+    "total_mass_kg": 31.997083999999997,
+    "survived": true,
+    "fail_phase": null,
+    "sim_time_s": 19.49,
+    "max_roll_deg_moving": 0.11726333709690094,
+    "max_pitch_deg_moving": 0.26458374798816714,
+    "max_pitch_deg_brake": 0.770068025673077,
+    "max_hinge_deg": 14.687590861055407,
+    "vx_rmse": 0.0020290471718637966,
+    "wz_rmse": 0.020765427327679033,
+    "p99_wheel_torque_turn_Nm": 0.5531807523201201,
+    "mean_pcu_W_moving": 0.7383908967959352,
+    "max_box_slip_mm": 0.1877142387195891,
+    "weld_static_force_N": {
+      "lat r0-r1": 0.9780216925429495,
+      "lat r1-r2": 0.9242844835433446,
+      "tail r1-r3": 0.7593634174841687
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 36.707216308067814,
+      "lat r1-r2": 36.44395421202754,
+      "tail r1-r3": 10.770574637275962
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 7.614367418022969,
+      "lat r1-r2": 6.469878393473003,
+      "tail r1-r3": 1.727723704800737
+    }
+  },
+  {
+    "payload_kg": 20.0,
+    "a_brake": 1.0,
+    "total_mass_kg": 41.997084,
+    "survived": true,
+    "fail_phase": null,
+    "sim_time_s": 19.49,
+    "max_roll_deg_moving": 0.11148531682433564,
+    "max_pitch_deg_moving": 0.3823209274202447,
+    "max_pitch_deg_brake": 1.6911871232411653,
+    "max_hinge_deg": 14.72344931588117,
+    "vx_rmse": 0.0022749744103394386,
+    "wz_rmse": 0.025599635907464596,
+    "p99_wheel_torque_turn_Nm": 0.8042127879444989,
+    "mean_pcu_W_moving": 1.4452370818279934,
+    "max_box_slip_mm": 0.12861307853404894,
+    "weld_static_force_N": {
+      "lat r0-r1": 1.4758997368876363,
+      "lat r1-r2": 1.4560012912973925,
+      "tail r1-r3": 0.8823530130120645
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 55.086062680299804,
+      "lat r1-r2": 54.551220607070626,
+      "tail r1-r3": 13.39814408892563
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 9.542602823719172,
+      "lat r1-r2": 8.265283181690391,
+      "tail r1-r3": 2.898656426136093
+    }
+  },
+  {
+    "payload_kg": 30.0,
+    "a_brake": 1.0,
+    "total_mass_kg": 51.997084,
+    "survived": false,
+    "fail_phase": "brake",
+    "sim_time_s": 18.02,
+    "max_roll_deg_moving": 0.10156611511042958,
+    "max_pitch_deg_moving": 0.49132431737376253,
+    "max_pitch_deg_brake": 34.33193541774042,
+    "max_hinge_deg": 14.726223935041995,
+    "vx_rmse": 0.0024275635659099957,
+    "wz_rmse": 0.029834828909946032,
+    "p99_wheel_torque_turn_Nm": 0.955891891261229,
+    "mean_pcu_W_moving": 2.278862225107565,
+    "max_box_slip_mm": 0.24929156277326128,
+    "weld_static_force_N": {
+      "lat r0-r1": 0.5983646216699019,
+      "lat r1-r2": 0.6367343862960602,
+      "tail r1-r3": 0.9439967949609661
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 81.06740033310949,
+      "lat r1-r2": 81.12789653356633,
+      "tail r1-r3": 15.25615880389944
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 10.327818158144668,
+      "lat r1-r2": 9.199222289525222,
+      "tail r1-r3": 4.844483005392881
+    }
+  },
+  {
+    "payload_kg": 40.0,
+    "a_brake": 1.0,
+    "total_mass_kg": 61.997084,
+    "survived": false,
+    "fail_phase": "brake",
+    "sim_time_s": 17.83,
+    "max_roll_deg_moving": 0.10205895149963107,
+    "max_pitch_deg_moving": 0.5971717762008601,
+    "max_pitch_deg_brake": 33.520105912965306,
+    "max_hinge_deg": 14.731423224493613,
+    "vx_rmse": 0.0029585466739841496,
+    "wz_rmse": 0.03350049604904218,
+    "p99_wheel_torque_turn_Nm": 1.0556349554122935,
+    "mean_pcu_W_moving": 2.9034935338088097,
+    "max_box_slip_mm": 0.2915898110861965,
+    "weld_static_force_N": {
+      "lat r0-r1": 1.9549068037604478,
+      "lat r1-r2": 1.7510065419778456,
+      "tail r1-r3": 1.2964819323464056
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 101.09624813466868,
+      "lat r1-r2": 100.16950454622658,
+      "tail r1-r3": 21.128198341967753
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 11.958017526886293,
+      "lat r1-r2": 9.918960474303558,
+      "tail r1-r3": 6.8095101772985815
+    }
+  },
+  {
+    "payload_kg": 0.0,
+    "a_brake": 2.0,
+    "total_mass_kg": 21.997083999999997,
+    "survived": true,
+    "fail_phase": null,
+    "sim_time_s": 19.24,
+    "max_roll_deg_moving": 0.12198545792935768,
+    "max_pitch_deg_moving": 0.17636250399807746,
+    "max_pitch_deg_brake": 0.8198237323899351,
+    "max_hinge_deg": 14.649603628587185,
+    "vx_rmse": 0.0015247218334290317,
+    "wz_rmse": 0.015103681304553631,
+    "p99_wheel_torque_turn_Nm": 0.2801761900506582,
+    "mean_pcu_W_moving": 0.35643922751067236,
+    "max_box_slip_mm": 0.0,
+    "weld_static_force_N": {
+      "lat r0-r1": 0.32100811835603643,
+      "lat r1-r2": 0.1207183804076176,
+      "tail r1-r3": 0.6461516870682099
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 36.50248025552487,
+      "lat r1-r2": 36.68291640130175,
+      "tail r1-r3": 6.7259464474420065
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 3.048980148513864,
+      "lat r1-r2": 3.3326130580521545,
+      "tail r1-r3": 1.3963776607997456
+    }
+  },
+  {
+    "payload_kg": 5.0,
+    "a_brake": 2.0,
+    "total_mass_kg": 26.997083999999997,
+    "survived": true,
+    "fail_phase": null,
+    "sim_time_s": 19.24,
+    "max_roll_deg_moving": 0.11944860755352077,
+    "max_pitch_deg_moving": 0.21460123687414645,
+    "max_pitch_deg_brake": 1.323451118802133,
+    "max_hinge_deg": 14.669612411192535,
+    "vx_rmse": 0.001800624033297704,
+    "wz_rmse": 0.01819542465739437,
+    "p99_wheel_torque_turn_Nm": 0.4228241818389934,
+    "mean_pcu_W_moving": 0.515749390748557,
+    "max_box_slip_mm": 0.8088965611393131,
+    "weld_static_force_N": {
+      "lat r0-r1": 0.657737334055376,
+      "lat r1-r2": 0.6072385275220971,
+      "tail r1-r3": 0.5967837107227821
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 28.36765779307531,
+      "lat r1-r2": 28.64655486999047,
+      "tail r1-r3": 10.60883374566726
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 4.278220931452085,
+      "lat r1-r2": 4.048878625911374,
+      "tail r1-r3": 1.529731689979745
+    }
+  },
+  {
+    "payload_kg": 10.0,
+    "a_brake": 2.0,
+    "total_mass_kg": 31.997083999999997,
+    "survived": true,
+    "fail_phase": null,
+    "sim_time_s": 19.24,
+    "max_roll_deg_moving": 0.11726333709690094,
+    "max_pitch_deg_moving": 0.26458374798816714,
+    "max_pitch_deg_brake": 3.0512722666736174,
+    "max_hinge_deg": 14.687590861055407,
+    "vx_rmse": 0.0020290471718637966,
+    "wz_rmse": 0.020765427327679033,
+    "p99_wheel_torque_turn_Nm": 0.5531807523201201,
+    "mean_pcu_W_moving": 0.7383908967959352,
+    "max_box_slip_mm": 0.1877142387195891,
+    "weld_static_force_N": {
+      "lat r0-r1": 0.9780216925429495,
+      "lat r1-r2": 0.9242844835433446,
+      "tail r1-r3": 0.7593634174841687
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 36.707216308067814,
+      "lat r1-r2": 36.44395421202754,
+      "tail r1-r3": 10.770574637275962
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 7.614367418022969,
+      "lat r1-r2": 6.469878393473003,
+      "tail r1-r3": 1.727723704800737
+    }
+  },
+  {
+    "payload_kg": 20.0,
+    "a_brake": 2.0,
+    "total_mass_kg": 41.997084,
+    "survived": false,
+    "fail_phase": "brake",
+    "sim_time_s": 17.91,
+    "max_roll_deg_moving": 0.11148531682433564,
+    "max_pitch_deg_moving": 0.3823209274202447,
+    "max_pitch_deg_brake": 33.707096647551076,
+    "max_hinge_deg": 14.72344931588117,
+    "vx_rmse": 0.0022749744103394386,
+    "wz_rmse": 0.025599635907464596,
+    "p99_wheel_torque_turn_Nm": 0.8042127879444989,
+    "mean_pcu_W_moving": 1.4452370818279934,
+    "max_box_slip_mm": 0.1759264440228601,
+    "weld_static_force_N": {
+      "lat r0-r1": 1.4758997368876363,
+      "lat r1-r2": 1.4560012912973925,
+      "tail r1-r3": 0.8823530130120645
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 55.086062680299804,
+      "lat r1-r2": 54.551220607070626,
+      "tail r1-r3": 13.39814408892563
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 9.542602823719172,
+      "lat r1-r2": 8.265283181690391,
+      "tail r1-r3": 2.898656426136093
+    }
+  },
+  {
+    "payload_kg": 30.0,
+    "a_brake": 2.0,
+    "total_mass_kg": 51.997084,
+    "survived": false,
+    "fail_phase": "brake",
+    "sim_time_s": 17.69,
+    "max_roll_deg_moving": 0.10156611511042958,
+    "max_pitch_deg_moving": 0.49132431737376253,
+    "max_pitch_deg_brake": 33.40876689663028,
+    "max_hinge_deg": 14.726223935041995,
+    "vx_rmse": 0.0024275635659099957,
+    "wz_rmse": 0.029834828909946032,
+    "p99_wheel_torque_turn_Nm": 0.955891891261229,
+    "mean_pcu_W_moving": 2.278862225107565,
+    "max_box_slip_mm": 0.24467631339329948,
+    "weld_static_force_N": {
+      "lat r0-r1": 0.5983646216699019,
+      "lat r1-r2": 0.6367343862960602,
+      "tail r1-r3": 0.9439967949609661
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 81.06740033310949,
+      "lat r1-r2": 81.12789653356633,
+      "tail r1-r3": 15.25615880389944
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 10.327818158144668,
+      "lat r1-r2": 9.199222289525222,
+      "tail r1-r3": 4.844483005392881
+    }
+  },
+  {
+    "payload_kg": 40.0,
+    "a_brake": 2.0,
+    "total_mass_kg": 61.997084,
+    "survived": false,
+    "fail_phase": "brake",
+    "sim_time_s": 17.62,
+    "max_roll_deg_moving": 0.10205895149963107,
+    "max_pitch_deg_moving": 0.5971717762008601,
+    "max_pitch_deg_brake": 33.210895014287566,
+    "max_hinge_deg": 14.731423224493613,
+    "vx_rmse": 0.0029585466739841496,
+    "wz_rmse": 0.03350049604904218,
+    "p99_wheel_torque_turn_Nm": 1.0556349554122935,
+    "mean_pcu_W_moving": 2.9034935338088097,
+    "max_box_slip_mm": 0.19273249224482997,
+    "weld_static_force_N": {
+      "lat r0-r1": 1.9549068037604478,
+      "lat r1-r2": 1.7510065419778456,
+      "tail r1-r3": 1.2964819323464056
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 101.09624813466868,
+      "lat r1-r2": 100.16950454622658,
+      "tail r1-r3": 21.128198341967753
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 11.958017526886293,
+      "lat r1-r2": 9.918960474303558,
+      "tail r1-r3": 6.8095101772985815
+    }
+  },
+  {
+    "payload_kg": 0.0,
+    "a_brake": null,
+    "total_mass_kg": 21.997083999999997,
+    "survived": true,
+    "fail_phase": null,
+    "sim_time_s": 18.99,
+    "max_roll_deg_moving": 0.12198545792935768,
+    "max_pitch_deg_moving": 0.17636250399807746,
+    "max_pitch_deg_brake": 2.0852554230558997,
+    "max_hinge_deg": 14.649603628587185,
+    "vx_rmse": 0.0015247218334290317,
+    "wz_rmse": 0.015103681304553631,
+    "p99_wheel_torque_turn_Nm": 0.2801761900506582,
+    "mean_pcu_W_moving": 0.35643922751067236,
+    "max_box_slip_mm": 0.0,
+    "weld_static_force_N": {
+      "lat r0-r1": 0.32100811835603643,
+      "lat r1-r2": 0.1207183804076176,
+      "tail r1-r3": 0.6461516870682099
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 36.50248025552487,
+      "lat r1-r2": 36.68291640130175,
+      "tail r1-r3": 6.7259464474420065
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 3.048980148513864,
+      "lat r1-r2": 3.3326130580521545,
+      "tail r1-r3": 1.3963776607997456
+    }
+  },
+  {
+    "payload_kg": 5.0,
+    "a_brake": null,
+    "total_mass_kg": 26.997083999999997,
+    "survived": true,
+    "fail_phase": null,
+    "sim_time_s": 18.99,
+    "max_roll_deg_moving": 0.11944860755352077,
+    "max_pitch_deg_moving": 0.21460123687414645,
+    "max_pitch_deg_brake": 3.756184040910986,
+    "max_hinge_deg": 14.669612411192535,
+    "vx_rmse": 0.001800624033297704,
+    "wz_rmse": 0.01819542465739437,
+    "p99_wheel_torque_turn_Nm": 0.4228241818389934,
+    "mean_pcu_W_moving": 0.515749390748557,
+    "max_box_slip_mm": 0.8088965611393131,
+    "weld_static_force_N": {
+      "lat r0-r1": 0.657737334055376,
+      "lat r1-r2": 0.6072385275220971,
+      "tail r1-r3": 0.5967837107227821
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 28.36765779307531,
+      "lat r1-r2": 28.64655486999047,
+      "tail r1-r3": 10.60883374566726
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 4.278220931452085,
+      "lat r1-r2": 4.048878625911374,
+      "tail r1-r3": 1.529731689979745
+    }
+  },
+  {
+    "payload_kg": 10.0,
+    "a_brake": null,
+    "total_mass_kg": 31.997083999999997,
+    "survived": true,
+    "fail_phase": null,
+    "sim_time_s": 18.99,
+    "max_roll_deg_moving": 0.11726333709690094,
+    "max_pitch_deg_moving": 0.26458374798816714,
+    "max_pitch_deg_brake": 6.987359759899105,
+    "max_hinge_deg": 14.687590861055407,
+    "vx_rmse": 0.0020290471718637966,
+    "wz_rmse": 0.020765427327679033,
+    "p99_wheel_torque_turn_Nm": 0.5531807523201201,
+    "mean_pcu_W_moving": 0.7383908967959352,
+    "max_box_slip_mm": 0.5525010491707281,
+    "weld_static_force_N": {
+      "lat r0-r1": 0.9780216925429495,
+      "lat r1-r2": 0.9242844835433446,
+      "tail r1-r3": 0.7593634174841687
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 36.707216308067814,
+      "lat r1-r2": 36.44395421202754,
+      "tail r1-r3": 10.770574637275962
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 7.614367418022969,
+      "lat r1-r2": 6.469878393473003,
+      "tail r1-r3": 1.727723704800737
+    }
+  },
+  {
+    "payload_kg": 20.0,
+    "a_brake": null,
+    "total_mass_kg": 41.997084,
+    "survived": false,
+    "fail_phase": "brake",
+    "sim_time_s": 17.65,
+    "max_roll_deg_moving": 0.11148531682433564,
+    "max_pitch_deg_moving": 0.3823209274202447,
+    "max_pitch_deg_brake": 33.49331040330065,
+    "max_hinge_deg": 14.72344931588117,
+    "vx_rmse": 0.0022749744103394386,
+    "wz_rmse": 0.025599635907464596,
+    "p99_wheel_torque_turn_Nm": 0.8042127879444989,
+    "mean_pcu_W_moving": 1.4452370818279934,
+    "max_box_slip_mm": 0.23111713796722425,
+    "weld_static_force_N": {
+      "lat r0-r1": 1.4758997368876363,
+      "lat r1-r2": 1.4560012912973925,
+      "tail r1-r3": 0.8823530130120645
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 55.086062680299804,
+      "lat r1-r2": 54.551220607070626,
+      "tail r1-r3": 13.39814408892563
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 9.542602823719172,
+      "lat r1-r2": 8.265283181690391,
+      "tail r1-r3": 2.898656426136093
+    }
+  },
+  {
+    "payload_kg": 30.0,
+    "a_brake": null,
+    "total_mass_kg": 51.997084,
+    "survived": false,
+    "fail_phase": "brake",
+    "sim_time_s": 17.55,
+    "max_roll_deg_moving": 0.10156611511042958,
+    "max_pitch_deg_moving": 0.49132431737376253,
+    "max_pitch_deg_brake": 33.78649782233675,
+    "max_hinge_deg": 14.726223935041995,
+    "vx_rmse": 0.0024275635659099957,
+    "wz_rmse": 0.029834828909946032,
+    "p99_wheel_torque_turn_Nm": 0.955891891261229,
+    "mean_pcu_W_moving": 2.278862225107565,
+    "max_box_slip_mm": 0.3593765841302788,
+    "weld_static_force_N": {
+      "lat r0-r1": 0.5983646216699019,
+      "lat r1-r2": 0.6367343862960602,
+      "tail r1-r3": 0.9439967949609661
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 81.06740033310949,
+      "lat r1-r2": 81.12789653356633,
+      "tail r1-r3": 15.25615880389944
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 10.327818158144668,
+      "lat r1-r2": 9.199222289525222,
+      "tail r1-r3": 4.844483005392881
+    }
+  },
+  {
+    "payload_kg": 40.0,
+    "a_brake": null,
+    "total_mass_kg": 61.997084,
+    "survived": false,
+    "fail_phase": "brake",
+    "sim_time_s": 17.51,
+    "max_roll_deg_moving": 0.10205895149963107,
+    "max_pitch_deg_moving": 0.5971717762008601,
+    "max_pitch_deg_brake": 34.129819375556856,
+    "max_hinge_deg": 14.731423224493613,
+    "vx_rmse": 0.0029585466739841496,
+    "wz_rmse": 0.03350049604904218,
+    "p99_wheel_torque_turn_Nm": 1.0556349554122935,
+    "mean_pcu_W_moving": 2.9034935338088097,
+    "max_box_slip_mm": 0.4040702423399528,
+    "weld_static_force_N": {
+      "lat r0-r1": 1.9549068037604478,
+      "lat r1-r2": 1.7510065419778456,
+      "tail r1-r3": 1.2964819323464056
+    },
+    "weld_p99_force_moving_N": {
+      "lat r0-r1": 101.09624813466868,
+      "lat r1-r2": 100.16950454622658,
+      "tail r1-r3": 21.128198341967753
+    },
+    "weld_p99_moment_moving_Nm": {
+      "lat r0-r1": 11.958017526886293,
+      "lat r1-r2": 9.918960474303558,
+      "tail r1-r3": 6.8095101772985815
+    }
+  }
+]

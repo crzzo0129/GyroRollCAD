@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GyroRoll R1B · 2×2 环肩鞍座与旋转托盘简化模型验证</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0e151d;
+  --panel:#14202c;
+  --card:#1a2938;
+  --line:#2b3e50;
+  --ink:#ebf3f7;
+  --muted:#9ab0c4;
+  --accent:#f4b46e;
+  --teal:#68e0c9;
+  --blue:#67b7ff;
+  --warn:#ff7b6b;
+  --ok:#6de39b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+.app{display:grid;grid-template-rows:50px auto}
+header{
+  display:flex;align-items:center;gap:12px;padding:0 16px;
+  background:#101a25;border-bottom:1px solid var(--line);
+}
+header h1{margin:0;font-size:15px;font-weight:650;white-space:nowrap}
+header h1 span{color:var(--teal);font-weight:500;margin-left:8px;font-size:12.5px}
+header .meta{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:12px}
+header a{
+  color:var(--ink);text-decoration:none;padding:4px 10px;border:1px solid var(--line);
+  border-radius:6px;background:#182635;font-size:12px;white-space:nowrap;
+}
+header a:hover{border-color:#6991b0;background:#223447}
+
+.grid-main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:660px}
+.stage{position:relative;overflow:hidden;background:#0f1822;min-height:460px}
+#view{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#view:active{cursor:grabbing}
+
+.hud-top{
+  position:absolute;top:12px;left:12px;right:12px;
+  display:flex;flex-wrap:wrap;gap:6px;pointer-events:none;
+}
+.hud-top>*{pointer-events:auto}
+.btn{
+  font:inherit;font-size:12px;color:var(--ink);padding:5px 9px;border-radius:6px;
+  border:1px solid var(--line);background:rgba(20,32,44,.9);cursor:pointer;white-space:nowrap;
+}
+.btn:hover{border-color:#6991b0;background:#24384c}
+.btn[aria-pressed=true]{border-color:var(--accent);color:#ffe4c4;background:rgba(52,41,28,.92)}
+
+.hud-banner{
+  position:absolute;bottom:38px;left:12px;right:12px;max-width:560px;
+  background:rgba(16,25,35,.88);border:1px solid var(--line);border-radius:8px;
+  padding:7px 11px;font-size:12px;pointer-events:none;
+}
+.hud-banner b{color:var(--teal)}
+.hud-bottom{
+  position:absolute;bottom:8px;left:12px;right:12px;display:flex;justify-content:space-between;
+  font-size:11px;color:var(--muted);pointer-events:none;
+}
+.legend{display:flex;flex-wrap:wrap;gap:9px;background:rgba(16,25,35,.82);padding:3px 9px;border-radius:6px;border:1px solid var(--line)}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+aside{
+  background:var(--panel);border-left:1px solid var(--line);
+  padding:12px;display:flex;flex-direction:column;gap:11px;overflow-y:auto;
+}
+.card{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.card h2{margin:0 0 8px;font-size:13px;font-weight:650;display:flex;align-items:center;justify-content:space-between}
+.pill{font-size:10.5px;padding:1px 7px;border-radius:99px;font-weight:600}
+.pill.ok{background:rgba(109,227,155,.16);color:var(--ok);border:1px solid rgba(109,227,155,.4)}
+.pill.warn{background:rgba(255,123,107,.16);color:var(--warn);border:1px solid rgba(255,123,107,.4)}
+.pill.mid{background:rgba(244,180,110,.16);color:var(--accent);border:1px solid rgba(244,180,110,.4)}
+
+.ctrl-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;font-size:12px;color:var(--muted)}
+.ctrl-row input[type=range]{flex:1;accent-color:var(--accent)}
+.ctrl-row output{min-width:52px;text-align:right;color:var(--accent);font-variant-numeric:tabular-nums}
+
+dl.kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:12px}
+dl.kv dt{color:var(--muted)}
+dl.kv dd{margin:0;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.ok-t{color:var(--ok)!important;font-weight:600}
+.warn-t{color:var(--warn)!important;font-weight:600}
+.acc-t{color:var(--accent)!important;font-weight:600}
+.teal-t{color:var(--teal)!important;font-weight:600}
+
+.cmp-table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:4px}
+.cmp-table th,.cmp-table td{padding:4px 5px;border-bottom:1px solid #26394b;text-align:right}
+.cmp-table th:first-child,.cmp-table td:first-child{text-align:left;color:var(--muted)}
+.cmp-table th{color:var(--ink);font-weight:600}
+
+@media(max-width:920px){
+  header .meta{display:none}
+  .grid-main{grid-template-columns:1fr;min-height:0}
+  .stage{height:440px}
+  aside{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:visible}
+}
+@media(max-width:560px){
+  aside{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>GyroRoll R1B <span>2×2 环肩定心鞍座 + 旋转防滑托盘 · 简化模型验证</span></h1>
+    <div class="meta">
+      <a href="GyroRoll_R1B_2x2_Turntable_Simplified.step" download>下载简化 STEP</a>
+      <a href="verification_report.json" target="_blank">校验 JSON</a>
+      <a href="../swarm_demo/index.html">货运集群 Demo</a>
+    </div>
+  </header>
+
+  <div class="grid-main">
+    <section class="stage">
+      <div id="view"></div>
+      <div class="hud-top">
+        <button class="btn" data-view="iso" aria-pressed="true">等轴</button>
+        <button class="btn" data-view="side" aria-pressed="false">侧视剖面(看9mm净空)</button>
+        <button class="btn" data-view="top" aria-pressed="false">俯视</button>
+        <button class="btn" id="btn-explode" aria-pressed="false">爆炸分解</button>
+        <button class="btn" id="btn-cargo" aria-pressed="true">半透明货箱</button>
+        <button class="btn" id="btn-mode" aria-pressed="true">弹性微摆垫(推荐)</button>
+      </div>
+      <div class="hud-banner" id="hud-banner">
+        <b>OCP 3D 干涉检验通过：</b>4× 环肩鞍座落于 Z=400 mm 平肩，距 Ø154 半球顶点保留 <b>9.0 mm</b> 净空（0.000 mm³ 干涉），拖动右侧“单轮地坪起伏 Δh”对比硬顶 vs 5 mm 弹性微摆层对磁铁剥离力的影响。
+      </div>
+      <div class="hud-bottom">
+        <div class="legend">
+          <span><i class="dot" style="background:#507d91"></i>R1B 半球机身</span>
+          <span><i class="dot" style="background:#f4b46e"></i>环肩定心鞍座</span>
+          <span><i class="dot" style="background:#68e0c9"></i>2×2 跨桥</span>
+          <span><i class="dot" style="background:#67b7ff"></i>推力转盘</span>
+          <span><i class="dot" style="background:#ff7b6b"></i>5mm弹性防滑垫</span>
+        </div>
+        <span>左键旋转 · 滚轮缩放 · 右键平移</span>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h2>工况滑条（实时力学求解）<span class="pill ok" id="overall-pill">安全通过</span></h2>
+        <div class="ctrl-row">
+          <span>单组货重 M</span>
+          <input type="range" id="sl-mass" min="10" max="60" step="2" value="40">
+          <output id="out-mass">40 kg</output>
+        </div>
+        <div class="ctrl-row">
+          <span>单轮地坪起伏 Δh</span>
+          <input type="range" id="sl-bump" min="0" max="8" step="0.5" value="5">
+          <output id="out-bump">5.0 mm</output>
+        </div>
+        <div class="ctrl-row">
+          <span>托盘相对偏航 α</span>
+          <input type="range" id="sl-yaw" min="-45" max="45" step="1" value="25">
+          <output id="out-yaw">25°</output>
+        </div>
+        <div class="ctrl-row">
+          <span>急刹减速度 a</span>
+          <input type="range" id="sl-brake" min="0.5" max="3.0" step="0.1" value="2.0">
+          <output id="out-brake">2.0 m/s²</output>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>硬顶 vs 5mm弹性垫对比（当前 Δh）</h2>
+        <table class="cmp-table">
+          <thead>
+            <tr><th>校核指标</th><th>无弹性硬顶</th><th>5mm弹性垫</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>最大单轮载荷</td><td id="c-rmax">—</td><td id="c-cmax">—</td></tr>
+            <tr><td>最小单轮载荷</td><td id="c-rmin">—</td><td id="c-cmin">—</td></tr>
+            <tr><td>四轮偏载率</td><td id="c-rimb">—</td><td id="c-cimb">—</td></tr>
+            <tr><td>Ø32磁铁弯矩</td><td id="c-rmom">—</td><td id="c-cmom">—</td></tr>
+            <tr><td>等效磁铁剥离力</td><td id="c-rpeel">—</td><td id="c-cpeel">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>OCP 几何与强度校核 <span class="pill ok" id="cad-pill">0 干涉</span></h2>
+        <dl class="kv">
+          <dt>半球顶点垂向净空</dt><dd id="g-gap" class="teal-t">—</dd>
+          <dt>单机平肩承压面积</dt><dd id="g-area">—</dd>
+          <dt>PETG 平肩压应力</dt><dd id="g-stress">—</dd>
+          <dt>动态扫角干涉体积</dt><dd id="g-ov" class="ok-t">0.000 mm³</dd>
+          <dt>防滑垫抗滑安全系数</dt><dd id="g-slip">—</dd>
+          <dt>裸半球抗滑安全系数</dt><dd id="g-slip-bare" class="warn-t">—</dd>
+          <dt>2×2 抗倾覆安全系数</dt><dd id="g-tip">—</dd>
+          <dt>原地滑移所需电机扭矩</dt><dd id="g-torq">—</dd>
+        </dl>
+      </div>
+
+      <div class="card">
+        <h2>验证结论（SPMT 双组 = 2×M）</h2>
+        <div id="verdict-text" style="font-size:12px;color:#c9d8e5;line-height:1.5">—</div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+/* THREE_BUNDLE */
+</script>
+<script>
+(() => {
+'use strict';
+
+const REPORT = /* REPORT_DATA */;
+const CAD = REPORT.cad;
+const ROBOT_MASS = REPORT.mechanics.assumptions.robot_mass_kg;
+const MAGNET_HOLD = REPORT.mechanics.assumptions.magnet_hold_N;
+const BELT_RATIO = REPORT.mechanics.assumptions.belt_reduction;
+const MOTOR_PEAK = REPORT.mechanics.assumptions.motor_peak_torque_Nm;
+const SHOULDER_AREA = CAD.shoulder_contact_area_per_robot_mm2;
+
+const WHEEL_R = 87.5;
+const ROOF_EQ = 400;
+const ROOF_R = 77;
+const SADDLE_H = 86;
+const BRIDGE_Z0 = 486;
+const BRIDGE_THK = 12;
+const TURN_H = 16;
+const PAD_H = 5;
+const TOP_Z = BRIDGE_Z0 + BRIDGE_THK + TURN_H + PAD_H; // 519 mm
+
+// ============================================================================
+// 1. Live Mechanics Solver (mirrors verify_support.py exact equations)
+// ============================================================================
+function solve2x2(cargoKg, bumpMm, kPad) {
+  const g = 9.81;
+  const totalW = (cargoKg + 4 * ROBOT_MASS + 2.2) * g;
+  const kFrame = 180.0;
+  const kEq = 1 / (1 / kPad + 1 / kFrame);
+  const h = [bumpMm, 0, 0, 0];
+  const coords = [[-160, -160], [-160, 160], [160, -160], [160, 160]];
+
+  const active = [true, true, true, true];
+  let F = [0, 0, 0, 0];
+  let sol = [0, 0, 0];
+  for (let iter = 0; iter < 5; iter++) {
+    // Solve 3x3 normal equations
+    const A = [[0,0,0],[0,0,0],[0,0,0]];
+    const b = [0,0,0];
+    for (let i = 0; i < 4; i++) {
+      if (!active[i]) continue;
+      const v = [1, coords[i][0], coords[i][1]];
+      for (let r = 0; r < 3; r++) {
+        b[r] += kEq * h[i] * v[r];
+        for (let c = 0; c < 3; c++) A[r][c] += kEq * v[r] * v[c];
+      }
+    }
+    b[0] -= totalW;
+    // Gaussian elimination 3x3
+    const M = A.map((row, idx) => [...row, b[idx]]);
+    let singular = false;
+    for (let col = 0; col < 3; col++) {
+      let piv = col;
+      for (let r = col + 1; r < 3; r++) if (Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r;
+      if (Math.abs(M[piv][col]) < 1e-9) { singular = true; break; }
+      [M[col], M[piv]] = [M[piv], M[col]];
+      for (let r = col + 1; r < 3; r++) {
+        const f = M[r][col] / M[col][col];
+        for (let c = col; c < 4; c++) M[r][c] -= f * M[col][c];
+      }
+    }
+    if (singular) {
+      const cnt = active.filter(Boolean).length || 1;
+      F = active.map(a => a ? totalW / cnt : 0);
+      break;
+    }
+    const x = [0, 0, 0];
+    for (let r = 2; r >= 0; r--) {
+      let s = M[r][3];
+      for (let c = r + 1; c < 3; c++) s -= M[r][c] * x[c];
+      x[r] = s / M[r][r];
+    }
+    sol = x;
+    const Ftry = [0,1,2,3].map(i => kEq * (h[i] - (x[0] + x[1]*coords[i][0] + x[2]*coords[i][1])));
+    const minVal = Math.min(...Ftry);
+    if (minVal >= -1e-4) {
+      F = Ftry.map(v => Math.max(0, v));
+      break;
+    }
+    active[Ftry.indexOf(minVal)] = false;
+    F = Ftry.map(v => Math.max(0, v));
+  }
+  const fNom = totalW / 4;
+  const maxF = Math.max(...F), minF = Math.min(...F);
+  const deltaF = Math.max(...F.map(v => Math.abs(v - fNom)));
+  const mMag = deltaF * 0.5 * 0.08;
+  const fPeel = mMag / 0.02;
+  return { F, maxF, minF, imbPct: (maxF - minF) / fNom * 100, mMag, fPeel, tiltX: sol[1], tiltY: sol[2] };
+}
+
+// ============================================================================
+// 2. Three.js 3D Simplified Model Verification Viewport (Z-up, mm)
+// ============================================================================
+const host = document.getElementById('view');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#101923');
+
+const camera = new THREE.PerspectiveCamera(36, 1, 10, 8000);
+camera.up.set(0, 0, 1);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+host.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xdceeff, 0x2b3c4f, 1.4));
+const sun = new THREE.DirectionalLight(0xfff5e6, 1.5);
+sun.position.set(700, -900, 1400);
+sun.castShadow = true;
+scene.add(sun);
+const rim = new THREE.DirectionalLight(0x7ac3ff, 0.55);
+rim.position.set(-800, 700, 600);
+scene.add(rim);
+
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(4000, 4000),
+  new THREE.MeshStandardMaterial({ color: 0x131f2b, roughness: 0.92 })
+);
+ground.receiveShadow = true;
+scene.add(ground);
+
+const grid = new THREE.GridHelper(2400, 24, 0x3b5369, 0x1d2d3d);
+grid.rotation.x = Math.PI / 2;
+grid.position.z = 0.5;
+scene.add(grid);
+
+// Floor bump block under wheel 0 (-160, -160)
+const bumpMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(190, 110, 1),
+  new THREE.MeshStandardMaterial({ color: 0xff7b6b, roughness: 0.7 })
+);
+bumpMesh.position.set(-160, -160, 0.5);
+scene.add(bumpMesh);
+
+// Materials
+const M = {
+  tire: new THREE.MeshStandardMaterial({ color: 0x222a33, roughness: 0.85 }),
+  body: new THREE.MeshStandardMaterial({ color: 0x507d91, roughness: 0.55, metalness: 0.15 }),
+  frame: new THREE.MeshStandardMaterial({ color: 0x2e4152, roughness: 0.6, metalness: 0.3 }),
+  arm: new THREE.MeshStandardMaterial({ color: 0x3f6076, roughness: 0.5, metalness: 0.4 }),
+  saddle: new THREE.MeshStandardMaterial({ color: 0xf4b46e, roughness: 0.45, metalness: 0.25 }),
+  bridge: new THREE.MeshStandardMaterial({ color: 0x59cbb7, roughness: 0.4, metalness: 0.45 }),
+  turntable: new THREE.MeshStandardMaterial({ color: 0x5aaef2, roughness: 0.35, metalness: 0.55 }),
+  pad: new THREE.MeshStandardMaterial({ color: 0xff7b6b, roughness: 0.85, metalness: 0.05 }),
+  cargo: new THREE.MeshStandardMaterial({ color: 0xd9a168, transparent: true, opacity: 0.24, depthWrite: false }),
+  cargoEdge: new THREE.LineBasicMaterial({ color: 0xffe0ba, transparent: true, opacity: 0.7 }),
+  gap: new THREE.MeshBasicMaterial({ color: 0x6de39b, transparent: true, opacity: 0.32, side: THREE.DoubleSide })
+};
+
+const positions = [[-160, -160], [-160, 160], [160, -160], [160, 160]];
+const robotGroups = [];
+const saddleGroups = [];
+const gapMarkers = [];
+const loadBars = [];
+
+for (let i = 0; i < 4; i++) {
+  const [rx, ry] = positions[i];
+  const rg = new THREE.Group();
+  rg.position.set(rx, ry, 0);
+
+  // Analytic circular-crown tire (Torus R_major = 62.5 mm, r_crown = 25 mm -> Ø175 x 50 mm) + Ø128 mm aluminum hub
+  const wheel = new THREE.Group();
+  wheel.position.z = WHEEL_R;
+  const crownTire = new THREE.Mesh(new THREE.TorusGeometry(62.5, 25, 20, 32), M.tire);
+  crownTire.rotation.x = Math.PI / 2;
+  crownTire.castShadow = true;
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(64, 64, 48, 24), new THREE.MeshStandardMaterial({ color: 0x8ea3b5, roughness: 0.35, metalness: 0.65 }));
+  wheel.add(crownTire, hub);
+
+  const lower = new THREE.Mesh(new THREE.BoxGeometry(176, 148, 130), M.frame);
+  lower.position.z = 220;
+  const upper = new THREE.Mesh(new THREE.BoxGeometry(180, 154, 92), M.body);
+  upper.position.z = 354;
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(ROOF_R, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), M.body);
+  dome.rotation.x = Math.PI / 2;
+  dome.position.z = ROOF_EQ;
+
+  const armX = new THREE.Mesh(new THREE.BoxGeometry(320, 22, 20), M.arm);
+  armX.position.z = 295;
+  const armY = new THREE.Mesh(new THREE.BoxGeometry(22, 320, 20), M.arm);
+  armY.position.z = 295;
+
+  rg.add(wheel, lower, upper, dome, armX, armY);
+  scene.add(rg);
+  robotGroups.push(rg);
+
+  // Ring-Shoulder Centering Saddle (4 corner pillars + front/rear shoulder ledges, open center!)
+  const sg = new THREE.Group();
+  sg.position.set(rx, ry, ROOF_EQ);
+  for (const sx of [-78, 78]) {
+    const ledge = new THREE.Mesh(new THREE.BoxGeometry(24, 150, SADDLE_H), M.saddle);
+    ledge.position.set(sx, 0, SADDLE_H / 2);
+    sg.add(ledge);
+  }
+  // Top & bottom stiffening rails on ±Y edges (outside R=77)
+  for (const sy of [-73, 73]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(156, 8, 16), M.saddle);
+    rail.position.set(0, sy, SADDLE_H - 8);
+    sg.add(rail);
+  }
+  scene.add(sg);
+  saddleGroups.push(sg);
+
+  // 9 mm Dome-Apex Clearance Highlight Disc
+  const gapDisc = new THREE.Mesh(new THREE.CylinderGeometry(42, 42, 9, 20), M.gap);
+  gapDisc.rotation.x = Math.PI / 2;
+  gapDisc.position.set(rx, ry, 477 + 4.5);
+  scene.add(gapDisc);
+  gapMarkers.push(gapDisc);
+
+  // Vertical wheel load indicator bar beside each wheel
+  const bar = new THREE.Mesh(
+    new THREE.BoxGeometry(18, 18, 1),
+    new THREE.MeshBasicMaterial({ color: 0x6de39b })
+  );
+  bar.position.set(rx + (rx < 0 ? -115 : 115), ry + (ry < 0 ? -95 : 95), 0);
+  scene.add(bar);
+  loadBars.push(bar);
+}
+
+// 2x2 Bridge Group
+const bridgeGroup = new THREE.Group();
+const bTop = new THREE.Mesh(new THREE.BoxGeometry(500, 474, BRIDGE_THK), M.bridge);
+bTop.position.z = BRIDGE_THK / 2;
+bridgeGroup.add(bTop);
+bridgeGroup.position.z = BRIDGE_Z0;
+scene.add(bridgeGroup);
+
+// Turntable + Elastomer + Cargo Assembly
+const turnGroup = new THREE.Group();
+const turnRing = new THREE.Mesh(new THREE.CylinderGeometry(115, 120, TURN_H, 28), M.turntable);
+turnRing.rotation.x = Math.PI / 2;
+turnRing.position.z = TURN_H / 2;
+const turnBar = new THREE.Mesh(new THREE.BoxGeometry(220, 18, 6), new THREE.MeshStandardMaterial({ color: 0xe6f0f7 }));
+turnBar.position.z = TURN_H;
+turnGroup.add(turnRing, turnBar);
+turnGroup.position.z = BRIDGE_Z0 + BRIDGE_THK;
+scene.add(turnGroup);
+
+const padGroup = new THREE.Group();
+const padMesh = new THREE.Mesh(new THREE.CylinderGeometry(122, 122, PAD_H, 28), M.pad);
+padMesh.rotation.x = Math.PI / 2;
+padMesh.position.z = PAD_H / 2;
+padGroup.add(padMesh);
+padGroup.position.z = BRIDGE_Z0 + BRIDGE_THK + TURN_H;
+scene.add(padGroup);
+
+const cargoGroup = new THREE.Group();
+const cGeo = new THREE.BoxGeometry(680, 620, 180);
+const cMesh = new THREE.Mesh(cGeo, M.cargo);
+cMesh.position.z = 90;
+const cEdge = new THREE.LineSegments(new THREE.EdgesGeometry(cGeo), M.cargoEdge);
+cEdge.position.z = 90;
+cargoGroup.add(cMesh, cEdge);
+cargoGroup.position.z = TOP_Z;
+scene.add(cargoGroup);
+
+// ============================================================================
+// 3. UI & Live Update
+// ============================================================================
+let exploded = false;
+let showCargo = true;
+let useCompliant = true;
+
+function updateAll() {
+  const mass = Number(document.getElementById('sl-mass').value);
+  const bump = Number(document.getElementById('sl-bump').value);
+  const yawDeg = Number(document.getElementById('sl-yaw').value);
+  const brake = Number(document.getElementById('sl-brake').value);
+
+  document.getElementById('out-mass').textContent = `${mass} kg`;
+  document.getElementById('out-bump').textContent = `${bump.toFixed(1)} mm`;
+  document.getElementById('out-yaw').textContent = `${yawDeg}°`;
+  document.getElementById('out-brake').textContent = `${brake.toFixed(1)} m/s²`;
+
+  const rigid = solve2x2(mass, bump, 2500.0);
+  const comp = solve2x2(mass, bump, 35.0);
+  const active = useCompliant ? comp : rigid;
+
+  // Fill comparison table
+  document.getElementById('c-rmax').textContent = `${rigid.maxF.toFixed(0)} N`;
+  document.getElementById('c-cmax').textContent = `${comp.maxF.toFixed(0)} N`;
+  document.getElementById('c-rmin').textContent = `${rigid.minF.toFixed(0)} N`;
+  document.getElementById('c-rmin').className = rigid.minF < 10 ? 'warn-t' : '';
+  document.getElementById('c-cmin').textContent = `${comp.minF.toFixed(0)} N`;
+  document.getElementById('c-cmin').className = comp.minF > 40 ? 'ok-t' : 'acc-t';
+
+  document.getElementById('c-rimb').textContent = `${rigid.imbPct.toFixed(0)}%`;
+  document.getElementById('c-rimb').className = rigid.imbPct > 80 ? 'warn-t' : 'acc-t';
+  document.getElementById('c-cimb').textContent = `${comp.imbPct.toFixed(0)}%`;
+  document.getElementById('c-cimb').className = comp.imbPct < 55 ? 'ok-t' : 'acc-t';
+
+  document.getElementById('c-rmom').textContent = `${rigid.mMag.toFixed(2)} N·m`;
+  document.getElementById('c-cmom').textContent = `${comp.mMag.toFixed(2)} N·m`;
+  document.getElementById('c-rpeel').textContent = `${rigid.fPeel.toFixed(0)} N`;
+  document.getElementById('c-rpeel').className = rigid.fPeel > MAGNET_HOLD * 0.7 ? 'warn-t' : 'ok-t';
+  document.getElementById('c-cpeel').textContent = `${comp.fPeel.toFixed(0)} N`;
+  document.getElementById('c-cpeel').className = comp.fPeel > MAGNET_HOLD * 0.7 ? 'warn-t' : 'ok-t';
+
+  // CAD & Strength metrics
+  const g = 9.81;
+  const stressMPa = active.maxF / SHOULDER_AREA;
+  const sfSlide = (0.75 * g) / brake;
+  const sfBare = (0.18 * g) / brake;
+  const sfTip = (0.16 * g) / (brake * 0.66);
+  const fAvg = (mass + 4 * ROBOT_MASS + 2.2) * g / 4;
+  const tMotor = (0.45 * fAvg * (WHEEL_R / 1000) * 0.707) / BELT_RATIO;
+
+  document.getElementById('g-gap').textContent = `${CAD.dome_apex_clearance_mm.toFixed(1)} mm (半球顶 0 受力)`;
+  document.getElementById('g-area').textContent = `${SHOULDER_AREA.toFixed(0)} mm² / 台`;
+  const stEl = document.getElementById('g-stress');
+  stEl.textContent = `${stressMPa.toFixed(3)} MPa (许用 45)`;
+  stEl.className = 'ok-t';
+
+  const slEl = document.getElementById('g-slip');
+  slEl.textContent = `${sfSlide.toFixed(2)}× (μ=0.75)`;
+  slEl.className = sfSlide >= 1.5 ? 'ok-t' : 'warn-t';
+  document.getElementById('g-slip-bare').textContent = `${sfBare.toFixed(2)}× (极易滑落)`;
+
+  const tpEl = document.getElementById('g-tip');
+  tpEl.textContent = `${sfTip.toFixed(2)}×`;
+  tpEl.className = sfTip >= 1.1 ? 'ok-t' : 'warn-t';
+
+  const tqEl = document.getElementById('g-torq');
+  tqEl.textContent = `${tMotor.toFixed(2)} / ${MOTOR_PEAK} N·m`;
+  tqEl.className = tMotor <= MOTOR_PEAK * 0.8 ? 'ok-t' : 'warn-t';
+
+  const allSafe = active.fPeel < MAGNET_HOLD * 0.7 && sfSlide >= 1.5 && sfTip >= 1.05 && tMotor <= MOTOR_PEAK;
+  const pill = document.getElementById('overall-pill');
+  pill.textContent = allSafe ? '全部通过' : '存在过载风险';
+  pill.className = 'pill ' + (allSafe ? 'ok' : 'warn');
+
+  document.getElementById('verdict-text').innerHTML =
+    `当前 <b>SPMT 双组（8 台）</b>可承载 <b>${mass * 2} kg</b> 长货。在 <b>${bump.toFixed(1)} mm</b> 单轮地坪起伏下：` +
+    `硬顶时磁铁剥离力高达 <b style="color:${rigid.fPeel > 105 ? '#ff7b6b' : '#f4b46e'}">${rigid.fPeel.toFixed(0)} N</b>（偏载 ${rigid.imbPct.toFixed(0)}%），` +
+    `加装 5 mm Shore 50A 弹性垫后降至 <b style="color:#6de39b">${comp.fPeel.toFixed(0)} N</b>（降幅 ${Math.max(0, (1 - comp.fPeel / Math.max(rigid.fPeel, 1)) * 100).toFixed(0)}%），且平肩压应力仅 <b>${stressMPa.toFixed(3)} MPa</b>。`;
+
+  // Update 3D visual positions (exaggerate bump 3.5x visually so user clearly sees it!)
+  const exp = exploded ? 1 : 0;
+  const visBump = bump * 3.5;
+  bumpMesh.scale.z = Math.max(0.5, visBump);
+  bumpMesh.position.z = visBump / 2;
+  bumpMesh.visible = bump > 0.05;
+
+  // Lift wheel 0 by visual bump; tilt upper assembly slightly
+  robotGroups[0].position.z = visBump;
+  for (let i = 0; i < 4; i++) {
+    const zBase = i === 0 ? visBump : 0;
+    saddleGroups[i].position.z = ROOF_EQ + zBase + exp * 95;
+    gapMarkers[i].position.z = 477 + 4.5 + zBase + exp * 48;
+    // Wheel load bar height proportional to wheel load
+    const hBar = Math.max(8, active.F[i] * 0.9);
+    loadBars[i].scale.z = hBar;
+    loadBars[i].position.z = hBar / 2;
+    loadBars[i].material.color.setHex(active.F[i] < 15 ? 0xff7b6b : (active.F[i] > 260 ? 0xf4b46e : 0x6de39b));
+  }
+
+  bridgeGroup.position.z = BRIDGE_Z0 + visBump * 0.25 + exp * 190;
+  turnGroup.position.z = BRIDGE_Z0 + BRIDGE_THK + visBump * 0.25 + exp * 280;
+  turnGroup.rotation.z = yawDeg * Math.PI / 180;
+  padGroup.position.z = BRIDGE_Z0 + BRIDGE_THK + TURN_H + visBump * 0.25 + exp * 350;
+  padGroup.visible = useCompliant;
+  cargoGroup.position.z = TOP_Z + visBump * 0.25 + exp * 430;
+  cargoGroup.rotation.z = yawDeg * Math.PI / 180;
+  cargoGroup.visible = showCargo;
+}
+
+// Orbit camera
+const cam = { az: 0.72, el: 0.42, dist: 1480, target: new THREE.Vector3(0, 0, 320), drag: null };
+const VIEWS = { iso: [0.72, 0.42, 1480], side: [0.005, 0.06, 1180], top: [0.01, 1.54, 1500] };
+
+function updateCam() {
+  camera.position.set(
+    cam.target.x + cam.dist * Math.cos(cam.az) * Math.cos(cam.el),
+    cam.target.y - cam.dist * Math.sin(cam.az) * Math.cos(cam.el),
+    cam.target.z + cam.dist * Math.sin(cam.el)
+  );
+  camera.lookAt(cam.target);
+}
+
+host.addEventListener('pointerdown', e => {
+  host.setPointerCapture(e.pointerId);
+  cam.drag = { x: e.clientX, y: e.clientY, mode: e.button === 2 ? 'pan' : 'orbit' };
+});
+host.addEventListener('pointermove', e => {
+  if (!cam.drag) return;
+  const dx = e.clientX - cam.drag.x, dy = e.clientY - cam.drag.y;
+  cam.drag.x = e.clientX; cam.drag.y = e.clientY;
+  if (cam.drag.mode === 'orbit') {
+    cam.az += dx * 0.007;
+    cam.el = Math.max(0.03, Math.min(1.55, cam.el + dy * 0.006));
+  } else {
+    const s = cam.dist * 0.0014;
+    cam.target.x -= Math.sin(cam.az) * dx * s;
+    cam.target.y -= Math.cos(cam.az) * dx * s;
+    cam.target.z += dy * s;
+  }
+});
+host.addEventListener('pointerup', () => { cam.drag = null; });
+host.addEventListener('contextmenu', e => e.preventDefault());
+host.addEventListener('wheel', e => {
+  e.preventDefault();
+  cam.dist = Math.max(550, Math.min(3500, cam.dist * (1 + Math.sign(e.deltaY) * 0.1)));
+}, { passive: false });
+
+document.querySelectorAll('[data-view]').forEach(btn => {
+  btn.onclick = () => {
+    const [az, el, d] = VIEWS[btn.dataset.view];
+    cam.az = az; cam.el = el; cam.dist = d;
+    cam.target.set(0, 0, btn.dataset.view === 'side' ? 430 : 320);
+    document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+  };
+});
+document.getElementById('btn-explode').onclick = e => {
+  exploded = !exploded;
+  e.target.setAttribute('aria-pressed', exploded ? 'true' : 'false');
+  updateAll();
+};
+document.getElementById('btn-cargo').onclick = e => {
+  showCargo = !showCargo;
+  e.target.setAttribute('aria-pressed', showCargo ? 'true' : 'false');
+  updateAll();
+};
+document.getElementById('btn-mode').onclick = e => {
+  useCompliant = !useCompliant;
+  e.target.setAttribute('aria-pressed', useCompliant ? 'true' : 'false');
+  e.target.textContent = useCompliant ? '弹性微摆垫(推荐)' : '无弹性硬顶(对比)';
+  updateAll();
+};
+['sl-mass', 'sl-bump', 'sl-yaw', 'sl-brake'].forEach(id => {
+  document.getElementById(id).oninput = updateAll;
+});
+
+function resize() {
+  const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+new ResizeObserver(resize).observe(host);
+
+updateAll();
+resize();
+(function loop() {
+  requestAnimationFrame(loop);
+  updateCam();
+  renderer.render(scene, camera);
+})();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "controller": "snake_3x1_serpentine_0flywheel",
+  "survived": true,
+  "duration_s": 12.0,
+  "net_forward_x_m": 9.021,
+  "final_lateral_y_m": 0.994,
+  "lateral_weave_amp_m": 0.501,
+  "mean_vx_ms": 0.764,
+  "serpentine_flips": 26,
+  "max_abs_roll_deg": 2.82,
+  "max_abs_hinge_deg": 31.64,
+  "mean_flywheel_power_W": 0.0,
+  "mean_wheel_power_W": 6.23,
+  "mean_hinge_servo_power_W": 9.25,
+  "mean_total_power_W": 15.48,
+  "mean_power_per_robot_W": 5.16
+}

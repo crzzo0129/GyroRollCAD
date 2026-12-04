@@ -1,0 +1,1933 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GyroRoll R1B · 全员同构货运集群全方案交互 Demo</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0e151d;
+  --panel:#14202c;
+  --card:#1a2938;
+  --line:#2b3e50;
+  --ink:#ebf3f7;
+  --muted:#9ab0c4;
+  --accent:#f4b46e;
+  --teal:#68e0c9;
+  --blue:#67b7ff;
+  --warn:#ff7b6b;
+  --ok:#6de39b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+.app{display:grid;grid-template-rows:52px minmax(680px,1fr)}
+header{
+  display:flex;align-items:center;gap:14px;padding:0 16px;
+  background:#101a25;border-bottom:1px solid var(--line);
+}
+header h1{margin:0;font-size:15px;font-weight:650;letter-spacing:.01em;white-space:nowrap}
+header h1 span{color:var(--accent);font-weight:500;margin-left:8px;font-size:12.5px}
+header .meta{margin-left:auto;display:flex;gap:10px;align-items:center;color:var(--muted);font-size:12px}
+header a{
+  color:var(--ink);text-decoration:none;padding:4px 10px;border:1px solid var(--line);
+  border-radius:6px;background:#182635;font-size:12px;
+}
+header a:hover{border-color:#6991b0;background:#223447}
+
+.workspace{display:grid;grid-template-columns:260px minmax(0,1fr) 305px;min-height:680px}
+
+/* Left scenario list */
+nav.sidebar{
+  background:var(--panel);border-right:1px solid var(--line);
+  padding:12px 10px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;
+}
+.group-title{
+  font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--muted);padding:0 6px;margin:2px 0 4px;
+}
+.scenario-list{display:flex;flex-direction:column;gap:5px}
+.scenario-btn{
+  text-align:left;width:100%;padding:8px 10px;border-radius:8px;
+  border:1px solid transparent;background:#182634;color:var(--ink);
+  cursor:pointer;transition:all .15s ease;font:inherit;
+}
+.scenario-btn:hover{background:#203244;border-color:#3a5268}
+.scenario-btn.active{
+  background:linear-gradient(135deg,#21394f,#1a2d40);
+  border-color:var(--accent);box-shadow:0 0 0 1px rgba(244,180,110,.22);
+}
+.scenario-btn .s-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:600;font-size:13px}
+.scenario-btn .s-tag{
+  font-size:10px;padding:1px 6px;border-radius:99px;background:#101a24;color:var(--teal);
+  border:1px solid #2b4456;white-space:nowrap;
+}
+.scenario-btn.active .s-tag{background:rgba(244,180,110,.16);color:var(--accent);border-color:rgba(244,180,110,.45)}
+.scenario-btn .s-desc{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+
+/* Center 3D viewport */
+.stage{position:relative;overflow:hidden;background:#0f1822}
+#view{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#view:active{cursor:grabbing}
+.hud-top{
+  position:absolute;top:12px;left:14px;right:14px;
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none;
+}
+.hud-top>*{pointer-events:auto}
+.btn{
+  font:inherit;font-size:12px;color:var(--ink);padding:5px 10px;border-radius:6px;
+  border:1px solid var(--line);background:rgba(20,32,44,.88);backdrop-filter:blur(6px);
+  cursor:pointer;white-space:nowrap;
+}
+.btn:hover{border-color:#6991b0;background:#24384c}
+.btn[aria-pressed=true],.btn.primary{border-color:var(--accent);color:#ffe4c4;background:rgba(52,41,28,.9)}
+.submode-bar{
+  position:absolute;top:52px;left:14px;display:none;gap:6px;pointer-events:auto;
+}
+.submode-bar.visible{display:flex}
+
+.hud-badge{
+  position:absolute;bottom:48px;left:14px;max-width:460px;
+  background:rgba(16,25,35,.86);backdrop-filter:blur(6px);
+  border:1px solid var(--line);border-radius:8px;padding:8px 12px;
+  font-size:12px;color:var(--ink);pointer-events:none;
+}
+.hud-badge .b-title{font-weight:650;color:var(--accent);margin-bottom:2px}
+.hud-badge .b-body{color:#c9d8e5;line-height:1.4}
+
+.hud-bottom{
+  position:absolute;bottom:12px;left:14px;right:14px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-size:11.5px;color:var(--muted);pointer-events:none;
+}
+.legend{display:flex;flex-wrap:wrap;gap:10px;background:rgba(16,25,35,.8);padding:4px 10px;border-radius:6px;border:1px solid var(--line)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+/* Right inspector panel */
+aside.inspector{
+  background:var(--panel);border-left:1px solid var(--line);
+  padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;
+}
+.card{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:11px 12px}
+.card h2{margin:0 0 8px;font-size:13px;font-weight:650;color:var(--ink);display:flex;align-items:center;justify-content:space-between}
+.pill{font-size:11px;padding:1px 7px;border-radius:99px;font-weight:600}
+.pill.ok{background:rgba(109,227,155,.16);color:var(--ok);border:1px solid rgba(109,227,155,.4)}
+.pill.warn{background:rgba(255,123,107,.16);color:var(--warn);border:1px solid rgba(255,123,107,.4)}
+.pill.mid{background:rgba(244,180,110,.16);color:var(--accent);border:1px solid rgba(244,180,110,.4)}
+
+.ctrl-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0;font-size:12px;color:var(--muted)}
+.ctrl-row input[type=range]{flex:1;accent-color:var(--accent)}
+.ctrl-row output{min-width:48px;text-align:right;color:var(--accent);font-variant-numeric:tabular-nums}
+.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.check-item{display:flex;align-items:center;gap:6px;font-size:12px;color:#cddbe7;cursor:pointer}
+.check-item input{accent-color:var(--accent);margin:0}
+
+dl.kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:12px}
+dl.kv dt{color:var(--muted)}
+dl.kv dd{margin:0;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.val-ok{color:var(--ok)!important;font-weight:600}
+.val-warn{color:var(--warn)!important;font-weight:600}
+.val-accent{color:var(--accent)!important;font-weight:600}
+.val-teal{color:var(--teal)!important;font-weight:600}
+
+.note-list{margin:0;padding-left:16px;color:#c7d6e4;font-size:12px;line-height:1.5}
+.note-list li+li{margin-top:4px}
+
+@media(max-width:1080px){
+  .workspace{grid-template-columns:220px minmax(0,1fr) 275px}
+}
+@media(max-width:920px){
+  .app{grid-template-rows:auto auto}
+  header{padding:10px 12px;flex-wrap:wrap;gap:6px}
+  header .meta{display:none}
+  .workspace{grid-template-columns:1fr;min-height:0}
+  nav.sidebar{border-right:0;border-bottom:1px solid var(--line);padding:8px 10px;gap:8px;overflow:visible}
+  .scenario-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:5px}
+  .scenario-btn{padding:6px 8px}
+  .scenario-btn .s-desc{display:none}
+  .stage{height:470px}
+  .hud-badge{max-width:calc(100% - 28px);bottom:38px;padding:5px 10px;font-size:11.5px}
+  .hud-bottom .legend{gap:7px;font-size:10.5px}
+  aside.inspector{
+    border-left:0;border-top:1px solid var(--line);padding:10px;
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:visible;
+  }
+}
+@media(max-width:560px){
+  aside.inspector{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>GyroRoll R1B <span>全员同构货运集群 · 全方案交互仿真 Demo</span></h1>
+    <div class="meta">
+      <span>单机接口：左/右/前 3 刚性磁面 + 后置 ±30° Yaw 铰链（轴距 320 mm）</span>
+      <a href="../magnetic/index.html">单机磁吸 CAD</a>
+      <a href="../coupling/index.html">四机中央车钩</a>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- Left Navigation -->
+    <nav class="sidebar">
+      <div>
+        <div class="group-title">一、基础拼接拓扑</div>
+        <div class="scenario-list" id="list-topo"></div>
+      </div>
+      <div>
+        <div class="group-title">二、大型货物搬运方案（零改装）</div>
+        <div class="scenario-list" id="list-cargo"></div>
+      </div>
+    </nav>
+
+    <!-- Center 3D Viewport -->
+    <section class="stage">
+      <div id="view"></div>
+
+      <div class="hud-top">
+        <button class="btn primary" id="btn-play" aria-pressed="true">暂停演示</button>
+        <button class="btn" id="btn-reset">重置位置</button>
+        <span style="width:6px"></span>
+        <button class="btn" data-view="iso" aria-pressed="true">等轴</button>
+        <button class="btn" data-view="top" aria-pressed="false">俯视</button>
+        <button class="btn" data-view="side" aria-pressed="false">侧视</button>
+        <button class="btn" data-view="rear" aria-pressed="false">后视</button>
+        <button class="btn" id="btn-follow" aria-pressed="true">视角跟随</button>
+        <button class="btn" id="btn-cargo-vis" aria-pressed="true">实体货物</button>
+      </div>
+
+      <div class="submode-bar" id="submode-bar"></div>
+
+      <div class="hud-badge">
+        <div class="b-title" id="badge-title">—</div>
+        <div class="b-body" id="badge-body">—</div>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="legend">
+          <span><i class="dot" style="background:#68e0c9"></i>刚性磁吸 / 闭环锁死</span>
+          <span><i class="dot" style="background:#f4b46e"></i>活动后置 Yaw 铰链 (±30°)</span>
+          <span><i class="dot" style="background:#ff944d"></i>飞轮工作(耗能)</span>
+          <span><i class="dot" style="background:#6de39b"></i>支撑多边形</span>
+          <span><i class="dot" style="background:#ff6b6b"></i>侧滑/干涉提示</span>
+        </div>
+        <span>左键旋转 · 滚轮缩放 · 右键平移</span>
+      </div>
+    </section>
+
+    <!-- Right Inspector -->
+    <aside class="inspector">
+      <div class="card">
+        <h2>运动控制 <span class="pill ok" id="mode-pill">自动巡航</span></h2>
+        <div class="ctrl-row">
+          <label><input type="checkbox" id="chk-auto" checked> 自动演示轨迹</label>
+          <span id="speed-label" style="font-size:11px;color:var(--muted)">循环演练</span>
+        </div>
+        <div class="ctrl-row">
+          <span>行进速度</span>
+          <input type="range" id="sl-speed" min="-100" max="100" value="55">
+          <output id="out-speed">55%</output>
+        </div>
+        <div class="ctrl-row">
+          <span id="steer-name">转向 / 铰链角</span>
+          <input type="range" id="sl-steer" min="-100" max="100" value="35">
+          <output id="out-steer">35%</output>
+        </div>
+        <div class="check-grid">
+          <label class="check-item"><input type="checkbox" id="ov-poly" checked> 支撑多边形</label>
+          <label class="check-item"><input type="checkbox" id="ov-links" checked> 磁吸与铰链</label>
+          <label class="check-item"><input type="checkbox" id="ov-slip" checked> 轮速/侧滑矢量</label>
+          <label class="check-item"><input type="checkbox" id="ov-labels" checked> 关键净空/标注</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>拓扑与动力学状态 <span class="pill" id="stab-pill">—</span></h2>
+        <dl class="kv">
+          <dt>机器人数量</dt><dd id="m-count">—</dd>
+          <dt>Roll 稳定</dt><dd id="m-roll">—</dd>
+          <dt>Pitch 稳定</dt><dd id="m-pitch">—</dd>
+          <dt>飞轮能耗</dt><dd id="m-flywheel">—</dd>
+          <dt>转向机理</dt><dd id="m-steer">—</dd>
+          <dt>承重方式</dt><dd id="m-load">—</dd>
+        </dl>
+      </div>
+
+      <div class="card">
+        <h2>实时运动学遥测</h2>
+        <dl class="kv">
+          <dt>集群航向角</dt><dd id="t-heading">0.0°</dd>
+          <dt>后置 Yaw 铰链角</dt><dd id="t-yaw">0.0°</dd>
+          <dt>旋转托盘相对角</dt><dd id="t-turntable">—</dd>
+          <dt>估算轮端侧滑率</dt><dd id="t-slip">0%</dd>
+          <dt>Pitch 平衡倾角</dt><dd id="t-pitch">0.0°</dd>
+        </dl>
+      </div>
+
+      <div class="card">
+        <h2>工程要点与避坑提示</h2>
+        <ul class="note-list" id="notes-list"></ul>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+/* THREE_BUNDLE */
+</script>
+<script>
+(() => {
+'use strict';
+
+// ============================================================================
+// 1. Exact GyroRoll R1B Magnetic Dome CAD constants (mm, Z-up, +X forward, +Y left)
+// ============================================================================
+const FACE_OFFSET = 160;      // Center to each of 4 magnetic faces (320 mm robot pitch)
+const PITCH = FACE_OFFSET * 2; // 320 mm
+const PIVOT_X = -128;         // Rear yaw pin X in robot local frame (32 mm from rear face)
+const ARM_LEN = FACE_OFFSET + PIVOT_X; // 32 mm swinging arm length
+const PIVOT_LIMIT_DEG = 30;
+const DOCK_Z = 295;
+const WHEEL_R = 87.5;
+const WHEEL_W = 50;
+const ROOF_EQ = 400;
+const ROOF_R = 77;
+const TOP_Z = ROOF_EQ; // 400 mm flat-top load-bearing deck (converged magnetic_flat)
+
+const DEG = Math.PI / 180;
+const RAD = 180 / Math.PI;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const wrapAngle = a => {
+  while (a > Math.PI) a -= 2 * Math.PI;
+  while (a < -Math.PI) a += 2 * Math.PI;
+  return a;
+};
+
+// ============================================================================
+// 2. Scenario Metadata (all topologies & cargo schemes from discussion)
+// ============================================================================
+const SCENARIOS = [
+  {
+    id: 'topo_1xk',
+    group: 'topo',
+    title: '左右刚性 (1 × 3)',
+    tag: '省飞轮',
+    short: '左/右刚性吸合，消除 Roll，保留 Pitch 倒立摆平衡',
+    badgeTitle: '左右刚性 (1 × 3) · 宽体并排单元',
+    badgeBody: '左右刚性磁吸将支撑跨度扩展至 640 mm，彻底消除 Roll 不稳并关闭全部飞轮；但前后仍是单轮线接触，加减速时必须靠主轮前倾/后仰维持 Pitch 倒立摆平衡，不能断电静置装货。',
+    count: '3 台 (1×3)',
+    roll: ['完全消除 (静稳定)', 'val-ok'],
+    pitch: ['动态倒立摆 (需主动控制)', 'val-warn'],
+    flywheel: ['0 W · 全部停机节能', 'val-ok'],
+    steerMode: '差速转向 (零侧滑)',
+    loadMode: '不适合静置承重',
+    stabPill: ['半静稳定', 'mid'],
+    steerLabel: '差速转向角速度',
+    notes: [
+      '左右刚性吸合后形成宽轮距（640 mm），侧向倾覆力矩由刚性臂承担，飞轮可完全关闭。',
+      '前进加速时车体前倾、减速时后仰（注意观察 Pitch 倾角变化），属于双轮/三轮同轴倒立摆。',
+      '适合作为宽体推土单元或更大闭环拓扑的“横排拼装模块”。'
+    ]
+  },
+  {
+    id: 'topo_nx1',
+    group: 'topo',
+    title: '前后 Yaw 串联 (3 × 1)',
+    tag: '蛇形窄道',
+    short: '后置 Yaw 吸前侧刚性，消除 Pitch，弯道消 Roll',
+    badgeTitle: '前后 Yaw 串联 (3 × 1) · 窄通道蛇形穿行',
+    badgeBody: '前车后置 ±30° Yaw 铰链吸合后车前刚性面：纵向跨度锁死 Pitch；过弯成折线时形成三角形支撑可省去飞轮，但直线行驶时三轮共线，仍需飞轮高速运转维持 Roll 平衡，且倒车易折弯 (Jackknife)。',
+    count: '3 台 (3×1)',
+    roll: ['直线需飞轮 / 折线静稳', 'val-accent'],
+    pitch: ['完全消除 (纵向锁死)', 'val-ok'],
+    flywheel: ['直线运转 / 折线待机', 'val-accent'],
+    steerMode: '铰接蛇形转向 (±30°)',
+    loadMode: '单机舱内轻载',
+    stabPill: ['姿态相关', 'mid'],
+    steerLabel: '蛇形摆角 / 通道曲率',
+    submodes: [
+      { id: 'forward', label: '前进蛇形过弯' },
+      { id: 'straight', label: '直线行驶 (飞轮开启)' },
+      { id: 'reverse', label: '倒车折弯风险演示' }
+    ],
+    notes: [
+      '直线行驶时三台车轮共线，支撑多边形退化为一条线，观察飞轮变为橙色高速旋转以维持 Roll 稳定。',
+      '进入 S 弯形成折线后，三轮触地点张开为稳定三角形，飞轮能耗显著下降。',
+      '倒车时后置被动/半被动 Yaw 铰链极易向一侧越折越深（Jackknife 折弯），需主动限制倒车曲率。'
+    ]
+  },
+  {
+    id: 'topo_2x2',
+    group: 'topo',
+    title: '闭环自锁 (2 × 2 刚性框)',
+    tag: '核心底盘',
+    short: '左右刚性 + 前后双 Yaw 闭环，自动锁死铰链',
+    badgeTitle: '闭环自锁 (2 × 2) · 全向静稳定货运核心单元',
+    badgeBody: '2×2 拼接形成封闭四边环：即便后侧带有 Yaw 铰链，几何闭环也会将其自动锁死在 0°，整组退化为刚性四轮平板车！Roll 与 Pitch 全部消除、飞轮全关，靠窄单轮差速滑移转向。',
+    count: '4 台 (2×2 闭环)',
+    roll: ['完全消除 (静稳定)', 'val-ok'],
+    pitch: ['完全消除 (静稳定)', 'val-ok'],
+    flywheel: ['0 W · 全部停机节能', 'val-ok'],
+    steerMode: '差速滑移转向 (坦克式)',
+    loadMode: '4 机顶面均匀静承重',
+    stabPill: ['完全静稳定', 'ok'],
+    steerLabel: '差速滑移转向率',
+    notes: [
+      '观察后置 Yaw 铰链：由于左右刚性横梁与前后双纵链构成闭合矩形，铰链被几何自锁在 0.0°。',
+      '无需任何额外机械锁销，即可实现断电静置装卸货。',
+      '转向时左右轮差速驱动，四轮均存在一定横向滑移（见红色侧滑矢量），适合中轻载或低摩擦地面。'
+    ]
+  },
+  {
+    id: 'topo_orient',
+    group: 'topo',
+    title: '变朝向拼接 (F-F / R-R)',
+    tag: '特种构型',
+    short: '前对前最高刚度锁 Pitch、后对后双铰链大折角随动',
+    badgeTitle: '变朝向拼接 · 前对前 (F-F) 与后对后 (R-R)',
+    badgeBody: '不改动单机硬件，仅改变对接朝向即可获得：前对前（最高刚度锁 Pitch，行驶中可配合飞轮控 Roll 缓弯纠偏）、后对后（双 Yaw 铰链 64 mm 连杆，支持最大 ±60° 折转与无侧滑 S 弯变道）。',
+    count: '2 台 (变朝向)',
+    roll: ['直线需飞轮 / 弯道可辅助', 'val-accent'],
+    pitch: ['刚性锁定', 'val-ok'],
+    flywheel: ['直线运转 / 折线减载', 'val-accent'],
+    steerMode: 'F-F 飞轮压弯 / R-R 双铰链随动',
+    loadMode: '特殊避障与直线推进',
+    stabPill: ['特种运动副', 'mid'],
+    steerLabel: '转向 / 双铰链曲率',
+    submodes: [
+      { id: 'ff', label: '前对前 (F-F 最高刚度)' },
+      { id: 'rr', label: '后对后 (R-R 双铰链随动)' }
+    ],
+    notes: [
+      '前对前 (F-F)：两台车头刚性面对吸，无任何铰链间隙，提供最高纵向抗弯刚度；行驶中可通过飞轮压出 Roll 角实现大半径缓弯微调。',
+      '后对后 (R-R)：两只后置 Yaw 摆臂首尾相吸形成 64 mm 双铰链连杆，总折角可达 ±60°，支持无侧滑 S 弯变道。'
+    ]
+  },
+  {
+    id: 'cargo_1',
+    group: 'cargo',
+    title: '方案一：闭环自锁“中空平板”',
+    tag: '最易落地',
+    short: '8 机回字形闭环矩形框，大货直接架在上方，差速转向',
+    badgeTitle: '方案一 · 闭环自锁“中空平板”（8 机回字形）',
+    badgeBody: '8 台机器人拼成外圈 3×3 闭环中空方框，所有内部 Yaw 铰链均被闭环锁死。零硬件改动、零货物改装，大件货箱直接架于顶部，靠窄单轮差速滑移转向。可点击“透明货物”查看底部回字形拓扑。',
+    count: '8 台 (回字形闭环)',
+    roll: ['完全消除 (静稳定)', 'val-ok'],
+    pitch: ['完全消除 (静稳定)', 'val-ok'],
+    flywheel: ['0 W · 全部停机', 'val-ok'],
+    steerMode: '差速滑移转向 (坦克式)',
+    loadMode: '8 机顶面直接均匀承重',
+    stabPill: ['零改最易落地', 'ok'],
+    steerLabel: '差速滑移转向曲率',
+    notes: [
+      '中空回字形用 8 台机器撑起 960×960 mm 级承重面，完全静稳定，控制架构最简单。',
+      '缺点：观察四角车轮的红色侧滑矢量——重载或高摩擦地面下，差速滑移会增大轮胎磨损与驱动能耗。',
+      '适合中大型标准货箱、室内光滑地坪（环氧地坪/水磨石）快速部署。'
+    ]
+  },
+  {
+    id: 'cargo_2',
+    group: 'cargo',
+    title: '方案二：外围 U 型围合推拉',
+    tag: '零竖向承重',
+    short: '机器人不托举货物，拼成 U 型链“兜住”大货推着走',
+    badgeTitle: '方案二 · 外围 U 型围合推拉（8 机 U 型链）',
+    badgeBody: '机器人留在货物外围：后排 1×4 刚性推板 + 两侧各 2 台通过后置 Yaw 铰链围合成 U 型“兜住”带脚轮大货。机器人完全不承受货物重力，电磁铁几乎无抗弯载荷！',
+    count: '8 台 (后1×4 + 侧2×2)',
+    roll: ['完全消除 (U型大包络)', 'val-ok'],
+    pitch: ['完全消除 (纵向围臂)', 'val-ok'],
+    flywheel: ['0 W · 全部停机', 'val-ok'],
+    steerMode: '后置 Yaw 微调 + 两侧协同推拉',
+    loadMode: '零承重 (仅水平推力)',
+    stabPill: ['超重/不平货优解', 'ok'],
+    steerLabel: '推拉协同转向曲率',
+    notes: [
+      '货物自身落地（或带万向推车轮），机器人只施加水平推拉与侧向限位力，彻底解放电磁铁抗弯压力。',
+      '适合超重设备、底面凹凸不平或无法抬起的大件货物。',
+      '局限：依赖地面摩擦较小或货物自带底轮，且整体占用通道宽度较大（约 1.28 m）。'
+    ]
+  },
+  {
+    id: 'cargo_3a',
+    group: 'cargo',
+    title: '方案三 · 3A：SPMT 对称 T 型',
+    tag: '零侧滑过弯',
+    short: '前后各 4 机对称 T 型 + 旋转托盘，第 4 机仅作防倾覆尾轮',
+    badgeTitle: '方案三 · 3A：分布式 SPMT（4 机对称 T 型 × 2 组）',
+    badgeBody: '以 2.4 m 超长货物本身作车架！前后各垫一组对称 T 型子集群（前排 1×3 刚性承托旋转托盘 + 后 1 机吸在中车后置 Yaw 上）。关键约束：第 4 台尾车顶部必须留空不触货，仅作防倾覆尾轮，从而实现几乎零侧滑过弯！',
+    count: '8 台 (2组 × 4机T型)',
+    roll: ['前后组各自静稳定', 'val-ok'],
+    pitch: ['尾车通过 Yaw 臂锁 Pitch', 'val-ok'],
+    flywheel: ['0 W · 全部停机', 'val-ok'],
+    steerMode: '独立弧线转向 + 尾轮随动 + 顶盘旋转',
+    loadMode: '前排3机直接承重 / 尾车不触货',
+    stabPill: ['对称低侧滑', 'ok'],
+    steerLabel: 'SPMT 过弯曲率',
+    notes: [
+      '【关键避坑】注意尾车顶部的红色虚线净空区：第 4 台车绝不能顶住货箱，否则过弯甩尾时必与货底干涉！',
+      '【为何保留 3A】当单个 T 型子集群独立运行或搬运短货时，第 4 台拖尾防倾覆轮是必不可少的；若仅用于刚性长货双组 SPMT，可进一步精简为 3D（前后各 1×2，共 4 台）。',
+      '顶部被动旋转托盘吸收子集群与超长货物的相对夹角（见遥测中的前后托盘转角）。'
+    ]
+  },
+  {
+    id: 'cargo_3b',
+    group: 'cargo',
+    title: '方案三 · 3B：SPMT 2×2 闭环单元',
+    tag: '推荐工程解',
+    short: '前后各 2×2 闭环自锁刚性组 + 旋转托盘，4 机全承重无干涉',
+    badgeTitle: '方案三 · 3B：分布式 SPMT（2×2 闭环刚性单元 × 2 组 · 最稳妥工程解）',
+    badgeBody: '同样每组 4 台，但采用 2×2 闭环自锁：内部 Yaw 铰链锁死，4 台车顶全部直接均匀承重，彻底消除尾车甩尾干涉！前后子集群独立差速转向走大曲率双弧线，顶部旋转托盘吸收转角。',
+    count: '8 台 (2组 × 2×2闭环)',
+    roll: ['完全消除 (双刚性组)', 'val-ok'],
+    pitch: ['完全消除 (双刚性组)', 'val-ok'],
+    flywheel: ['0 W · 全部停机', 'val-ok'],
+    steerMode: '子集群差速转向 + 顶盘旋转吸收',
+    loadMode: '全部 8 机顶面均匀承重',
+    stabPill: ['最稳妥工程解', 'ok'],
+    steerLabel: 'SPMT 双弧线转向曲率',
+    notes: [
+      '相比 3A：4 台车全部直接分担垂直货重（受力最均匀），且完全不存在尾车甩尾碰撞货箱的风险。',
+      '相比方案一：前后子集群无线协同、反向差速转向，可搬运 2.4 m 以上超长货物并轻松通过大曲率弯道。',
+      '只需在每组 2×2 顶部加装一只被动旋转托盘（无需改装货物本身）。'
+    ]
+  },
+  {
+    id: 'cargo_3c',
+    group: 'cargo',
+    title: '方案三 · 3C：SPMT 3 机 L 型',
+    tag: '最省机器',
+    short: '前后各 3 机 L 型（前 1×2 + 后偏置 Yaw），支撑面不对称',
+    badgeTitle: '方案三 · 3C：分布式 SPMT（3 机 L 型 × 2 组 · 极简减配版）',
+    badgeBody: '仅需 6 台车即可实现超长货 SPMT 搬运（每组前排 1×2 刚性 + 后 1 台偏置 Yaw 尾轮）。局限：支撑面退化为不对称直角三角形，后车同样不能直接承重，载重重心偏置余量明显受限。',
+    count: '6 台 (2组 × 3机L型)',
+    roll: ['静态稳定 (窄轮距)', 'val-accent'],
+    pitch: ['偏置尾轮防倾覆', 'val-accent'],
+    flywheel: ['0 W · 全部停机', 'val-ok'],
+    steerMode: '独立弧线转向 + 偏置尾轮随动',
+    loadMode: '前排2机承重 / 支撑三角不对称',
+    stabPill: ['重心受限', 'warn'],
+    steerLabel: 'SPMT 过弯曲率',
+    notes: [
+      '全方案中最省机器（仅 6 台），但观察地面支撑多边形：呈不对称直角三角形，托盘中心靠近斜边。',
+      '后方偏置尾车同样严禁直接顶住货箱（保持净空防甩尾干涉），单组 L 型独立运行时该尾轮用于防倾覆。',
+      '仅推荐用于轻质长条货物；有刚性长货约束时优先选 3D（前后各 1×2 仅 4 机），重载选 3B（2×2 闭环）。'
+    ]
+  },
+  {
+    id: 'cargo_3d',
+    group: 'cargo',
+    title: '方案三 · 3D：SPMT 前后 1×2',
+    tag: '仅4机·0侧滑',
+    short: '前后各 1×2 并排 + 超薄旋转托盘，刚性货锁 Pitch，省去拖尾车',
+    badgeTitle: '方案三 · 3D：极简分布式 SPMT（前后各 1×2 × 2 组 · 仅 4 台车！）',
+    badgeBody: '在有刚性长货物作约束的情况下，前后两组 1×2 并排单元通过锁定 Pitch 的超薄平面推力转盘互相撑住，彻底省去 T/L 型拖尾机器人！仅 4 台齐平顶 R1B 即实现 0 飞轮全静稳定 + 0.0% 侧滑纯差速过弯。',
+    count: '4 台 (2组 × 1×2并排)',
+    roll: ['左右刚性锁死 (320mm轮距)', 'val-ok'],
+    pitch: ['由刚性长货与前后转盘互撑锁死', 'val-ok'],
+    flywheel: ['0 W · 全部停机', 'val-ok'],
+    steerMode: '前后纯差速转向 + 顶盘旋转吸收',
+    loadMode: '全部 4 机齐平顶均匀承重 (425mm高)',
+    stabPill: ['少车零侧滑最优', 'ok'],
+    steerLabel: 'SPMT 过弯曲率',
+    notes: [
+      '【为什么能省掉拖尾车】平面推力转盘只释放 Yaw、锁定 Pitch/Roll，前后两组 1×2 通过刚性长货互撑，彻底锁死 Pitch（转角 |α|<45° 内稳定）。',
+      '【0.0% 侧滑】每组只有一根共轴（2 只轮子），差速转向完全无 2×2 坦克式侧滑磨轮，且整套仅需 4 台机器人！',
+      '若需要单个子集群脱离长货独立静置搬运，再补加拖尾轮变为 3A/3C，或升级为 3B（2×2 闭环）。'
+    ]
+  }
+];
+
+// ============================================================================
+// 3. Three.js Scene Setup (Z-up, mm units, matching repo viewer aesthetic)
+// ============================================================================
+const host = document.getElementById('view');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#101923');
+scene.fog = new THREE.Fog('#101923', 4500, 12000);
+
+const camera = new THREE.PerspectiveCamera(40, 1, 20, 18000);
+camera.up.set(0, 0, 1);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+host.appendChild(renderer.domElement);
+
+// Lighting
+scene.add(new THREE.HemisphereLight(0xdceeff, 0x2a3b4c, 1.35));
+const sun = new THREE.DirectionalLight(0xfff6e8, 1.55);
+sun.position.set(1400, -1800, 2600);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.near = 200;
+sun.shadow.camera.far = 7000;
+const d = 2400;
+sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
+sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
+sun.shadow.bias = -0.0005;
+scene.add(sun);
+
+const rim = new THREE.DirectionalLight(0x7cc4ff, 0.55);
+rim.position.set(-1600, 1400, 1000);
+scene.add(rim);
+
+// Ground plane + grid (Z = 0)
+const groundGeo = new THREE.PlaneGeometry(18000, 18000);
+const groundMat = new THREE.MeshStandardMaterial({ color: 0x131f2b, roughness: 0.92, metalness: 0.05 });
+const ground = new THREE.Mesh(groundGeo, groundMat);
+ground.receiveShadow = true;
+scene.add(ground);
+
+const grid = new THREE.GridHelper(12000, 60, 0x3b5369, 0x1d2d3d);
+grid.rotation.x = Math.PI / 2;
+grid.position.z = 0.8;
+scene.add(grid);
+
+// World groups
+const worldGroup = new THREE.Group();
+const overlayGroup = new THREE.Group();
+const trackGroup = new THREE.Group();
+scene.add(worldGroup, overlayGroup, trackGroup);
+
+// ============================================================================
+// 4. Shared Materials & GyroRoll R1B 3D Robot Factory
+// ============================================================================
+const MAT = {
+  tire: new THREE.MeshStandardMaterial({ color: 0x20272f, roughness: 0.85, metalness: 0.08 }),
+  rim: new THREE.MeshStandardMaterial({ color: 0x7b8d9c, roughness: 0.4, metalness: 0.65 }),
+  chassis: new THREE.MeshStandardMaterial({ color: 0x2e4152, roughness: 0.6, metalness: 0.3 }),
+  skin: new THREE.MeshStandardMaterial({ color: 0x507d91, roughness: 0.55, metalness: 0.15 }),
+  door: new THREE.MeshStandardMaterial({ color: 0x6296ac, roughness: 0.5, metalness: 0.15 }),
+  led: new THREE.MeshBasicMaterial({ color: 0x7df7e2 }),
+  arm: new THREE.MeshStandardMaterial({ color: 0x3d5b70, roughness: 0.55, metalness: 0.35 }),
+  yawArm: new THREE.MeshStandardMaterial({ color: 0xd9934c, roughness: 0.45, metalness: 0.35 }),
+  yawArmLocked: new THREE.MeshStandardMaterial({ color: 0x45a396, roughness: 0.45, metalness: 0.35 }),
+  pin: new THREE.MeshStandardMaterial({ color: 0xe6edf2, roughness: 0.25, metalness: 0.85 }),
+  magCase: new THREE.MeshStandardMaterial({ color: 0x45515c, roughness: 0.5, metalness: 0.5 }),
+  magFace: new THREE.MeshStandardMaterial({ color: 0xa4b3bc, roughness: 0.3, metalness: 0.75 }),
+  flyIdle: new THREE.MeshStandardMaterial({ color: 0x526575, roughness: 0.45, metalness: 0.6 }),
+  flyActive: new THREE.MeshStandardMaterial({ color: 0xff944d, emissive: 0x6b2c00, roughness: 0.35, metalness: 0.5 }),
+  cargoSolid: new THREE.MeshStandardMaterial({ color: 0xc9935b, roughness: 0.75, metalness: 0.08 }),
+  cargoTrans: new THREE.MeshStandardMaterial({ color: 0xdba56b, roughness: 0.6, metalness: 0.05, transparent: true, opacity: 0.28, depthWrite: false }),
+  cargoEdge: new THREE.LineBasicMaterial({ color: 0xffd7a8, transparent: true, opacity: 0.7 }),
+  turntable: new THREE.MeshStandardMaterial({ color: 0x53a7e8, roughness: 0.4, metalness: 0.45 }),
+  turntableRing: new THREE.MeshStandardMaterial({ color: 0x29445c, roughness: 0.5, metalness: 0.5 }),
+  supportPad: new THREE.MeshStandardMaterial({ color: 0x67b7ff, emissive: 0x103554, roughness: 0.4, metalness: 0.3 }),
+  noTouchZone: new THREE.MeshBasicMaterial({ color: 0xff5e5e, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }),
+  noTouchLine: new THREE.LineBasicMaterial({ color: 0xff6b6b }),
+  caster: new THREE.MeshStandardMaterial({ color: 0x35434f, roughness: 0.7, metalness: 0.4 })
+};
+
+// Reusable geometries
+const GEO = {
+  // Analytic circular-crown tire (Torus R_major = 62.5 mm, r_crown = 25 mm -> Ø175 x 50 mm) + Ø128 mm hub
+  wheel: new THREE.TorusGeometry(WHEEL_R - WHEEL_W / 2, WHEEL_W / 2, 18, 32),
+  rim: new THREE.CylinderGeometry(64, 64, WHEEL_W - 2, 22),
+  spoke: new THREE.BoxGeometry(118, WHEEL_W + 2, 10),
+  flyRing: new THREE.TorusGeometry(44, 6, 10, 24),
+  flySpoke: new THREE.BoxGeometry(84, 7, 8),
+  frame: new THREE.BoxGeometry(176, 148, 130),
+  cabin: new THREE.BoxGeometry(180, 154, 92),
+  dome: new THREE.SphereGeometry(ROOF_R, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2),
+  door: new THREE.BoxGeometry(6, 118, 76),
+  led: new THREE.BoxGeometry(4, 52, 7),
+  armX: new THREE.BoxGeometry(56, 26, 22),
+  armY: new THREE.BoxGeometry(26, 68, 22),
+  rearBracket: new THREE.BoxGeometry(42, 30, 22),
+  rearSwing: new THREE.BoxGeometry(22, 24, 20),
+  pin: new THREE.CylinderGeometry(4.5, 4.5, 36, 14),
+  magCyl: new THREE.CylinderGeometry(16, 16, 18, 18),
+  magFace: new THREE.CylinderGeometry(13, 13, 2, 18),
+  dockGlow: new THREE.SphereGeometry(14, 14, 10)
+};
+
+function createRobotMesh(index) {
+  const root = new THREE.Group();
+  const pitchGroup = new THREE.Group();
+  // Pivot pitch around wheel axle (Z = WHEEL_R)
+  pitchGroup.position.z = WHEEL_R;
+  root.add(pitchGroup);
+
+  // Rolling wheel with analytic circular-crown torus profile (R_major=62.5, r_crown=25)
+  const wheelGroup = new THREE.Group();
+  const tire = new THREE.Mesh(GEO.wheel, MAT.tire);
+  tire.rotation.x = Math.PI / 2; // Torus axis from +Z to +Y (wheel axle)
+  tire.castShadow = true; tire.receiveShadow = true;
+  const rimMesh = new THREE.Mesh(GEO.rim, MAT.rim);
+  const spoke1 = new THREE.Mesh(GEO.spoke, MAT.chassis);
+  const spoke2 = new THREE.Mesh(GEO.spoke, MAT.chassis);
+  spoke2.rotation.y = Math.PI / 2;
+  wheelGroup.add(tire, rimMesh, spoke1, spoke2);
+  // CylinderGeometry axis is Y, which matches our wheel axle (+Y)!
+  pitchGroup.add(wheelGroup);
+
+  // Dual Flywheels on ±Y sides (spinning around X axis for Roll stabilization!)
+  const flywheels = [];
+  for (const side of [-1, 1]) {
+    const fw = new THREE.Group();
+    fw.position.set(0, side * 56, 205 - WHEEL_R);
+    const ring = new THREE.Mesh(GEO.flyRing, MAT.flyIdle);
+    ring.rotation.y = Math.PI / 2; // Torus in YZ plane -> rotates around X
+    fw.add(ring);
+    for (let k = 0; k < 3; k++) {
+      const sp = new THREE.Mesh(GEO.flySpoke, MAT.flyIdle);
+      sp.rotation.y = Math.PI / 2;
+      sp.rotation.x = (k * Math.PI) / 3;
+      fw.add(sp);
+    }
+    pitchGroup.add(fw);
+    flywheels.push(fw);
+  }
+
+  // Lower structural frame (Z: 155..285 -> local 67.5..197.5)
+  const frame = new THREE.Mesh(GEO.frame, MAT.chassis);
+  frame.position.z = 220 - WHEEL_R;
+  frame.castShadow = true; frame.receiveShadow = true;
+  pitchGroup.add(frame);
+
+  // Flat-top load-bearing cabin (Z: 308..400) with quick-mount payload recess (144x118x2.5) + 4 dowel holes
+  const cabin = new THREE.Mesh(GEO.cabin, MAT.skin);
+  cabin.position.z = 354 - WHEEL_R;
+  cabin.castShadow = true; cabin.receiveShadow = true;
+  pitchGroup.add(cabin);
+
+  const recess = new THREE.Mesh(
+    new THREE.BoxGeometry(144, 118, 2.6),
+    new THREE.MeshStandardMaterial({ color: 0x2a4657, roughness: 0.65 })
+  );
+  recess.position.z = ROOF_EQ - 1.2 - WHEEL_R;
+  pitchGroup.add(recess);
+  for (const dx of [-64, 64]) for (const dy of [-50, 50]) {
+    const hole = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 3, 10), MAT.tire);
+    hole.rotation.x = Math.PI / 2;
+    hole.position.set(dx, dy, ROOF_EQ - 1.0 - WHEEL_R);
+    pitchGroup.add(hole);
+  }
+
+  // Front hatch door + glowing directional bar (+X = front)
+  const door = new THREE.Mesh(GEO.door, MAT.door);
+  door.position.set(90, 0, 355 - WHEEL_R);
+  const led = new THREE.Mesh(GEO.led, MAT.led);
+  led.position.set(93, 0, 392 - WHEEL_R);
+  pitchGroup.add(door, led);
+
+  // Rigid Magnetic Arms: Front (+X), Left (+Y), Right (-Y) at Z = DOCK_Z
+  const dz = DOCK_Z - WHEEL_R;
+
+  function addMagnetHead(parent, x, y, z, rotZ) {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    g.rotation.z = rotZ;
+    const cyl = new THREE.Mesh(GEO.magCyl, MAT.magCase);
+    cyl.rotation.z = Math.PI / 2; // axis along X
+    cyl.position.x = -9;
+    const face = new THREE.Mesh(GEO.magFace, MAT.magFace);
+    face.rotation.z = Math.PI / 2;
+    face.position.x = -0.5;
+    g.add(cyl, face);
+    parent.add(g);
+    return g;
+  }
+
+  // Front rigid arm (+X: 90..142, magnet ends at +160)
+  const armF = new THREE.Mesh(GEO.armX, MAT.arm);
+  armF.position.set(116, 0, dz);
+  pitchGroup.add(armF);
+  addMagnetHead(pitchGroup, FACE_OFFSET, 0, dz, 0);
+
+  // Left (+Y) & Right (-Y) rigid arms (77..142, magnet ends at ±160)
+  for (const s of [-1, 1]) {
+    const armS = new THREE.Mesh(GEO.armY, MAT.arm);
+    armS.position.set(0, s * 110, dz);
+    pitchGroup.add(armS);
+    addMagnetHead(pitchGroup, 0, s * FACE_OFFSET, dz, s * Math.PI / 2);
+  }
+
+  // Rear Yaw Hinge Assembly (-X):
+  // Fixed bracket from -90 to -128
+  const rearBracket = new THREE.Mesh(GEO.rearBracket, MAT.arm);
+  rearBracket.position.set(-109, 0, dz);
+  pitchGroup.add(rearBracket);
+
+  // Vertical Ø6 steel pin at PIVOT_X = -128
+  const pin = new THREE.Mesh(GEO.pin, MAT.pin);
+  pin.rotation.x = Math.PI / 2; // axis along Z
+  pin.position.set(PIVOT_X, 0, dz);
+  pitchGroup.add(pin);
+
+  // Swinging arm pivoted at (PIVOT_X, 0, dz)
+  const rearYawPivot = new THREE.Group();
+  rearYawPivot.position.set(PIVOT_X, 0, dz);
+  const rearSwing = new THREE.Mesh(GEO.rearSwing, MAT.yawArm);
+  rearSwing.position.set(-11, 0, 0);
+  rearYawPivot.add(rearSwing);
+  addMagnetHead(rearYawPivot, -ARM_LEN, 0, 0, Math.PI);
+  pitchGroup.add(rearYawPivot);
+
+  return {
+    root,
+    pitchGroup,
+    wheelGroup,
+    flywheels,
+    rearYawPivot,
+    rearSwing,
+    wheelAngle: 0,
+    flyAngle: index * 1.1,
+    setFlywheelActive(active) {
+      const mat = active ? MAT.flyActive : MAT.flyIdle;
+      for (const fw of flywheels) {
+        for (const ch of fw.children) ch.material = mat;
+      }
+    },
+    setYawLocked(locked) {
+      rearSwing.material = locked ? MAT.yawArmLocked : MAT.yawArm;
+    }
+  };
+}
+
+// ============================================================================
+// 5. Dynamic Scene Objects (Robots, Cargo, Turntables, Overlays)
+// ============================================================================
+let robots = [];
+let cargoObjects = [];
+let cargoMeshes = [];
+let currentScenario = null;
+let currentSubmode = null;
+let playing = true;
+let followCam = true;
+let transparentCargo = true;
+let simTime = 0;
+
+// Overlay pool
+let polyMesh = null, polyBorder = null;
+let linkMarkers = [];
+let slipArrows = [];
+let clearanceObjects = [];
+
+// Persistent kinematic state
+const S = {
+  x: 0, y: 0, psi: 0,
+  // For N x 1 snake chain
+  snake: [],
+  // For SPMT front & rear bogies
+  b1x: 800, b1y: 0, b1psi: 0,
+  b2x: -800, b2y: 0, b2psi: 0,
+  tail1: 0, tail2: 0,
+  // Telemetry
+  headingDeg: 0,
+  yawDeg: 0,
+  turntableText: '—',
+  slipPct: 0,
+  pitchDeg: 0,
+  focus: new THREE.Vector3(0, 0, 240)
+};
+
+function clearGroup(g) {
+  while (g.children.length) {
+    const ch = g.children.pop();
+    if (ch.geometry && !Object.values(GEO).includes(ch.geometry)) {
+      ch.geometry.dispose();
+    }
+  }
+}
+
+function addCargoBox(w, d, h, colorHex) {
+  const g = new THREE.Group();
+  const geo = new THREE.BoxGeometry(w, d, h);
+  const mesh = new THREE.Mesh(geo, transparentCargo ? MAT.cargoTrans : MAT.cargoSolid);
+  if (!transparentCargo && colorHex) {
+    mesh.material = MAT.cargoSolid.clone();
+    mesh.material.color.setHex(colorHex);
+  }
+  mesh.castShadow = !transparentCargo;
+  mesh.receiveShadow = true;
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), MAT.cargoEdge);
+  g.add(mesh, edges);
+  cargoMeshes.push({ mesh, colorHex: colorHex || 0xc9935b });
+  return g;
+}
+
+function updateCargoTransparency() {
+  for (const item of cargoMeshes) {
+    if (transparentCargo) {
+      item.mesh.material = MAT.cargoTrans;
+      item.mesh.castShadow = false;
+    } else {
+      const m = MAT.cargoSolid.clone();
+      m.color.setHex(item.colorHex);
+      item.mesh.material = m;
+      item.mesh.castShadow = true;
+    }
+  }
+}
+
+function createTurntable(radius, deckW, deckD) {
+  const g = new THREE.Group();
+  // Base frame resting on robots (Z = TOP_Z)
+  const base = new THREE.Mesh(new THREE.BoxGeometry(deckW, deckD, 22), MAT.turntableRing);
+  base.position.z = 11;
+  base.castShadow = true;
+  // Rotating upper bearing ring
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius + 12, 24, 28), MAT.turntable);
+  ring.rotation.x = Math.PI / 2;
+  ring.position.z = 34;
+  ring.castShadow = true;
+  // Pointer bar on ring to visualize rotation
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(radius * 1.9, 18, 8), MAT.pin);
+  bar.position.z = 47;
+  const rotor = new THREE.Group();
+  rotor.add(ring, bar);
+  g.add(base, rotor);
+  g.userData.rotor = rotor;
+  return g;
+}
+
+function createNoTouchZone(x, y, zBottom, zTop) {
+  const g = new THREE.Group();
+  const h = zTop - zBottom;
+  const box = new THREE.BoxGeometry(195, 170, h);
+  const fill = new THREE.Mesh(box, MAT.noTouchZone);
+  fill.position.set(x, y, zBottom + h / 2);
+  const wire = new THREE.LineSegments(new THREE.EdgesGeometry(box), MAT.noTouchLine);
+  wire.position.copy(fill.position);
+  g.add(fill, wire);
+  return g;
+}
+
+function createSupportPad(x, y, z) {
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(52, 58, 14, 20), MAT.supportPad);
+  pad.rotation.x = Math.PI / 2;
+  pad.position.set(x, y, z);
+  return pad;
+}
+
+// ============================================================================
+// 6. Scenario Initialization
+// ============================================================================
+function resetKinematics() {
+  simTime = 0;
+  S.x = 0; S.y = 0; S.psi = 0;
+  S.snake = [
+    { x: 320, y: 0, psi: 0, yaw: 0 },
+    { x: 0, y: 0, psi: 0, yaw: 0 },
+    { x: -320, y: 0, psi: 0, yaw: 0 }
+  ];
+  S.b1x = 820; S.b1y = 0; S.b1psi = 0;
+  S.b2x = -820; S.b2y = 0; S.b2psi = 0;
+  S.tail1 = 0; S.tail2 = 0;
+  S.rrBarPsi = 0; S.rrPsi1 = Math.PI;
+}
+
+function loadScenario(id, submodeId) {
+  const sc = SCENARIOS.find(s => s.id === id) || SCENARIOS[0];
+  currentScenario = sc;
+  currentSubmode = submodeId || (sc.submodes ? sc.submodes[0].id : null);
+
+  clearGroup(worldGroup);
+  clearGroup(overlayGroup);
+  clearGroup(trackGroup);
+  robots = [];
+  cargoObjects = [];
+  cargoMeshes = [];
+  linkMarkers = [];
+  slipArrows = [];
+  clearanceObjects = [];
+  polyMesh = null;
+  polyBorder = null;
+
+  resetKinematics();
+
+  // Build robots & props for each scenario
+  let nRobots = 3;
+  if (id === 'topo_1xk') nRobots = 3;
+  else if (id === 'topo_nx1') nRobots = 3;
+  else if (id === 'topo_2x2') nRobots = 4;
+  else if (id === 'topo_orient') nRobots = 2;
+  else if (id === 'cargo_1') nRobots = 8;
+  else if (id === 'cargo_2') nRobots = 8;
+  else if (id === 'cargo_3a') nRobots = 8;
+  else if (id === 'cargo_3b') nRobots = 8;
+  else if (id === 'cargo_3c') nRobots = 6;
+  else if (id === 'cargo_3d') nRobots = 4;
+
+  for (let i = 0; i < nRobots; i++) {
+    const r = createRobotMesh(i);
+    worldGroup.add(r.root);
+    robots.push(r);
+  }
+
+  // Scenario-specific props & cargo
+  if (id === 'topo_nx1') {
+    // Narrow corridor guide rails for snake traversal
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x3b5870, roughness: 0.7 });
+    for (const side of [-1, 1]) {
+      const pts = [];
+      for (let x = -2200; x <= 2600; x += 80) {
+        const cy = 290 * Math.sin(x / 650);
+        pts.push(new THREE.Vector3(x, cy + side * 240, 35));
+      }
+      const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
+      const line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0x5889ad }));
+      trackGroup.add(line);
+      // Posts
+      for (let i = 0; i < pts.length; i += 4) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(10, 10, 90, 10), railMat);
+        post.rotation.x = Math.PI / 2;
+        post.position.set(pts[i].x, pts[i].y, 45);
+        trackGroup.add(post);
+      }
+    }
+  } else if (id === 'cargo_1') {
+    // Hollow 8-robot flatbed carrying a large 1040 x 1040 x 320 mm crate
+    const crate = addCargoBox(1040, 1040, 320, 0xc78f56);
+    crate.position.z = TOP_Z + 160 + 14;
+    // 8 support pads on robot tops
+    const pads = new THREE.Group();
+    const coords = [
+      [PITCH, -PITCH], [PITCH, 0], [PITCH, PITCH],
+      [0, -PITCH], [0, PITCH],
+      [-PITCH, -PITCH], [-PITCH, 0], [-PITCH, PITCH]
+    ];
+    for (const [cx, cy] of coords) pads.add(createSupportPad(cx, cy, TOP_Z + 7));
+    const holder = new THREE.Group();
+    holder.add(crate, pads);
+    worldGroup.add(holder);
+    cargoObjects.push(holder);
+  } else if (id === 'cargo_2') {
+    // Ground-supported heavy cargo on 4 casters inside U-shape (600 wide x 740 long x 420 tall)
+    const holder = new THREE.Group();
+    const crate = addCargoBox(740, 600, 420, 0xb87f4d);
+    crate.position.set(220, 0, 210 + 36);
+    holder.add(crate);
+    // 4 swivel casters touching Z=0
+    for (const cx of [-80, 520]) {
+      for (const cy of [-240, 240]) {
+        const c = new THREE.Mesh(new THREE.CylinderGeometry(18, 18, 22, 16), MAT.caster);
+        c.position.set(cx, cy, 18);
+        holder.add(c);
+      }
+    }
+    worldGroup.add(holder);
+    cargoObjects.push(holder);
+  } else if (id === 'cargo_3a' || id === 'cargo_3b' || id === 'cargo_3c' || id === 'cargo_3d') {
+    // Long beam cargo (2300 x 560 x 260 mm) carried on two independent ultra-thin turntables (Z = 425 mm)
+    const beam = addCargoBox(2300, 560, 260, 0xc9935b);
+    const beamHolder = new THREE.Group();
+    beam.position.z = TOP_Z + 48 + 130;
+    beamHolder.add(beam);
+    worldGroup.add(beamHolder);
+    cargoObjects.push(beamHolder);
+
+    // Front & rear bogie turntables
+    const tt1 = id === 'cargo_3b'
+      ? createTurntable(115, 496, 470)
+      : (id === 'cargo_3a' ? createTurntable(105, 180, 780) : createTurntable(85, 180, 470));
+    const tt2 = id === 'cargo_3b'
+      ? createTurntable(115, 496, 470)
+      : (id === 'cargo_3a' ? createTurntable(105, 180, 780) : createTurntable(85, 180, 470));
+    tt1.position.z = TOP_Z;
+    tt2.position.z = TOP_Z;
+
+    // Support pads + no-touch clearance zones for 3A and 3C
+    if (id === 'cargo_3b') {
+      for (const tt of [tt1, tt2]) {
+        for (const sx of [-160, 160]) for (const sy of [-160, 160]) {
+          tt.add(createSupportPad(sx, sy, 2));
+        }
+      }
+    } else if (id === 'cargo_3a') {
+      for (const tt of [tt1, tt2]) {
+        for (const sy of [-PITCH, 0, PITCH]) tt.add(createSupportPad(0, sy, 2));
+      }
+    } else if (id === 'cargo_3c' || id === 'cargo_3d') {
+      for (const tt of [tt1, tt2]) {
+        for (const sy of [-160, 160]) tt.add(createSupportPad(0, sy, 2));
+      }
+    }
+
+    worldGroup.add(tt1, tt2);
+    cargoObjects.push(tt1, tt2);
+
+    // No-touch clearance indicators above tail robots in 3A and 3C
+    if (id === 'cargo_3a' || id === 'cargo_3c') {
+      const z1 = createNoTouchZone(0, 0, TOP_Z + 4, TOP_Z + 52);
+      const z2 = createNoTouchZone(0, 0, TOP_Z + 4, TOP_Z + 52);
+      overlayGroup.add(z1, z2);
+      clearanceObjects.push(z1, z2);
+    }
+  }
+
+  // Update UI text & buttons
+  renderSidebarActive();
+  renderSubmodes();
+  updateInspectorStatic();
+  fitCameraForScenario(id);
+  stepSimulation(0);
+}
+
+// ============================================================================
+// 7. Kinematics & Physics Update Per Scenario
+// ============================================================================
+function setRobotPose(idx, x, y, psi, yawRad, pitchRad, wheelDelta, flyActive, yawLocked) {
+  const r = robots[idx];
+  if (!r) return;
+  r.root.position.set(x, y, 0);
+  r.root.rotation.z = psi;
+  r.pitchGroup.rotation.y = pitchRad || 0;
+  r.rearYawPivot.rotation.z = yawRad || 0;
+  r.wheelAngle += wheelDelta || 0;
+  r.wheelGroup.rotation.y = r.wheelAngle;
+  r.setFlywheelActive(!!flyActive);
+  r.setYawLocked(!!yawLocked);
+  if (flyActive) {
+    r.flyAngle += 0.35;
+    for (const fw of r.flywheels) fw.rotation.x = r.flyAngle;
+  }
+}
+
+function localToWorld(ox, oy, psi, lx, ly) {
+  const c = Math.cos(psi), s = Math.sin(psi);
+  return [ox + c * lx - s * ly, oy + s * lx + c * ly];
+}
+
+function rebuildOverlays(robotPoses, links, polyGroups, slipVecs) {
+  // Support polygons (2D convex hull or ordered polygon on ground Z = 3)
+  if (polyMesh) { overlayGroup.remove(polyMesh); polyMesh.geometry.dispose(); polyMesh = null; }
+  if (polyBorder) { overlayGroup.remove(polyBorder); polyBorder.geometry.dispose(); polyBorder = null; }
+
+  const showPoly = document.getElementById('ov-poly').checked;
+  if (showPoly && polyGroups && polyGroups.length) {
+    const shapes = [];
+    const borderPts = [];
+    for (const pg of polyGroups) {
+      if (pg.pts.length < 2) continue;
+      if (pg.pts.length >= 3) {
+        const sh = new THREE.Shape();
+        sh.moveTo(pg.pts[0][0], pg.pts[0][1]);
+        for (let i = 1; i < pg.pts.length; i++) sh.lineTo(pg.pts[i][0], pg.pts[i][1]);
+        sh.closePath();
+        shapes.push({ sh, color: pg.color });
+      }
+      for (let i = 0; i < pg.pts.length; i++) {
+        const a = pg.pts[i], b = pg.pts[(i + 1) % pg.pts.length];
+        borderPts.push(new THREE.Vector3(a[0], a[1], 5), new THREE.Vector3(b[0], b[1], 5));
+      }
+    }
+    if (shapes.length) {
+      const g = new THREE.Group();
+      for (const item of shapes) {
+        const m = new THREE.Mesh(
+          new THREE.ShapeGeometry(item.sh),
+          new THREE.MeshBasicMaterial({ color: item.color, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false })
+        );
+        m.position.z = 3;
+        g.add(m);
+      }
+      polyMesh = g;
+      // Add dummy geometry dispose shim
+      polyMesh.geometry = { dispose: () => { g.children.forEach(c => { c.geometry.dispose(); c.material.dispose(); }); } };
+      overlayGroup.add(polyMesh);
+    }
+    if (borderPts.length) {
+      const bg = new THREE.BufferGeometry().setFromPoints(borderPts);
+      const col = polyGroups[0].color || 0x6de39b;
+      polyBorder = new THREE.LineSegments(bg, new THREE.LineBasicMaterial({ color: col }));
+      overlayGroup.add(polyBorder);
+    }
+  }
+
+  // Dock / hinge markers
+  for (const m of linkMarkers) overlayGroup.remove(m);
+  linkMarkers = [];
+  if (document.getElementById('ov-links').checked && links) {
+    for (const lk of links) {
+      const col = lk.type === 'yaw' ? 0xf4b46e : (lk.type === 'locked' ? 0x68e0c9 : 0x58d4ff);
+      const m = new THREE.Mesh(
+        GEO.dockGlow,
+        new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.78 })
+      );
+      m.position.set(lk.x, lk.y, DOCK_Z + 18);
+      m.scale.setScalar(lk.type === 'yaw' ? 1.15 : 0.85);
+      overlayGroup.add(m);
+      linkMarkers.push(m);
+    }
+  }
+
+  // Slip / velocity arrows on ground
+  for (const a of slipArrows) overlayGroup.remove(a);
+  slipArrows = [];
+  if (document.getElementById('ov-slip').checked && slipVecs) {
+    for (const sv of slipVecs) {
+      const len = Math.hypot(sv.vx, sv.vy);
+      if (len < 12) continue;
+      const dir = new THREE.Vector3(sv.vx / len, sv.vy / len, 0);
+      const arrow = new THREE.ArrowHelper(dir, new THREE.Vector3(sv.x, sv.y, 18), Math.min(len, 220), sv.color, 34, 22);
+      overlayGroup.add(arrow);
+      slipArrows.push(arrow);
+    }
+  }
+
+  // Clearance overlays visibility
+  const showLabels = document.getElementById('ov-labels').checked;
+  for (const co of clearanceObjects) co.visible = showLabels;
+}
+
+function convexHull2D(pts) {
+  if (pts.length <= 2) return pts;
+  const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lower = [];
+  for (const pt of p) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], pt) <= 0) lower.pop();
+    lower.push(pt);
+  }
+  const upper = [];
+  for (let i = p.length - 1; i >= 0; i--) {
+    const pt = p[i];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], pt) <= 0) upper.pop();
+    upper.push(pt);
+  }
+  upper.pop(); lower.pop();
+  return lower.concat(upper);
+}
+
+function stepSimulation(dt) {
+  const autoMode = document.getElementById('chk-auto').checked;
+  const speedPct = Number(document.getElementById('sl-speed').value) / 100;
+  const steerPct = Number(document.getElementById('sl-steer').value) / 100;
+
+  if (playing) simTime += dt;
+
+  const id = currentScenario.id;
+  const poses = [];
+  const links = [];
+  const polyGroups = [];
+  const slipVecs = [];
+
+  S.turntableText = '—';
+  S.yawDeg = 0;
+  S.slipPct = 0;
+  S.pitchDeg = 0;
+
+  // ------------------------------------------------------------------
+  // 1. Left-Right Rigid (1 x 3)
+  // ------------------------------------------------------------------
+  if (id === 'topo_1xk') {
+    const v = autoMode ? 280 * Math.sin(simTime * 0.9) : speedPct * 380;
+    const accel = autoMode ? 280 * 0.9 * Math.cos(simTime * 0.9) : 0;
+    const omega = autoMode ? 0.35 * Math.sin(simTime * 0.55) : steerPct * 0.7;
+    if (playing) {
+      S.psi = wrapAngle(S.psi + omega * dt);
+      S.x += v * Math.cos(S.psi) * dt;
+      S.y += v * Math.sin(S.psi) * dt;
+    }
+    const pitchRad = clamp(accel / 1800 + (autoMode ? 0 : speedPct * 0.08), -0.14, 0.14);
+    S.pitchDeg = pitchRad * RAD;
+    S.headingDeg = S.psi * RAD;
+
+    const ys = [-PITCH, 0, PITCH];
+    for (let i = 0; i < 3; i++) {
+      const [rx, ry] = localToWorld(S.x, S.y, S.psi, 0, ys[i]);
+      const vWheel = v - omega * ys[i];
+      setRobotPose(i, rx, ry, S.psi, 0, pitchRad, (playing ? vWheel * dt / WHEEL_R : 0), false, false);
+      poses.push([rx, ry]);
+      slipVecs.push({ x: rx, y: ry, vx: Math.cos(S.psi) * vWheel * 0.45, vy: Math.sin(S.psi) * vWheel * 0.45, color: 0x6de39b });
+    }
+    for (const ly of [-160, 160]) {
+      const [lx, lyw] = localToWorld(S.x, S.y, S.psi, 0, ly);
+      links.push({ x: lx, y: lyw, type: 'rigid' });
+    }
+    polyGroups.push({ pts: poses, color: 0xf4b46e });
+    S.focus.set(S.x, S.y, 240);
+  }
+
+  // ------------------------------------------------------------------
+  // 2. Front-Rear Yaw Serial (3 x 1 Snake)
+  // ------------------------------------------------------------------
+  else if (id === 'topo_nx1') {
+    let v = 0, omega = 0;
+    if (currentSubmode === 'straight') {
+      v = autoMode ? 240 : speedPct * 320;
+      omega = autoMode ? 0 : steerPct * 0.45;
+    } else if (currentSubmode === 'reverse') {
+      v = autoMode ? -140 : -Math.abs(speedPct) * 200;
+      omega = autoMode ? 0.12 : steerPct * 0.35;
+    } else {
+      v = autoMode ? 240 : speedPct * 320;
+      const targetY = 290 * Math.sin(S.snake[0].x / 650);
+      const targetSlope = Math.atan((290 / 650) * Math.cos(S.snake[0].x / 650));
+      const errPsi = wrapAngle(targetSlope - S.snake[0].psi) + clamp((targetY - S.snake[0].y) / 380, -0.5, 0.5);
+      omega = autoMode ? clamp(errPsi * 1.6, -0.75, 0.75) : steerPct * 0.75;
+    }
+
+    const r0 = S.snake[0];
+    if (playing) {
+      r0.psi = wrapAngle(r0.psi + omega * dt);
+      r0.x += v * Math.cos(r0.psi) * dt;
+      r0.y += v * Math.sin(r0.psi) * dt;
+      if (r0.x > 2100 || r0.x < -1900) {
+        S.snake = [
+          { x: -1600, y: 290 * Math.sin(-1600 / 650), psi: 0, yaw: 0 },
+          { x: -1920, y: 290 * Math.sin(-1600 / 650), psi: 0, yaw: 0 },
+          { x: -2240, y: 290 * Math.sin(-1600 / 650), psi: 0, yaw: 0 }
+        ];
+      }
+    }
+
+    // Propagate exact rear Yaw hinge kinematics down the chain
+    let maxYaw = 0;
+    for (let i = 1; i < 3; i++) {
+      const prev = S.snake[i - 1];
+      const curr = S.snake[i];
+      // Pivot P on prev robot
+      const px = prev.x + PIVOT_X * Math.cos(prev.psi);
+      const py = prev.y + PIVOT_X * Math.sin(prev.psi);
+      // Desired heading of curr pointing toward P
+      let psiTarget = Math.atan2(py - curr.y, px - curr.x);
+      let delta = wrapAngle(psiTarget - prev.psi);
+      if (currentSubmode === 'reverse' && autoMode) {
+        // Exaggerate jackknife tendency in reverse
+        delta = clamp(delta + (i === 1 ? 0.35 : -0.25) * dt * (playing ? 1 : 0), -PIVOT_LIMIT_DEG * DEG, PIVOT_LIMIT_DEG * DEG);
+      } else {
+        delta = clamp(delta, -PIVOT_LIMIT_DEG * DEG, PIVOT_LIMIT_DEG * DEG);
+      }
+      prev.yaw = delta;
+      curr.psi = wrapAngle(prev.psi + delta);
+      // Exact contact: curr center is (ARM_LEN + FACE_OFFSET) = 192 mm behind P along curr's -X
+      curr.x = px - (ARM_LEN + FACE_OFFSET) * Math.cos(curr.psi);
+      curr.y = py - (ARM_LEN + FACE_OFFSET) * Math.sin(curr.psi);
+      maxYaw = Math.max(maxYaw, Math.abs(delta));
+    }
+
+    const isStraight = maxYaw < 4 * DEG;
+    for (let i = 0; i < 3; i++) {
+      const st = S.snake[i];
+      setRobotPose(i, st.x, st.y, st.psi, i < 2 ? st.yaw : 0, 0, playing ? v * dt / WHEEL_R : 0, isStraight, false);
+      poses.push([st.x, st.y]);
+      if (i < 2) {
+        const px = st.x + PIVOT_X * Math.cos(st.psi);
+        const py = st.y + PIVOT_X * Math.sin(st.psi);
+        links.push({ x: px, y: py, type: 'yaw' });
+      }
+    }
+    S.headingDeg = S.snake[0].psi * RAD;
+    S.yawDeg = maxYaw * RAD;
+    polyGroups.push({ pts: convexHull2D(poses), color: isStraight ? 0xff7b6b : 0x6de39b });
+    S.focus.set(S.snake[1].x, S.snake[1].y, 240);
+  }
+
+  // ------------------------------------------------------------------
+  // 3. Closed-Loop Self-Locking (2 x 2)
+  // ------------------------------------------------------------------
+  else if (id === 'topo_2x2') {
+    const v = autoMode ? 220 : speedPct * 320;
+    const omega = autoMode ? 0.42 * Math.sin(simTime * 0.55) : steerPct * 0.75;
+    if (playing) {
+      S.psi = wrapAngle(S.psi + omega * dt);
+      S.x += v * Math.cos(S.psi) * dt;
+      S.y += v * Math.sin(S.psi) * dt;
+    }
+    const locals = [[160, 160], [160, -160], [-160, 160], [-160, -160]];
+    let maxSlip = 0;
+    for (let i = 0; i < 4; i++) {
+      const [lx, ly] = locals[i];
+      const [rx, ry] = localToWorld(S.x, S.y, S.psi, lx, ly);
+      const vxLocal = v - omega * ly;
+      const vyLocal = omega * lx; // lateral skid velocity!
+      const slip = Math.abs(vyLocal) / Math.max(Math.hypot(vxLocal, vyLocal), 40);
+      maxSlip = Math.max(maxSlip, slip);
+      setRobotPose(i, rx, ry, S.psi, 0, 0, playing ? vxLocal * dt / WHEEL_R : 0, false, true);
+      poses.push([rx, ry]);
+      // Show lateral skid vector in red
+      const [svx, svy] = localToWorld(0, 0, S.psi, 0, vyLocal * 1.4);
+      slipVecs.push({ x: rx, y: ry, vx: svx, vy: svy, color: 0xff6b6b });
+    }
+    // Rigid side links & locked rear yaw links
+    for (const [lx, ly, tp] of [[160, 0, 'rigid'], [-160, 0, 'rigid'], [0, 160, 'locked'], [0, -160, 'locked']]) {
+      const [wx, wy] = localToWorld(S.x, S.y, S.psi, lx, ly);
+      links.push({ x: wx, y: wy, type: tp });
+    }
+    S.headingDeg = S.psi * RAD;
+    S.slipPct = Math.round(maxSlip * 100);
+    polyGroups.push({ pts: convexHull2D(poses), color: 0x6de39b });
+    S.focus.set(S.x, S.y, 240);
+  }
+
+  // ------------------------------------------------------------------
+  // 4. Orientation Variants (F-F / R-R / R-S)
+  // ------------------------------------------------------------------
+  else if (id === 'topo_orient') {
+    const angleDeg = autoMode ? 24 * Math.sin(simTime * 1.3) : steerPct * PIVOT_LIMIT_DEG;
+    const delta = clamp(angleDeg, -PIVOT_LIMIT_DEG, PIVOT_LIMIT_DEG) * DEG;
+    const v = autoMode ? 120 * Math.sin(simTime * 0.7) : speedPct * 220;
+    if (playing && currentSubmode === 'ff') S.x += v * dt;
+
+    if (currentSubmode === 'ff') {
+      // Front-to-Front rigid lock
+      setRobotPose(0, S.x - 160, 0, 0, 0, 0, playing ? v * dt / WHEEL_R : 0, true, false);
+      setRobotPose(1, S.x + 160, 0, Math.PI, 0, 0, playing ? -v * dt / WHEEL_R : 0, true, false);
+      poses.push([S.x - 160, 0], [S.x + 160, 0]);
+      links.push({ x: S.x, y: 0, type: 'rigid' });
+      S.focus.set(S.x, 0, 240);
+    } else if (currentSubmode === 'rr') {
+      // Rear-to-Rear (R-R) TRUE non-holonomic rolling through the 64 mm double-hinge coupler!
+      // Robot 0 rolls forward along a smooth S-curve; the 64 mm bar & Robot 1 roll along their own headings (0% sideways skid!).
+      const vRR = autoMode ? 190 : speedPct * 260;
+      const om0 = autoMode ? 0.45 * Math.sin(simTime * 0.85) : steerPct * 0.6;
+      if (S.rrBarPsi === undefined) { S.rrBarPsi = 0; S.rrPsi1 = Math.PI; }
+      if (playing && dt > 0) {
+        S.psi = wrapAngle(S.psi + om0 * dt);
+        S.x += vRR * Math.cos(S.psi) * dt;
+        S.y += vRR * Math.sin(S.psi) * dt;
+        // Pivot P0 velocity on Robot 0 (at PIVOT_X = -128)
+        const vP0x = vRR * Math.cos(S.psi) - PIVOT_X * Math.sin(S.psi) * om0;
+        const vP0y = vRR * Math.sin(S.psi) + PIVOT_X * Math.cos(S.psi) * om0;
+        // 64 mm coupler bar trails P0 (clamped to ±30° relative to Robot 0)
+        const barLat = -vP0x * Math.sin(S.rrBarPsi) + vP0y * Math.cos(S.rrBarPsi);
+        const omBar = barLat / 64.0;
+        S.rrBarPsi = wrapAngle(S.psi + clamp(wrapAngle(S.rrBarPsi + omBar * dt - S.psi), -PIVOT_LIMIT_DEG * DEG, PIVOT_LIMIT_DEG * DEG));
+        // Pivot P1 velocity at end of 64 mm bar
+        const vP1x = vP0x + 64.0 * Math.sin(S.rrBarPsi) * omBar;
+        const vP1y = vP0y - 64.0 * Math.cos(S.rrBarPsi) * omBar;
+        // Robot 1 faces opposite (rear pivot at -128 in Robot 1's frame -> center is 128 behind P1 along +psi1_back = -(-psi1))
+        const backPsi1 = wrapAngle(S.rrPsi1 + Math.PI); // direction from Robot 1 center toward P1
+        const r1Lat = -vP1x * Math.sin(backPsi1) + vP1y * Math.cos(backPsi1);
+        const om1 = r1Lat / 128.0;
+        const nextBackPsi1 = wrapAngle(S.rrBarPsi + clamp(wrapAngle(backPsi1 + om1 * dt - S.rrBarPsi), -PIVOT_LIMIT_DEG * DEG, PIVOT_LIMIT_DEG * DEG));
+        S.rrPsi1 = wrapAngle(nextBackPsi1 + Math.PI);
+      }
+      const p0x = S.x + PIVOT_X * Math.cos(S.psi);
+      const p0y = S.y + PIVOT_X * Math.sin(S.psi);
+      const p1x = p0x - 64.0 * Math.cos(S.rrBarPsi);
+      const p1y = p0y - 64.0 * Math.sin(S.rrBarPsi);
+      const backPsi1 = wrapAngle(S.rrPsi1 + Math.PI);
+      const b1x = p1x - 128.0 * Math.cos(backPsi1);
+      const b1y = p1y - 128.0 * Math.sin(backPsi1);
+      const yaw0 = wrapAngle(S.rrBarPsi - S.psi);
+      const yaw1 = wrapAngle(S.rrBarPsi - backPsi1);
+      setRobotPose(0, S.x, S.y, S.psi, yaw0, 0, playing ? vRR * dt / WHEEL_R : 0, Math.abs(yaw0) < 0.08, false);
+      setRobotPose(1, b1x, b1y, S.rrPsi1, yaw1, 0, playing ? -vRR * dt / WHEEL_R : 0, Math.abs(yaw1) < 0.08, false);
+      poses.push([S.x, S.y], [b1x, b1y]);
+      links.push({ x: p0x, y: p0y, type: 'yaw' }, { x: p1x, y: p1y, type: 'yaw' });
+      S.yawDeg = Math.max(Math.abs(yaw0), Math.abs(yaw1)) * RAD;
+      S.headingDeg = S.psi * RAD;
+      S.slipPct = 0;
+      S.focus.set((S.x + b1x) * 0.5, (S.y + b1y) * 0.5, 240);
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // 5. Scheme 1: Hollow Flatbed (8-robot closed loop)
+  // ------------------------------------------------------------------
+  else if (id === 'cargo_1') {
+    const v = autoMode ? 200 : speedPct * 300;
+    const omega = autoMode ? 0.34 * Math.sin(simTime * 0.45) : steerPct * 0.65;
+    if (playing) {
+      S.psi = wrapAngle(S.psi + omega * dt);
+      S.x += v * Math.cos(S.psi) * dt;
+      S.y += v * Math.sin(S.psi) * dt;
+    }
+    const locals = [
+      [PITCH, PITCH], [PITCH, 0], [PITCH, -PITCH],
+      [0, PITCH], [0, -PITCH],
+      [-PITCH, PITCH], [-PITCH, 0], [-PITCH, -PITCH]
+    ];
+    let maxSlip = 0;
+    for (let i = 0; i < 8; i++) {
+      const [lx, ly] = locals[i];
+      const [rx, ry] = localToWorld(S.x, S.y, S.psi, lx, ly);
+      const vxLocal = v - omega * ly;
+      const vyLocal = omega * lx;
+      const slip = Math.abs(vyLocal) / Math.max(Math.hypot(vxLocal, vyLocal), 40);
+      maxSlip = Math.max(maxSlip, slip);
+      setRobotPose(i, rx, ry, S.psi, 0, 0, playing ? vxLocal * dt / WHEEL_R : 0, false, true);
+      poses.push([rx, ry]);
+      const [svx, svy] = localToWorld(0, 0, S.psi, 0, vyLocal * 1.25);
+      slipVecs.push({ x: rx, y: ry, vx: svx, vy: svy, color: 0xff6b6b });
+    }
+    // Cargo follows rigid cluster
+    cargoObjects[0].position.set(S.x, S.y, 0);
+    cargoObjects[0].rotation.z = S.psi;
+
+    for (const [lx, ly, tp] of [
+      [PITCH, 160, 'rigid'], [PITCH, -160, 'rigid'],
+      [-PITCH, 160, 'rigid'], [-PITCH, -160, 'rigid'],
+      [160, PITCH, 'locked'], [-160, PITCH, 'locked'],
+      [160, -PITCH, 'locked'], [-160, -PITCH, 'locked']
+    ]) {
+      const [wx, wy] = localToWorld(S.x, S.y, S.psi, lx, ly);
+      links.push({ x: wx, y: wy, type: tp });
+    }
+    S.headingDeg = S.psi * RAD;
+    S.slipPct = Math.round(maxSlip * 100);
+    polyGroups.push({ pts: convexHull2D(poses), color: 0x6de39b });
+    S.focus.set(S.x, S.y, 320);
+  }
+
+  // ------------------------------------------------------------------
+  // 6. Scheme 2: External U-Shaped Push/Pull Enclosure (8 robots)
+  // ------------------------------------------------------------------
+  else if (id === 'cargo_2') {
+    const v = autoMode ? 210 : speedPct * 300;
+    const omega = autoMode ? 0.30 * Math.sin(simTime * 0.48) : steerPct * 0.55;
+    if (playing) {
+      S.psi = wrapAngle(S.psi + omega * dt);
+      S.x += v * Math.cos(S.psi) * dt;
+      S.y += v * Math.sin(S.psi) * dt;
+    }
+    // Rear pushing bar: 1x4 rigid at X = -320, Y = [-480, -160, +160, +480]
+    const rearYs = [-480, -160, 160, 480];
+    for (let i = 0; i < 4; i++) {
+      const [rx, ry] = localToWorld(S.x, S.y, S.psi, -PITCH, rearYs[i]);
+      const vxL = v - omega * rearYs[i];
+      setRobotPose(i, rx, ry, S.psi, 0, 0, playing ? vxL * dt / WHEEL_R : 0, false, false);
+      poses.push([rx, ry]);
+    }
+    for (const ly of [-320, 0, 320]) {
+      const [wx, wy] = localToWorld(S.x, S.y, S.psi, -PITCH, ly);
+      links.push({ x: wx, y: wy, type: 'rigid' });
+    }
+
+    // Two side arms extending forward from (-320, ±480) via rear Yaw hinges
+    // Slight compliant flex during steering (within ±12°)
+    const flex = clamp(-omega * 0.22, -12 * DEG, 12 * DEG);
+    S.yawDeg = Math.abs(flex) * RAD;
+    let idx = 4;
+    for (const side of [-1, 1]) {
+      const baseY = side * 480;
+      // Front face of rear corner robot is at X = -160 in cluster frame
+      let fx = -160, fy = baseY, ang = 0;
+      for (let seg = 0; seg < 2; seg++) {
+        const dAng = seg === 0 ? flex * (side > 0 ? 1 : 0.7) : flex * 0.5;
+        // Robot center is 160 mm forward of its rear magnetic face (which meets fx,fy)
+        // More accurately: rear face at (fx, fy), pivot at +32 along arm, center at +160 along body
+        const bodyAng = ang + dAng;
+        const cx = fx + 32 * Math.cos(ang) + 128 * Math.cos(bodyAng);
+        const cy = fy + 32 * Math.sin(ang) + 128 * Math.sin(bodyAng);
+        const [wx, wy] = localToWorld(S.x, S.y, S.psi, cx, cy);
+        const vxL = v - omega * cy;
+        setRobotPose(idx, wx, wy, S.psi + bodyAng, -dAng, 0, playing ? vxL * dt / WHEEL_R : 0, false, false);
+        poses.push([wx, wy]);
+        const [px, py] = localToWorld(S.x, S.y, S.psi, fx + 32 * Math.cos(ang), fy + 32 * Math.sin(ang));
+        links.push({ x: px, y: py, type: 'yaw' });
+        // Next front face
+        fx = cx + FACE_OFFSET * Math.cos(bodyAng);
+        fy = cy + FACE_OFFSET * Math.sin(bodyAng);
+        ang = bodyAng;
+        idx++;
+      }
+    }
+
+    cargoObjects[0].position.set(S.x, S.y, 0);
+    cargoObjects[0].rotation.z = S.psi;
+    S.headingDeg = S.psi * RAD;
+    S.slipPct = Math.round(Math.min(35, Math.abs(omega) * 45));
+    polyGroups.push({ pts: convexHull2D(poses), color: 0x6de39b });
+    S.focus.set(S.x + 120 * Math.cos(S.psi), S.y + 120 * Math.sin(S.psi), 280);
+  }
+
+  // ------------------------------------------------------------------
+  // 7–10. Scheme 3 (3A / 3B / 3C / 3D): Distributed SPMT Sub-clusters
+  // ------------------------------------------------------------------
+  else if (id === 'cargo_3a' || id === 'cargo_3b' || id === 'cargo_3c' || id === 'cargo_3d') {
+    const BOLSTER = 1640; // Fixed distance between front & rear turntable centers
+    const v1 = autoMode ? 260 : speedPct * 340;
+    const steer1 = autoMode ? 0.36 * Math.sin(simTime * 0.5) : steerPct * 0.55;
+    let v2 = v1, steer2 = 0;
+
+    if (playing && dt > 0) {
+      // 4x sub-stepped EXACT rigid-rod SPMT integration:
+      // v2 = v1 * cos(psi1 - psi_cargo) / cos(psi2 - psi_cargo) -> d/dt |B1-B2| == 0 identically (0% projection slip!)
+      const sub = 4, h = dt / sub;
+      for (let s = 0; s < sub; s++) {
+        const cargoPsiNow = Math.atan2(S.b1y - S.b2y, S.b1x - S.b2x);
+        const alpha1Now = wrapAngle(S.b1psi - cargoPsiNow);
+        // Rear bogie smoothly counter-steers up to ±25° relative to cargo beam
+        const targetB2Psi = wrapAngle(cargoPsiNow - clamp(alpha1Now * 0.65, -24 * DEG, 24 * DEG));
+        steer2 = clamp(wrapAngle(targetB2Psi - S.b2psi) * 3.5, -0.55, 0.55);
+
+        const c1 = Math.cos(S.b1psi - cargoPsiNow);
+        const c2 = Math.max(0.5, Math.cos(S.b2psi - cargoPsiNow));
+        v2 = v1 * (c1 / c2);
+
+        S.b1psi = wrapAngle(S.b1psi + steer1 * h);
+        S.b1x += v1 * Math.cos(S.b1psi) * h;
+        S.b1y += v1 * Math.sin(S.b1psi) * h;
+
+        S.b2psi = wrapAngle(S.b2psi + steer2 * h);
+        S.b2x += v2 * Math.cos(S.b2psi) * h;
+        S.b2y += v2 * Math.sin(S.b2psi) * h;
+      }
+      // Tiny numerical drift guard (<0.1 mm)
+      const dx = S.b1x - S.b2x, dy = S.b1y - S.b2y;
+      const dist = Math.hypot(dx, dy) || 1;
+      if (Math.abs(dist - BOLSTER) > 0.2) {
+        S.b2x = S.b1x - (dx / dist) * BOLSTER;
+        S.b2y = S.b1y - (dy / dist) * BOLSTER;
+      }
+    }
+
+    const cargoPsi = Math.atan2(S.b1y - S.b2y, S.b1x - S.b2x);
+    const cargoX = (S.b1x + S.b2x) * 0.5;
+    const cargoY = (S.b1y + S.b2y) * 0.5;
+    const alpha1 = wrapAngle(cargoPsi - S.b1psi);
+    const alpha2 = wrapAngle(cargoPsi - S.b2psi);
+
+    // Position long cargo beam
+    cargoObjects[0].position.set(cargoX, cargoY, 0);
+    cargoObjects[0].rotation.z = cargoPsi;
+    // Position front & rear turntables
+    const tt1 = cargoObjects[1], tt2 = cargoObjects[2];
+    tt1.position.set(S.b1x, S.b1y, TOP_Z); tt1.rotation.z = S.b1psi;
+    tt1.userData.rotor.rotation.z = alpha1;
+    tt2.position.set(S.b2x, S.b2y, TOP_Z); tt2.rotation.z = S.b2psi;
+    tt2.userData.rotor.rotation.z = alpha2;
+
+    S.headingDeg = cargoPsi * RAD;
+    S.turntableText = `前 ${(alpha1 * RAD).toFixed(1)}° / 后 ${(alpha2 * RAD).toFixed(1)}°`;
+
+    // Helper to place each bogie with its exact non-holonomic velocity
+    const bogies = [
+      { x: S.b1x, y: S.b1y, psi: S.b1psi, v: v1, omega: steer1, isFront: true },
+      { x: S.b2x, y: S.b2y, psi: S.b2psi, v: v2, omega: steer2, isFront: false }
+    ];
+
+    let rIdx = 0;
+    let maxYaw = 0;
+    let maxSlip = 0;
+
+    for (let b = 0; b < 2; b++) {
+      const bg = bogies[b];
+      const bPts = [];
+
+      if (id === 'cargo_3b') {
+        // 2x2 closed-loop rigid unit centered at (bg.x, bg.y)
+        const locals = [[160, 160], [160, -160], [-160, 160], [-160, -160]];
+        for (const [lx, ly] of locals) {
+          const [rx, ry] = localToWorld(bg.x, bg.y, bg.psi, lx, ly);
+          const vxL = bg.v - bg.omega * ly;
+          const vyL = bg.omega * lx;
+          maxSlip = Math.max(maxSlip, Math.abs(vyL) / Math.max(Math.hypot(vxL, vyL), 40));
+          setRobotPose(rIdx++, rx, ry, bg.psi, 0, 0, playing ? vxL * dt / WHEEL_R : 0, false, true);
+          bPts.push([rx, ry]);
+          const [svx, svy] = localToWorld(0, 0, bg.psi, 0, vyL * 1.2);
+          slipVecs.push({ x: rx, y: ry, vx: svx, vy: svy, color: 0xff6b6b });
+        }
+        for (const [lx, ly, tp] of [[160, 0, 'rigid'], [-160, 0, 'rigid'], [0, 160, 'locked'], [0, -160, 'locked']]) {
+          const [wx, wy] = localToWorld(bg.x, bg.y, bg.psi, lx, ly);
+          links.push({ x: wx, y: wy, type: tp });
+        }
+        polyGroups.push({ pts: convexHull2D(bPts), color: 0x6de39b });
+      } else if (id === 'cargo_3d') {
+        // 3D: 1x2 side-by-side pure differential axle (only 2 robots per bogie, 0.0% sideslip!)
+        const frontYs = [-160, 160];
+        for (const ly of frontYs) {
+          const [rx, ry] = localToWorld(bg.x, bg.y, bg.psi, 0, ly);
+          const vxL = bg.v - bg.omega * ly;
+          setRobotPose(rIdx++, rx, ry, bg.psi, 0, 0, playing ? vxL * dt / WHEEL_R : 0, false, false);
+          bPts.push([rx, ry]);
+          slipVecs.push({ x: rx, y: ry, vx: Math.cos(bg.psi) * vxL * 0.45, vy: Math.sin(bg.psi) * vxL * 0.45, color: 0x6de39b });
+        }
+        const [wx, wy] = localToWorld(bg.x, bg.y, bg.psi, 0, 0);
+        links.push({ x: wx, y: wy, type: 'rigid' });
+        maxSlip = 0;
+        polyGroups.push({ pts: bPts, color: 0x6de39b });
+      } else {
+        // 3A (Symmetric T: front 1x3 + center tail) or 3C (3-robot L: front 1x2 + offset tail)
+        const frontYs = id === 'cargo_3a' ? [-PITCH, 0, PITCH] : [-160, 160];
+        const anchorY = id === 'cargo_3a' ? 0 : -160;
+        // Exact non-holonomic trailing integration for the tail robot (v_lat == 0 at tail wheel!)
+        const vAnchorLong = bg.v - bg.omega * anchorY;
+        const vPxLocal = vAnchorLong;
+        const vPyLocal = bg.omega * PIVOT_X; // pivot is at x = -128 behind front axle
+        const curTail = b === 0 ? S.tail1 : S.tail2;
+        if (playing && dt > 0) {
+          const vLatTail = -vPxLocal * Math.sin(curTail) + vPyLocal * Math.cos(curTail);
+          const tailRelRate = vLatTail / (ARM_LEN + FACE_OFFSET) - bg.omega;
+          const nextTail = clamp(curTail + tailRelRate * dt, -PIVOT_LIMIT_DEG * DEG, PIVOT_LIMIT_DEG * DEG);
+          if (b === 0) S.tail1 = nextTail; else S.tail2 = nextTail;
+        }
+        const tailYaw = b === 0 ? S.tail1 : S.tail2;
+        maxYaw = Math.max(maxYaw, Math.abs(tailYaw));
+
+        for (let k = 0; k < frontYs.length; k++) {
+          const ly = frontYs[k];
+          const [rx, ry] = localToWorld(bg.x, bg.y, bg.psi, 0, ly);
+          const vxL = bg.v - bg.omega * ly;
+          const isAnchor = (ly === anchorY);
+          setRobotPose(rIdx++, rx, ry, bg.psi, isAnchor ? tailYaw : 0, 0, playing ? vxL * dt / WHEEL_R : 0, false, false);
+          bPts.push([rx, ry]);
+        }
+        // Rigid links on front row
+        for (let k = 0; k < frontYs.length - 1; k++) {
+          const [wx, wy] = localToWorld(bg.x, bg.y, bg.psi, 0, (frontYs[k] + frontYs[k + 1]) * 0.5);
+          links.push({ x: wx, y: wy, type: 'rigid' });
+        }
+        // Tail robot attached to anchor's rear Yaw hinge
+        const [px, py] = localToWorld(bg.x, bg.y, bg.psi, PIVOT_X, anchorY);
+        const tailPsi = wrapAngle(bg.psi + tailYaw);
+        const tx = px - (ARM_LEN + FACE_OFFSET) * Math.cos(tailPsi);
+        const ty = py - (ARM_LEN + FACE_OFFSET) * Math.sin(tailPsi);
+        const vTailRoll = vPxLocal * Math.cos(tailYaw) + vPyLocal * Math.sin(tailYaw);
+        setRobotPose(rIdx++, tx, ty, tailPsi, 0, 0, playing ? vTailRoll * dt / WHEEL_R : 0, false, false);
+        bPts.push([tx, ty]);
+        links.push({ x: px, y: py, type: 'yaw' });
+
+        // Update red no-touch clearance zone above tail robot
+        if (clearanceObjects[b]) {
+          clearanceObjects[b].position.set(tx, ty, 0);
+          clearanceObjects[b].rotation.z = tailPsi;
+        }
+        // True ~0% sideslip when tail is within ±30° stop
+        maxSlip = Math.max(maxSlip, Math.abs(tailYaw) > 29 * DEG ? 0.12 : 0.005);
+        polyGroups.push({ pts: convexHull2D(bPts), color: id === 'cargo_3c' ? 0xf4b46e : 0x6de39b });
+      }
+    }
+    S.yawDeg = maxYaw * RAD;
+    S.slipPct = Math.round(maxSlip * 100);
+    S.focus.set(cargoX, cargoY, 340);
+  }
+
+  rebuildOverlays(poses, links, polyGroups, slipVecs);
+  updateTelemetryUI();
+}
+
+// ============================================================================
+// 8. Orbit Camera Controls & Smooth Follow
+// ============================================================================
+const camState = {
+  az: 0.78,
+  el: 0.54,
+  dist: 2400,
+  target: new THREE.Vector3(0, 0, 260),
+  drag: null
+};
+
+const VIEW_PRESETS = {
+  iso: [0.78, 0.54],
+  top: [0.01, 1.54],
+  side: [Math.PI / 2, 0.14],
+  rear: [Math.PI - 0.18, 0.34]
+};
+
+function fitCameraForScenario(id) {
+  const distMap = {
+    topo_1xk: 1650,
+    topo_nx1: 2050,
+    topo_2x2: 1600,
+    topo_orient: 1450,
+    cargo_1: 2500,
+    cargo_2: 2650,
+    cargo_3a: 3500,
+    cargo_3b: 3500,
+    cargo_3c: 3400,
+    cargo_3d: 3350
+  };
+  camState.dist = distMap[id] || 2200;
+  camState.target.copy(S.focus);
+}
+
+function updateCamera() {
+  if (followCam) {
+    camState.target.lerp(S.focus, 0.12);
+  }
+  const { az, el, dist, target } = camState;
+  camera.position.set(
+    target.x + dist * Math.cos(az) * Math.cos(el),
+    target.y - dist * Math.sin(az) * Math.cos(el),
+    target.z + dist * Math.sin(el)
+  );
+  camera.lookAt(target);
+}
+
+host.addEventListener('pointerdown', e => {
+  host.setPointerCapture(e.pointerId);
+  camState.drag = { x: e.clientX, y: e.clientY, mode: e.button === 2 ? 'pan' : 'orbit' };
+  if (e.button === 2) {
+    followCam = false;
+    document.getElementById('btn-follow').setAttribute('aria-pressed', 'false');
+  }
+});
+host.addEventListener('pointermove', e => {
+  if (!camState.drag) return;
+  const dx = e.clientX - camState.drag.x;
+  const dy = e.clientY - camState.drag.y;
+  camState.drag.x = e.clientX; camState.drag.y = e.clientY;
+  if (camState.drag.mode === 'orbit') {
+    camState.az += dx * 0.007;
+    camState.el = clamp(camState.el + dy * 0.006, 0.08, 1.55);
+  } else {
+    const scale = camState.dist * 0.0014;
+    const right = new THREE.Vector3(Math.sin(camState.az), Math.cos(camState.az), 0);
+    const fwd = new THREE.Vector3(-Math.cos(camState.az), Math.sin(camState.az), 0);
+    camState.target.addScaledVector(right, -dx * scale);
+    camState.target.addScaledVector(fwd, dy * scale);
+  }
+});
+host.addEventListener('pointerup', () => { camState.drag = null; });
+host.addEventListener('contextmenu', e => e.preventDefault());
+host.addEventListener('wheel', e => {
+  e.preventDefault();
+  camState.dist = clamp(camState.dist * (1 + Math.sign(e.deltaY) * 0.1), 650, 7500);
+}, { passive: false });
+
+function resize() {
+  const w = Math.max(1, host.clientWidth);
+  const h = Math.max(1, host.clientHeight);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+new ResizeObserver(resize).observe(host);
+
+// ============================================================================
+// 9. UI Construction & Bindings
+// ============================================================================
+function buildSidebar() {
+  const listTopo = document.getElementById('list-topo');
+  const listCargo = document.getElementById('list-cargo');
+  for (const sc of SCENARIOS) {
+    const btn = document.createElement('button');
+    btn.className = 'scenario-btn';
+    btn.dataset.id = sc.id;
+    btn.innerHTML = `<div class="s-top"><span>${sc.title}</span><span class="s-tag">${sc.tag}</span></div><div class="s-desc">${sc.short}</div>`;
+    btn.onclick = () => loadScenario(sc.id);
+    (sc.group === 'topo' ? listTopo : listCargo).appendChild(btn);
+  }
+}
+
+function renderSidebarActive() {
+  document.querySelectorAll('.scenario-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.id === currentScenario.id);
+  });
+}
+
+function renderSubmodes() {
+  const bar = document.getElementById('submode-bar');
+  bar.innerHTML = '';
+  if (!currentScenario.submodes) {
+    bar.classList.remove('visible');
+    return;
+  }
+  bar.classList.add('visible');
+  for (const sm of currentScenario.submodes) {
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.textContent = sm.label;
+    btn.setAttribute('aria-pressed', sm.id === currentSubmode ? 'true' : 'false');
+    btn.onclick = () => loadScenario(currentScenario.id, sm.id);
+    bar.appendChild(btn);
+  }
+}
+
+function setKV(id, val, cls) {
+  const el = document.getElementById(id);
+  el.textContent = val;
+  el.className = cls || '';
+}
+
+function updateInspectorStatic() {
+  const sc = currentScenario;
+  document.getElementById('badge-title').textContent = sc.badgeTitle;
+  document.getElementById('badge-body').textContent = sc.badgeBody;
+  document.getElementById('steer-name').textContent = sc.steerLabel || '转向控制';
+
+  const pill = document.getElementById('stab-pill');
+  pill.textContent = sc.stabPill[0];
+  pill.className = 'pill ' + sc.stabPill[1];
+
+  setKV('m-count', sc.count);
+  setKV('m-roll', sc.roll[0], sc.roll[1]);
+  setKV('m-pitch', sc.pitch[0], sc.pitch[1]);
+  setKV('m-flywheel', sc.flywheel[0], sc.flywheel[1]);
+  setKV('m-steer', sc.steerMode);
+  setKV('m-load', sc.loadMode);
+
+  const ul = document.getElementById('notes-list');
+  ul.innerHTML = sc.notes.map(n => `<li>${n}</li>`).join('');
+}
+
+function updateTelemetryUI() {
+  document.getElementById('t-heading').textContent = `${S.headingDeg.toFixed(1)}°`;
+  const yawEl = document.getElementById('t-yaw');
+  yawEl.textContent = `${S.yawDeg.toFixed(1)}° / ±30°`;
+  yawEl.className = S.yawDeg > 25 ? 'val-warn' : (S.yawDeg > 1 ? 'val-accent' : 'val-teal');
+  document.getElementById('t-turntable').textContent = S.turntableText;
+  const slipEl = document.getElementById('t-slip');
+  slipEl.textContent = `${S.slipPct}%`;
+  slipEl.className = S.slipPct > 28 ? 'val-warn' : (S.slipPct > 10 ? 'val-accent' : 'val-ok');
+  document.getElementById('t-pitch').textContent = `${S.pitchDeg.toFixed(1)}°`;
+}
+
+// Toolbar buttons
+document.getElementById('btn-play').onclick = e => {
+  playing = !playing;
+  e.target.textContent = playing ? '暂停演示' : '继续演示';
+  e.target.setAttribute('aria-pressed', playing ? 'true' : 'false');
+};
+document.getElementById('btn-reset').onclick = () => { resetKinematics(); stepSimulation(0); };
+document.getElementById('btn-follow').onclick = e => {
+  followCam = !followCam;
+  e.target.setAttribute('aria-pressed', followCam ? 'true' : 'false');
+};
+document.getElementById('btn-cargo-vis').onclick = e => {
+  transparentCargo = !transparentCargo;
+  e.target.setAttribute('aria-pressed', transparentCargo ? 'true' : 'false');
+  e.target.textContent = transparentCargo ? '实体货物' : '透明货物';
+  updateCargoTransparency();
+};
+document.querySelectorAll('[data-view]').forEach(btn => {
+  btn.onclick = () => {
+    const [az, el] = VIEW_PRESETS[btn.dataset.view];
+    camState.az = az; camState.el = el;
+    document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+  };
+});
+
+// Controls
+const chkAuto = document.getElementById('chk-auto');
+const slSpeed = document.getElementById('sl-speed');
+const slSteer = document.getElementById('sl-steer');
+function syncModePill() {
+  const pill = document.getElementById('mode-pill');
+  if (chkAuto.checked) {
+    pill.textContent = '自动巡航'; pill.className = 'pill ok';
+  } else {
+    pill.textContent = '手动操控'; pill.className = 'pill mid';
+  }
+}
+chkAuto.onchange = syncModePill;
+slSpeed.oninput = () => {
+  document.getElementById('out-speed').textContent = `${slSpeed.value}%`;
+  if (chkAuto.checked) { chkAuto.checked = false; syncModePill(); }
+};
+slSteer.oninput = () => {
+  document.getElementById('out-steer').textContent = `${slSteer.value}%`;
+  if (chkAuto.checked) { chkAuto.checked = false; syncModePill(); }
+};
+
+// ============================================================================
+// 10. Main Loop
+// ============================================================================
+buildSidebar();
+loadScenario('cargo_3d'); // Start on the converged flat-top 4-robot SPMT (2x 1x2) showcase
+resize();
+
+let lastTs = performance.now();
+function animate(ts) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  stepSimulation(dt);
+  updateCamera();
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
