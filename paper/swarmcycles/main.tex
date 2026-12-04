@@ -5,7 +5,6 @@
 %   \draft{...}        : BLUE  -> value taken from the current CAD / dynamics model
 %                                (src/dynamics/dynamics_results.json, commit 7cc0db2);
 %                                re-check if the CAD changes
-%   \figplaceholder    : grey box describing the figure that still has to be made
 % Set \draftmarksfalse to print everything in black for submission.
 % ---------------------------------------------------------------------------
 \documentclass[conference]{IEEEtran}
@@ -21,9 +20,9 @@
 
 \hypersetup{
   pdfauthor={Author Names Omitted for Anonymous Review},
-  pdftitle={SwarmCycle: Linking Balancing Unicycles Augments Their Locomotion, from Solo Mobility to Cooperative Transport},
+  pdftitle={SwarmCycle: Reconfigurable Locomotion with Collectives of Balancing Unicycles},
   pdfsubject={Robotics: Science and Systems (RSS 2027)},
-  pdfkeywords={Modular Robotics; Self-Assembly; Balancing Unicycle; Nonholonomic Kinematics}
+  pdfkeywords={Modular Robotics; Self-Assembly; Balancing Unicycle; Reconfigurable Locomotion; Nonholonomic Kinematics}
 }
 
 \newif\ifdraftmarks
@@ -33,25 +32,22 @@
 \newcommand{\tbd}{\ifdraftmarks\textcolor{red}{\textbf{[TBD]}}\else[TBD]\fi\xspace}
 \newcommand{\tbdx}[1]{\ifdraftmarks\textcolor{red}{\textbf{[TBD: #1]}}\else[TBD: #1]\fi}
 \newcommand{\draft}[1]{\ifdraftmarks\textcolor{blue!70!black}{#1}\else#1\fi}
-\newcommand{\figplaceholder}[3]{%
-  \fbox{\parbox[c][#2][c]{\dimexpr#1-2\fboxsep-2\fboxrule\relax}{%
-    \centering\footnotesize\color{gray}#3}}}
 
-\title{SwarmCycle: Linking Balancing Unicycles Augments Their Locomotion, from Solo Mobility to Cooperative Transport}
+\title{SwarmCycle: Reconfigurable Locomotion with Collectives of Balancing Unicycles}
 
 \author{Author Names Omitted for Anonymous Review. Paper-ID \draft{[add your ID here]}}
 
 \makeatletter
 \IEEEaftertitletext{%
-  \vspace{-1.1em}%
+  \vspace{-1.15em}%
   \begin{center}%
     \def\@captype{figure}%
     \includegraphics[width=\textwidth]{figures/fig1_overview.pdf}%
-    \vspace{-0.7em}%
-    \caption{\textsc{SwarmCycle} morphology family grouped by unstable modes (top) and ordered by active motors per module (Grid ($2\times 2$) uses $4$ of $8$ motors in straight/split modes and drops to $2$ of $8$ in outer-released turns). Each formation is shown in its characteristic turn or spin (blue/brass: active wheels/flywheels; grey: unpowered).}%
+    \vspace{-0.80em}%
+    \caption{Locomotion modes of \textsc{SwarmCycle} (schematic; exact off-axle poses, $L_a{=}\draft{128}$\,mm, $L_b{=}\draft{192}$\,mm). Top: the same four modules (A--D, identical scale) form an articulated chain ($N{\times}1$) end to end or a rigid differential-drive axle ($1{\times}N$) side by side (inset: upright zero-speed steering). Bottom: Solo leans by $\phi$ to turn, T ($3{+}1$) carries loads on its rigid front axle with a trailing wheel, and Grid ($2{\times}2$) opens only its outer link in motion to pivot about the retained inner hinge.}%
     \label{fig:overview}%
   \end{center}%
-  \vspace{0.3em}%
+  \vspace{0.15em}%
 }
 \makeatother
 
@@ -61,7 +57,7 @@
 \pagestyle{empty}
 
 \begin{abstract}
-Alone, a two-motor balancing unicycle is severely constrained: it is unstable in pitch and roll, bounded by finite flywheel momentum, and able to turn steadily only near one critical speed. Rather than adding steering or static support to every module, we hypothesize that assembly augments capability: connection geometry and switchable link topology can give minimal modules functions none has alone. We test this with \textsc{SwarmCycle}, identical balancing unicycles with a flat load deck and an asymmetric magnetic waist (three rigid ports and one passive rear hinge) whose links latch and release on the fly. Across five formations ($N\le 4$) under one model-based controller in $1$\,kHz full-CAD simulation, paired with a four-prototype hardware validation plan, coupling raises lateral-impulse tolerance $42\times$ with flywheels off while releasing one link cuts closed-grid turning copper loss $125\times$. Assembly thus yields multimodal locomotion, passive stability, low-speed agility, actuation economy down to half a motor per module, and $10$--$40$\,kg payload transport.
+Where identical wheeled robots connect---and which relative motions their links permit---determines how the collective balances and steers. We study this with \textsc{SwarmCycle}, two-motor balancing unicycles whose asymmetric magnetic waist pairs rigid lateral V-groove ports with one passive $\pm 30^\circ$ rear yaw hinge on a frustum port. Without hinge actuators, this geometry encodes \emph{outer-link release}: docking side by side forms a rigid differential-drive axle, docking end to end forms a narrow articulated chain, and releasing only the outer longitudinal link in a $2\times 2$ grid opens a locked cycle into a pure-rolling off-axle tractor--trailer tree. In deterministic $1$\,kHz full-CAD MuJoCo simulation under one shared LQR architecture, lateral coupling widens the roll support base ($|y_G|<U/2$, tipping angle $\approx 38^\circ$), turns flywheels off, raises recovered $40$\,ms lateral impulse $42\times$ ($0.10\to 4.2$\,Nms), and unlocks upright steering across all $8/8$ velocity commands (versus $4/8$ for lean-steering solo and chain). In a $90^\circ$ grid turn, outer-link release cuts mean tire-contact lateral slip $35\times$ ($62.4\to 1.8$\,mm/s), peak torque $5.2\times$, and motor copper loss $125\times$ ($45.0\to 0.36$\,W; $136\times$ with matched active front wheels), passively re-entering the $3$\,mm gap in $0.59$\,m (predicted $0.63$\,m) on straight exits; the acyclic T-formation ($3{+}1$) turns with $10$\,kg on $2$ of $8$ active wheels and hauls $30$--$40$\,kg straight. Real tire compliance, magnetic capture/re-latching reliability, estimation noise, and DC bus energy remain unverified and drive our four-prototype hardware validation.
 \end{abstract}
 
 \input{sec/intro}

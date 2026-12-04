@@ -15,8 +15,12 @@
 \global\let\hyper@last\relax 
 \gdef\HyperFirstAtBeginDocument#1{#1}
 \providecommand*\HyPL@Entry[1]{}
-\citation{yim2007modular}
 \citation{geist2022wheelbot}
+\HyPL@Entry{0<</S/D>>}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Locomotion modes of \textsc  {SwarmCycle} (schematic; exact off-axle poses, $L_a{=}\leavevmode {\color  {blue!70!black}128}$\,mm, $L_b{=}\leavevmode {\color  {blue!70!black}192}$\,mm). Top: the same four modules (A--D, identical scale) form an articulated chain ($N{\times }1$) end to end or a rigid differential-drive axle ($1{\times }N$) side by side (inset: upright zero-speed steering). Bottom: Solo leans by $\phi $ to turn, T ($3{+}1$) carries loads on its rigid front axle with a trailing wheel, and Grid ($2{\times }2$) opens only its outer link in motion to pivot about the retained inner hinge.}}{1}{figure.1}\protected@file@percent }
+\newlabel{fig:overview}{{1}{1}{Locomotion modes of \textsc {SwarmCycle} (schematic; exact off-axle poses, $L_a{=}\draft {128}$\,mm, $L_b{=}\draft {192}$\,mm). Top: the same four modules (A--D, identical scale) form an articulated chain ($N{\times }1$) end to end or a rigid differential-drive axle ($1{\times }N$) side by side (inset: upright zero-speed steering). Bottom: Solo leans by $\phi $ to turn, T ($3{+}1$) carries loads on its rigid front axle with a trailing wheel, and Grid ($2{\times }2$) opens only its outer link in motion to pivot about the retained inner hinge}{figure.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{section.1}\protected@file@percent }
+\newlabel{sec:intro}{{I}{1}{Introduction}{section.1}{}}
 \citation{yim2007modular,rubenstein2014programmable,wyder2025metabolism}
 \citation{gross2006autonomous}
 \citation{saldana2018modquad}
@@ -27,53 +31,46 @@
 \citation{pratissoli2023coherent}
 \citation{arbel2025mechanical}
 \citation{zhao2024snail}
-\HyPL@Entry{0<</S/D>>}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces \textsc  {SwarmCycle} morphology family grouped by unstable modes (top) and ordered by active motors per module (Grid ($2\times 2$) uses $4$ of $8$ motors in straight/split modes and drops to $2$ of $8$ in outer-released turns). Each formation is shown in its characteristic turn or spin (blue/brass: active wheels/flywheels; grey: unpowered).}}{1}{figure.1}\protected@file@percent }
-\newlabel{fig:overview}{{1}{1}{\textsc {SwarmCycle} morphology family grouped by unstable modes (top) and ordered by active motors per module (Grid ($2\times 2$) uses $4$ of $8$ motors in straight/split modes and drops to $2$ of $8$ in outer-released turns). Each formation is shown in its characteristic turn or spin (blue/brass: active wheels/flywheels; grey: unpowered)}{figure.1}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{section.1}\protected@file@percent }
-\newlabel{sec:intro}{{I}{1}{Introduction}{section.1}{}}
 \citation{tosun2016epface}
 \@writefile{toc}{\contentsline {section}{\numberline {II}System Design}{2}{section.2}\protected@file@percent }
 \newlabel{sec:model}{{II}{2}{System Design}{section.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-A}}Two-Motor Module}{2}{subsection.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}Asymmetric Magnetic Waist}{2}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-A}}Asymmetric Magnetic Waist}{2}{subsection.2.1}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Module Specifications (blue: current CAD model)}}{2}{table.1}\protected@file@percent }
 \newlabel{tab:params}{{I}{2}{Module Specifications (blue: current CAD model)}{table.1}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {III}Modeling: How Topology Sets Stability and Mobility}{2}{section.3}\protected@file@percent }
-\newlabel{sec:theory}{{III}{2}{Modeling: How Topology Sets Stability and Mobility}{section.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Solo: Two Unstable Modes and a Critical Turning Speed}{2}{subsection.3.1}\protected@file@percent }
-\newlabel{sec:solo_model}{{\mbox  {III-A}}{2}{Solo: Two Unstable Modes and a Critical Turning Speed}{subsection.3.1}{}}
-\newlabel{eq:momentum_bound}{{1}{2}{Solo: Two Unstable Modes and a Critical Turning Speed}{equation.3.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {III}Modeling: Balance Axes and Turning Geometry}{2}{section.3}\protected@file@percent }
+\newlabel{sec:theory}{{III}{2}{Modeling: Balance Axes and Turning Geometry}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Contact Distribution and Active Balance Axes}{2}{subsection.3.1}\protected@file@percent }
+\newlabel{sec:solo_model}{{\mbox  {III-A}}{2}{Contact Distribution and Active Balance Axes}{subsection.3.1}{}}
+\newlabel{eq:momentum_bound}{{1}{2}{Contact Distribution and Active Balance Axes}{equation.3.1}{}}
+\newlabel{eq:vcrit}{{2}{2}{Contact Distribution and Active Balance Axes}{equation.3.2}{}}
 \citation{campion1996structural}
 \citation{rouchon1993flatness,altafini2001some}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces \textsc  {SwarmCycle} hardware. (a)\nobreakspace  {}Assembled module. (b)\nobreakspace  {}Front exploded view of the drivetrain and battery. (c)\nobreakspace  {}Rear exploded view of the passive rear hinge and control electronics. Module specifications are given in Table\nobreakspace  {}\ref  {tab:params}.}}{3}{figure.2}\protected@file@percent }
-\newlabel{fig:hardware}{{2}{3}{\textsc {SwarmCycle} hardware. (a)~Assembled module. (b)~Front exploded view of the drivetrain and battery. (c)~Rear exploded view of the passive rear hinge and control electronics. Module specifications are given in Table~\ref {tab:params}}{figure.2}{}}
-\newlabel{eq:vcrit}{{2}{3}{Solo: Two Unstable Modes and a Critical Turning Speed}{equation.3.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Docking as Constraints}{3}{subsection.3.2}\protected@file@percent }
-\newlabel{eq:dynamics}{{3}{3}{Docking as Constraints}{equation.3.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-C}}Four Modules: Cycles Lock, Trees Roll}{3}{subsection.3.3}\protected@file@percent }
-\newlabel{sec:2x2}{{\mbox  {III-C}}{3}{Four Modules: Cycles Lock, Trees Roll}{subsection.3.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-D}}T-Formation: A Tree by Construction}{3}{subsection.3.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {IV}Preliminary Evidence in Full-CAD Simulation}{3}{section.4}\protected@file@percent }
-\newlabel{sec:results}{{IV}{3}{Preliminary Evidence in Full-CAD Simulation}{section.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}One Controller for All Formations}{3}{subsection.4.1}\protected@file@percent }
-\newlabel{sec:ctrl}{{\mbox  {IV-A}}{3}{One Controller for All Formations}{subsection.4.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Solo motion limits and lateral-impulse capacity (full-CAD MuJoCo). (a)\nobreakspace  {}Steady-lean flywheel torque vs.\ speed ($3^\circ $, $6^\circ $ leans), crossing zero at $v_{\mathrm  {crit}}$ (dots) and hitting $-\tau _{\qopname  \relax m{max}}$ ($\times $) at high speed for $6^\circ $. (b)\nobreakspace  {}Time to flywheel saturation ($1415$\,rpm), diverging at $v_{\mathrm  {crit}}$ (dotted). (c)\nobreakspace  {}Solo flywheel speed under a $40$\,ms impulse at $t=0$: recovers up to $0.10$\,Nms, saturates and tips ($\times $) at $0.12$\,Nms. (d)\nobreakspace  {}Peak roll vs.\ impulse: Pair ($1\times 2$), with flywheels off, survives up to $4.2$\,Nms ($42\times $ Solo).}}{4}{figure.3}\protected@file@percent }
-\newlabel{fig:solo}{{3}{4}{Solo motion limits and lateral-impulse capacity (full-CAD MuJoCo). (a)~Steady-lean flywheel torque vs.\ speed ($3^\circ $, $6^\circ $ leans), crossing zero at $v_{\mathrm {crit}}$ (dots) and hitting $-\tau _{\max }$ ($\times $) at high speed for $6^\circ $. (b)~Time to flywheel saturation ($1415$\,rpm), diverging at $v_{\mathrm {crit}}$ (dotted). (c)~Solo flywheel speed under a $40$\,ms impulse at $t=0$: recovers up to $0.10$\,Nms, saturates and tips ($\times $) at $0.12$\,Nms. (d)~Peak roll vs.\ impulse: Pair ($1\times 2$), with flywheels off, survives up to $4.2$\,Nms ($42\times $ Solo)}{figure.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Simulation Setup}{4}{subsection.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Solo Limits and Coupled Impulse Tolerance (H1)}{4}{subsection.4.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}Topology Switching in Grid (H2)}{4}{subsection.4.4}\protected@file@percent }
-\newlabel{sec:2x2_exp}{{\mbox  {IV-D}}{4}{Topology Switching in Grid (H2)}{subsection.4.4}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Grid ($2\times 2$) switching through a $90^\circ $ left turn (shaded; flywheels off). (a)\nobreakspace  {}Peak motor torque (red curve/band: locked mean and chatter, $45.0$\,W; blue: outer-released on $2$ of $8$ motors, $0.36$\,W; dashed: $1.80$\,Nm limit). (b)\nobreakspace  {}Port gap (left) and inner hinge angle (right), showing passive re-latching on the straight. (c)\nobreakspace  {}Top-view MuJoCo sequence (rightward then upward): locked (green ring) $\to $ outer-released ($14^\circ $ hinge, blue ring; $77$\,mm gap, red caliper) $\to $ re-latched (green ring).}}{4}{figure.4}\protected@file@percent }
-\newlabel{fig:2x2}{{4}{4}{Grid ($2\times 2$) switching through a $90^\circ $ left turn (shaded; flywheels off). (a)~Peak motor torque (red curve/band: locked mean and chatter, $45.0$\,W; blue: outer-released on $2$ of $8$ motors, $0.36$\,W; dashed: $1.80$\,Nm limit). (b)~Port gap (left) and inner hinge angle (right), showing passive re-latching on the straight. (c)~Top-view MuJoCo sequence (rightward then upward): locked (green ring) $\to $ outer-released ($14^\circ $ hinge, blue ring; $77$\,mm gap, red caliper) $\to $ re-latched (green ring)}{figure.4}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Formations on the Eight-Command Suite (per module)}}{4}{table.2}\protected@file@percent }
-\newlabel{tab:bench}{{II}{4}{Formations on the Eight-Command Suite (per module)}{table.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-E}}What Each Formation Costs (H1, H3)}{4}{subsection.4.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-F}}Direct Payload Transport and Pushing (H3)}{5}{subsection.4.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces \textsc  {SwarmCycle} hardware. (a)\nobreakspace  {}Assembled module showing flat deck, fixed wheel, lateral V-grooves, and front frustum. (b)\nobreakspace  {}Front exploded drivetrain and battery. (c)\nobreakspace  {}Rear exploded passive $\pm 30^\circ $ rear yaw hinge and electronics. Specifications are in Table\nobreakspace  {}\ref  {tab:params}.}}{3}{figure.2}\protected@file@percent }
+\newlabel{fig:hardware}{{2}{3}{\textsc {SwarmCycle} hardware. (a)~Assembled module showing flat deck, fixed wheel, lateral V-grooves, and front frustum. (b)~Front exploded drivetrain and battery. (c)~Rear exploded passive $\pm 30^\circ $ rear yaw hinge and electronics. Specifications are in Table~\ref {tab:params}}{figure.2}{}}
+\newlabel{eq:dynamics}{{3}{3}{Contact Distribution and Active Balance Axes}{equation.3.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Off-Axle Pure-Rolling Geometry and Grid Switching}{3}{subsection.3.2}\protected@file@percent }
+\newlabel{sec:2x2}{{\mbox  {III-B}}{3}{Off-Axle Pure-Rolling Geometry and Grid Switching}{subsection.3.2}{}}
+\newlabel{eq:offaxle}{{4}{3}{Off-Axle Pure-Rolling Geometry and Grid Switching}{equation.3.4}{}}
+\newlabel{eq:relatch}{{5}{3}{Off-Axle Pure-Rolling Geometry and Grid Switching}{equation.3.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Simulation Evidence in Full-CAD MuJoCo}{3}{section.4}\protected@file@percent }
+\newlabel{sec:results}{{IV}{3}{Simulation Evidence in Full-CAD MuJoCo}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Setup and Shared LQR Architecture}{3}{subsection.4.1}\protected@file@percent }
+\newlabel{sec:ctrl}{{\mbox  {IV-A}}{3}{Setup and Shared LQR Architecture}{subsection.4.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Solo limits and lateral support margin (full-CAD MuJoCo). (a,b)\nobreakspace  {}Steady-lean flywheel torque and time to $1415$\,rpm saturation vs.\ speed ($3^\circ $, $6^\circ $), diverging at $v_{\mathrm  {crit}}$ (dots). (c,d)\nobreakspace  {}$40$\,ms lateral impulse: Solo recovers up to $0.10$\,Nms and tips ($\times $) at $0.12$\,Nms; Pair ($1\times 2$, flywheels off) recovers up to $4.2$\,Nms ($42\times $, tipping at $4.4$\,Nms).}}{4}{figure.3}\protected@file@percent }
+\newlabel{fig:solo}{{3}{4}{Solo limits and lateral support margin (full-CAD MuJoCo). (a,b)~Steady-lean flywheel torque and time to $1415$\,rpm saturation vs.\ speed ($3^\circ $, $6^\circ $), diverging at $v_{\mathrm {crit}}$ (dots). (c,d)~$40$\,ms lateral impulse: Solo recovers up to $0.10$\,Nms and tips ($\times $) at $0.12$\,Nms; Pair ($1\times 2$, flywheels off) recovers up to $4.2$\,Nms ($42\times $, tipping at $4.4$\,Nms)}{figure.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Eight-Command Mobility Envelope and Discriminating Maneuvers}}{4}{table.2}\protected@file@percent }
+\newlabel{tab:bench}{{II}{4}{Eight-Command Mobility Envelope and Discriminating Maneuvers}{table.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Connection Direction and Low-Speed Mobility}{4}{subsection.4.2}\protected@file@percent }
+\newlabel{sec:dir_mobility}{{\mbox  {IV-B}}{4}{Connection Direction and Low-Speed Mobility}{subsection.4.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Grid ($2\times 2$) $90^\circ $ left turn (shaded: $t\in [1.0,4.93]$\,s; flywheels off). (a)\nobreakspace  {}Mean contact lateral slip $|v_{\mathrm  {lat}}|$: locked 4w ($62.4$\,mm/s) and matched locked 2w ($60.4$\,mm/s) vs.\ outer-released 2w ($1.8$\,mm/s, $35\times $ drop). (b)\nobreakspace  {}Peak torque ($1.58$/$1.80$ vs.\ $0.31$\,Nm). (c)\nobreakspace  {}Actual front-axle XY tracks ($84.4^\circ $ vs.\ $91.6^\circ $; dot: re-latch). (d)\nobreakspace  {}Outer gap and inner hinge showing passive straight-exit re-latch. (e)\nobreakspace  {}Top-view MuJoCo sequence: locked $\to $ outer-released ($13.7^\circ $ hinge, $77$\,mm gap) $\to $ re-latched.}}{4}{figure.4}\protected@file@percent }
+\newlabel{fig:2x2}{{4}{4}{Grid ($2\times 2$) $90^\circ $ left turn (shaded: $t\in [1.0,4.93]$\,s; flywheels off). (a)~Mean contact lateral slip $|v_{\mathrm {lat}}|$: locked 4w ($62.4$\,mm/s) and matched locked 2w ($60.4$\,mm/s) vs.\ outer-released 2w ($1.8$\,mm/s, $35\times $ drop). (b)~Peak torque ($1.58$/$1.80$ vs.\ $0.31$\,Nm). (c)~Actual front-axle XY tracks ($84.4^\circ $ vs.\ $91.6^\circ $; dot: re-latch). (d)~Outer gap and inner hinge showing passive straight-exit re-latch. (e)~Top-view MuJoCo sequence: locked $\to $ outer-released ($13.7^\circ $ hinge, $77$\,mm gap) $\to $ re-latched}{figure.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}In-Motion Link Release in Grid ($2\times 2$)}{4}{subsection.4.3}\protected@file@percent }
+\newlabel{sec:2x2_exp}{{\mbox  {IV-C}}{4}{In-Motion Link Release in Grid ($2\times 2$)}{subsection.4.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Load--locomotion compatibility (full-CAD MuJoCo). (a,b)\nobreakspace  {}Solo carrying $0.8$\,kg in cabin bay ($Z{=}312$\,mm) or top deck ($Z{=}400$\,mm; flywheels on). (c)\nobreakspace  {}T ($3{+}1$) turning ($0.40$\,rad/s) with $10$\,kg across its rigid $1\times 3$ front axle on $2$ of $8$ active wheels (free tail hinge $14.65^\circ $). (d)\nobreakspace  {}Locked Grid pushing a $10$\,kg floor crate upright ($0.415$\,Nm).}}{5}{figure.5}\protected@file@percent }
+\newlabel{fig:transport}{{5}{5}{Load--locomotion compatibility (full-CAD MuJoCo). (a,b)~Solo carrying $0.8$\,kg in cabin bay ($Z{=}312$\,mm) or top deck ($Z{=}400$\,mm; flywheels on). (c)~T ($3{+}1$) turning ($0.40$\,rad/s) with $10$\,kg across its rigid $1\times 3$ front axle on $2$ of $8$ active wheels (free tail hinge $14.65^\circ $). (d)~Locked Grid pushing a $10$\,kg floor crate upright ($0.415$\,Nm)}{figure.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}Load--Locomotion Compatibility}{5}{subsection.4.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {V}Hardware Validation Plan and Discussion}{5}{section.5}\protected@file@percent }
 \newlabel{sec:discussion}{{V}{5}{Hardware Validation Plan and Discussion}{section.5}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Direct object transport and pushing (full-CAD MuJoCo). (a,\nobreakspace  {}b)\nobreakspace  {}Solo carrying $0.8$\,kg in its cabin bay ($Z{=}312$\,mm) or on its flat deck ($Z{=}400$\,mm; flywheels on). (c)\nobreakspace  {}T ($3{+}1$) carrying $10$\,kg on its $1\times 3$ front deck through a $0.40$\,rad/s turn on $2$ of $8$ motors with a free tail hinge. (d)\nobreakspace  {}Locked Grid ($2\times 2$) pushing a $10$\,kg floor crate upright ($\mu {=}0.25$, $0.41$\,Nm peak torque).}}{5}{figure.5}\protected@file@percent }
-\newlabel{fig:transport}{{5}{5}{Direct object transport and pushing (full-CAD MuJoCo). (a,~b)~Solo carrying $0.8$\,kg in its cabin bay ($Z{=}312$\,mm) or on its flat deck ($Z{=}400$\,mm; flywheels on). (c)~T ($3{+}1$) carrying $10$\,kg on its $1\times 3$ front deck through a $0.40$\,rad/s turn on $2$ of $8$ motors with a free tail hinge. (d)~Locked Grid ($2\times 2$) pushing a $10$\,kg floor crate upright ($\mu {=}0.25$, $0.41$\,Nm peak torque)}{figure.5}{}}
 \bibstyle{plainnat}
 \bibdata{references}
 \bibcite{altafini2001some}{{1}{2001}{{Altafini}}{{}}}

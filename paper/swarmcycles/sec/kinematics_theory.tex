@@ -1,38 +1,48 @@
-\section{Modeling: How Topology Sets Stability and Mobility}
+\section{Modeling: Balance Axes and Turning Geometry}
 \label{sec:theory}
 
-\subsection{Solo: Two Unstable Modes and a Critical Turning Speed}
+\subsection{Contact Distribution and Active Balance Axes}
 \label{sec:solo_model}
-Solo is a two-axis inverted pendulum without a yaw actuator. With generalized coordinates $\bm{q}=[x_c,y_c,\psi,\phi,\theta,\alpha_w,\alpha_f]^\top$ (contact, yaw, roll, pitch, wheel and flywheel angles) and all inertias from the CAD assembly, the upright dynamics decouple into a pitch--wheel and a roll--flywheel subsystem. Neither tilt is actuated directly: each is balanced only through the reaction of its belt-transmitted motor torque, $\tau_w$ or $\tau_f$. The toroidal crown shifts the roll pivot from the ground to the crown center, shortening the gravity lever arm to $h_c=h_G-r_c$. Linearizing each subsystem yields one unstable real pole ($\lambda_p\approx\draft{9.5}$, $\lambda_r\approx\draft{5.8}\text{ rad/s}$). Two physical limits follow.
-
-\textbf{Finite roll momentum.} A single contact cannot push back against a roll disturbance, so its integral must be stored in the flywheels:
+A single module (\textbf{Solo}) is a two-axis inverted pendulum without a yaw actuator. With coordinates $\bm{q}=[x_c,y_c,\psi,\phi,\theta,\alpha_w,\alpha_f]^\top$ and CAD inertias, its upright dynamics decouple into pitch--wheel and roll--flywheel subsystems, each balanced only via reaction torque ($\tau_w$ or $\tau_f$). The toroidal crown shifts the roll pivot to the crown center ($h_c=h_G-r_c=\draft{182}$\,mm), yielding one unstable pole per axis ($\lambda_p\approx\draft{9.5}$, $\lambda_r\approx\draft{5.8}$\,rad/s) and two limits:
+\begin{enumerate}\setlength{\itemsep}{0.5pt}\setlength{\topsep}{1.5pt}
+\item \textbf{Finite roll momentum.} A single contact cannot react lateral moments, so roll disturbances accumulate in the flywheels,
 \begin{equation}
 \label{eq:momentum_bound}
-\Bigl|H_f(0)+\!\int_0^t\!\tau_f\,ds\Bigr| \le I_{f,\mathrm{eff}}\,\omega_{f,\max}.
+\Bigl|H_f(0)+\!\int_0^t\!\tau_f\,ds\Bigr| \le I_{f,\mathrm{eff}}\,\omega_{f,\max},
 \end{equation}
-Sustained side loads or floor cross-slopes saturate the flywheels and topple the module.
-
-\textbf{Critical turning speed.} Without a yaw actuator the module turns by leaning: rolling on the tilted toroidal crown induces a camber yaw rate $\omega_{z,\mathrm{tire}}(v,\phi)\approx c(\phi)\,v$, so the lean alone sets the turn radius $1/c(\phi)$. Turning without flywheel drift requires the centripetal moment at $h_G$ to balance gravity about the crown pivot $h_c$,
+causing saturation and tip-over under sustained side loads or impulses.
+\item \textbf{Critical turning speed.} Leaning on the toroidal crown induces camber yaw rate $\omega_{z,\mathrm{tire}}(v,\phi)\approx c(\phi)\,v$. Zero flywheel drift requires centripetal torque to balance gravity about $h_c$,
 \begin{equation}
 \label{eq:vcrit}
 (h_G/h_c)\,v\,\omega_{z,\mathrm{tire}}(v,\phi) \;=\; g\tan\phi.
 \end{equation}
-The left-hand side scales as $v^2$ against speed-independent gravity, and $c(\phi)$ and $\tan\phi$ both grow roughly linearly with $\phi$, so~\eqref{eq:vcrit} holds only near one, weakly lean-dependent critical speed $v_{\mathrm{crit}}$. Away from it the flywheels saturate in either direction (Fig.~\ref{fig:solo}a,b).
+Since the left-hand side scales as $v^2$ while $c(\phi)$ and $\tan\phi$ both grow roughly linearly with $\phi$,~\eqref{eq:vcrit} holds only near one critical speed $v_{\mathrm{crit}}$; away from $v_{\mathrm{crit}}$ the flywheels saturate (Fig.~\ref{fig:solo}a,b).
+\end{enumerate}
 
-\subsection{Docking as Constraints}
-Each docking link adds ground contacts along one axis and thereby removes the balance mode about that axis (H1). Assuming a flat rigid floor and non-slipping latched ports (relaxed to frictional contact in Sec.~\ref{sec:results}), $N$ modules with docking graph $\mathcal{G}=(\mathcal{V},\mathcal{E})$ obey
+On flat rigid ground with ideal latched ports (relaxed to frictional contact in Sec.~\ref{sec:results}), $N$ modules with graph $\mathcal{G}=(\mathcal{V},\mathcal{E})$ obey
 \begin{equation}
 \label{eq:dynamics}
 \bm{M}_{\mathcal{G}}(\bm{q})\dot{\bm{v}} + \bm{h}_{\mathcal{G}}(\bm{q},\bm{v}) = \bm{B}\bm{u} + \bm{J}_g^\top\bm{\lambda}_g + \bm{J}_d^{\mathcal{G}\top}\bm{\lambda}_d ,
 \end{equation}
-with motor torques $\bm{u}\in\R^{2N}$, unilateral ground forces $\bm{\lambda}_g$, and docking constraint wrenches $\bm{\lambda}_d$ that reshape mobility~\cite{campion1996structural}. Across all formations $\bm{B}$ stays fixed at two motors per module; assembly and link switching change only the rows of $\bm{J}_d^{\mathcal{G}}$, so every capability gain below comes from constraints rather than added actuators. A rigid \emph{lateral} link---as in Pair ($1\times 2$)---places two contacts $U$ apart across the roll axis, making roll statically stable so the flywheels switch off; yaw is then commanded differentially, $\omega_z=(v_R-v_L)/U$, down to $v=0$. A \emph{front--rear} link places contacts along the heading, stabilizing pitch so Chain ($3\times 1$) needs only one leading wheel to pull ($4$ of $6$ motors), while leaving collinear contacts that still require roll balance. Formations spanning ground area remove both instabilities (Fig.~\ref{fig:overview}).
+with motor torques $\bm{u}\in\R^{2N}$, unilateral ground forces $\bm{\lambda}_g$, and docking constraint wrenches $\bm{\lambda}_d$~\cite{campion1996structural}. Across all formations $\bm{B}$ stays fixed at two motors per module; docking and link switching alter only $\bm{J}_d^{\mathcal{G}}$. Each link adds contacts along its axis and removes the orthogonal balance mode: a \textbf{lateral rigid link} ($1\times n$, e.g., Pair) spans $|y_G|<U/2$ with static roll tipping angle $\phi_{\mathrm{tip}}=\arctan\!\bigl((U/2)/h_G\bigr)\approx\draft{37.7}^\circ$ and potential barrier $\Delta E_g=2mg\bigl(\sqrt{h_G^2+(U/2)^2}-h_G\bigr)\approx\draft{5.9}$\,J, switching flywheels off and enabling differential yaw $\omega_z=(v_R-v_L)/U$ down to $v=0$; a \textbf{longitudinal hinged link} ($N\times 1$, Chain) locks pitch so one leading wheel pulls ($4$ of $6$ motors in $3\times 1$) while keeping width $1U$ and roll active; \textbf{planar footprints} (Grid, T) eliminate both balance modes (Fig.~\ref{fig:overview}).
 
-\subsection{Four Modules: Cycles Lock, Trees Roll}
+\subsection{Off-Axle Pure-Rolling Geometry and Grid Switching}
 \label{sec:2x2}
-Switching longitudinal links gives four-module Grid ($2\times 2$) three mechanical regimes from the same hardware. Lateral links keep the front and rear rows as two rigid $1\times 2$ axles, joined longitudinally through the front row's passive rear hinges at lever arm $L_b=\draft{192}$\,mm ahead of the rear axle.
-\textbf{Locked cycle.} With all four links latched, the two parallel longitudinal links lock both hinges at $\delta=0$, turning the four wheels into one rigid frame suited to straight cruising and pushing, but forcing lateral tire scrub in any turn.
-\textbf{Outer-link release.} Releasing only the \emph{outer} longitudinal link in a forward turn opens the cycle into an off-axle tractor--trailer~\cite{rouchon1993flatness,altafini2001some} that rolls without lateral slip down to rear-axle radius $R_{\min}=L_b/\tan\delta_{\max}\approx\draft{0.33}$\,m, independent of the retained inner pin's lateral offset. Because a turn stretches the outer side of the joint, the released outer port swings backward by ${\approx}U\delta$ clear of the front row, whereas releasing the inner link would jam the rows together. On a straight exit ($ds=v\,dt>0$), forward rolling straightens the hinge via $d\delta/ds=-\sin\delta/L_b$, an exponential decay over length $L_b$, so the port closes and re-latches after $s\approx L_b\ln(\delta_0/\delta_{\mathrm{latch}})$ without hinge sensing (H2).
-\textbf{Split spin.} At zero speed ($ds=0$) a trailer jackknifes into its $\pm30^\circ$ stop, so for in-place rotation Grid releases both longitudinal links and spins as two independent Pairs before re-docking.
-
-\subsection{T-Formation: A Tree by Construction}
-The T-formation ($3{+}1$) places three modules on a rigid $1\times 3$ front axle and hangs the fourth from the center module's rear hinge. Acyclic by construction, it rolls like the tractor--trailer above ($R_{\min}\approx\draft{0.33}$\,m) without releasing any link and removes both balance modes. Because the center wheel lies on the yaw axis and the tail wheel trails passively, we drive only the two outer front wheels ($2$ of $8$ motors): two powered modules propel and steer all four, half a motor per module (H3). Sparse drive reduces control dimension and internal force fighting, not copper loss, which ($\propto\tau^2$) favors sharing torque.
+When a rigid front axle tows a rear axle through one passive hinge ($L_a=\draft{128}$\,mm behind the front axle, $L_b=\draft{192}$\,mm ahead of the rear axle), ideal pure rolling on flat ground in a steady forward turn aligns both axle lines at one ICR~\cite{rouchon1993flatness,altafini2001some}. Letting $r_1,r_2$ be the radial distances from the ICR to the hinge-bearing wheel line on the front and rear axles ($r_1^2+L_a^2=r_2^2+L_b^2$), the steady articulation angle is
+\begin{equation}
+\label{eq:offaxle}
+\delta \;=\; \arctan\!\frac{L_a}{r_1} + \arctan\!\frac{L_b}{r_2}.
+\end{equation}
+At $\delta_{\max}=\draft{30}^\circ$,~\eqref{eq:offaxle} gives hinge-line minimum rear radius $r_{2,\min}=\draft{0.589}$\,m ($r_{1,\min}=\draft{0.606}$\,m), setting two formation envelopes:
+\begin{itemize}\setlength{\itemsep}{0.5pt}\setlength{\topsep}{1.5pt}
+\item \textbf{T-formation ($3{+}1$, centered hinge $y_h=0$):} a rigid $1\times 3$ front axle tows a centered fourth module down to rear-axle-center radius $R_{2,\min}=\draft{0.59}$\,m (front $R_{1,\min}=\draft{0.61}$\,m) without switching. Driving only the two outer front wheels ($2$ of $8$ motors) propels and steers all four modules, cutting control dimension and internal force fighting (though copper loss $\propto\tau^2$ favors torque sharing).
+\item \textbf{Grid ($2\times 2$, three regimes):} lateral links hold two rigid $1\times 2$ axles joined by parallel longitudinal links.
+  (1)~\emph{Locked cycle:} both links closed lock $\delta=0$ for straight travel and pushing, but force lateral tire scrub in turns.
+  (2)~\emph{Outer-link release:} opening only the \emph{outer} link in a forward turn pivots the rear row about the retained \emph{inner} hinge ($y_h=U/2=\draft{0.16}$\,m), giving rear-axle-center radius $R_{2,\min}=r_{2,\min}+U/2=\draft{0.75}$\,m (inner wheel $\draft{0.59}$\,m, front center $\draft{0.77}$\,m). Turning swings the released outer port clear by ${\approx}U\delta$ (inner release jams the rows). On a straight exit ($\omega_1=0$, $ds=v\,dt>0$), $d\delta/ds=-\sin\delta/L_b$ (independent of $L_a,y_h$) passively closes the port to $\delta_{\mathrm{latch}}$ without hinge sensing over distance
+  \begin{equation}
+  \label{eq:relatch}
+  s_{\mathrm{relatch}} \;\approx\; L_b \ln(\delta_0/\delta_{\mathrm{latch}}).
+  \end{equation}
+  (3)~\emph{Split spin:} at $v=0$ or tight reverse turns ($R<R_{2,\min}$), a passive trailer jackknifes into its $\pm 30^\circ$ stop, so Grid releases both longitudinal links and spins as two independent $1\times 2$ Pairs.
+\end{itemize}
+Actual tire contact relaxes ideal pure rolling to small lateral slip, measured directly next.

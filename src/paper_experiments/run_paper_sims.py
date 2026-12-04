@@ -237,13 +237,14 @@ def run_solo() -> dict:
 def grid_run(mode: str, mission: str) -> dict:
     m = mujoco.MjModel.from_xml_path(str(SWARM_DIR / "grid_2x2_fast.xml"))
     d = mujoco.MjData(m)
-    if mode == "locked":
+    if mode in ("locked", "locked_2w", "locked_2w_same"):
         ctrl = Grid2x2Controller(allow_break_outer=False, allow_split_1x2=False)
     elif mode == "outer":
         ctrl = Grid2x2Controller(allow_break_outer=True, allow_split_1x2=False)
     else:  # split
         ctrl = Grid2x2Controller(allow_break_outer=True, allow_split_1x2=True)
     bids = [mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, f"r{i}_chassis") for i in range(4)]
+    w_bids = [mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, f"r{i}_wheel") for i in range(4)]
     h0 = m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, "r0_rear_head_joint")]
     h1 = m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, "r1_rear_head_joint")]
     mujoco.mj_resetData(m, d)
@@ -251,11 +252,10 @@ def grid_run(mode: str, mission: str) -> dict:
     t_turn = (math.pi / 2) / 0.4
     T = 2.0 + t_turn + 4.0 if mission == "turn" else 6.0
     log = {k: [] for k in ("t", "tau_peak", "pcu", "hinge_deg", "gap_mm", "wz", "mode", "yaw_deg",
-                           "x", "y", "s", "h0_deg", "h1_deg", "xr", "yr")}
+                           "x", "y", "s", "h0_deg", "h1_deg", "xr", "yr", "vlat_mean_mms", "vlat_max_mms", "v_mid")}
     s_acc = 0.0
     prev_xy = None
     ok = True
-    yaw0 = None
     yaws = []
     skid_iv, skid_iw = 0.0, 0.0
     for s in range(int(T * 100)):
@@ -267,8 +267,8 @@ def grid_run(mode: str, mission: str) -> dict:
         if any(abs(quat_to_rpy(d.xquat[b])[0]) > 0.7 or abs(quat_to_rpy(d.xquat[b])[1]) > 0.7 for b in bids):
             ok = False
             break
-        if mode == "locked" and mission == "turn":
-            # Fair strong torque-based skid-steering baseline so locked 2x2 actually executes the 90-deg turn
+        if mode in ("locked", "locked_2w") and mission == "turn":
+            # Strong torque-based skid-steering baseline (4-wheel or matched front-2-wheel)
             _, _, yaw_f = quat_to_rpy(d.xquat[bids[0]])
             vx0, _, wz0_ = body_vel_xy_wz(d, 0, yaw_f)
             vx1, _, wz1_ = body_vel_xy_wz(d, 1, yaw_f)
@@ -280,23 +280,41 @@ def grid_run(mode: str, mission: str) -> dict:
                 skid_iw *= 0.85
             tc = 1.5 * ev + 3.0 * skid_iv
             td = 3.5 * ew + 8.0 * skid_iw
-            tw_l = np.clip([tc + td, tc - td, tc + td, tc - td], -TAU_WHEEL_MAX, TAU_WHEEL_MAX)
-            u = np.array([tw_l[0], 0.0, tw_l[1], 0.0, tw_l[2], 0.0, tw_l[3], 0.0], dtype=np.float64)
+            if mode == "locked":
+                tw_l = np.clip([tc + td, tc - td, tc + td, tc - td], -TAU_WHEEL_MAX, TAU_WHEEL_MAX)
+                u = np.array([tw_l[0], 0.0, tw_l[1], 0.0, tw_l[2], 0.0, tw_l[3], 0.0], dtype=np.float64)
+            else:
+                tw_l = np.clip([tc + td, tc - td], -TAU_WHEEL_MAX, TAU_WHEEL_MAX)
+                u = np.array([tw_l[0], 0.0, tw_l[1], 0.0, 0.0, 0.0, 0.0, 0.0], dtype=np.float64)
         else:
             u = ctrl.step(m, d, t, vx_c, wz_c)
         d.ctrl[:] = u
         for _ in range(10):
             mujoco.mj_step(m, d)
         tw = np.array([u[0], u[2], u[4], u[6]])
+        # Ground-contact lateral slip speed |v_lat| (mm/s) across all 4 tires
+        vlats = []
+        for i in range(4):
+            _, _, yi = quat_to_rpy(d.xquat[bids[i]])
+            vel6 = np.zeros(6)
+            mujoco.mj_objectVelocity(m, d, mujoco.mjtObj.mjOBJ_BODY, w_bids[i], vel6, 0)
+            p_c = d.xpos[w_bids[i]].copy()
+            p_c[2] = 0.0
+            v_c = vel6[3:] + np.cross(vel6[:3], p_c - d.xipos[w_bids[i]])
+            vlats.append(abs(-math.sin(yi) * v_c[0] + math.cos(yi) * v_c[1]) * 1000.0)
         _, _, yaw = quat_to_rpy(d.xquat[bids[0]])
         yaws.append(yaw)
-        _, _, wz0 = body_vel_xy_wz(d, 0, yaw)
+        vx0, _, wz0 = body_vel_xy_wz(d, 0, yaw)
+        vx1, _, wz1 = body_vel_xy_wz(d, 1, yaw)
         log["t"].append(t)
         log["tau_peak"].append(float(np.max(np.abs(tw))))
         log["pcu"].append(float(np.sum(C_CU_WHEEL * tw ** 2)))
         log["hinge_deg"].append(math.degrees(max(abs(float(d.qpos[h0])), abs(float(d.qpos[h1])))))
         log["gap_mm"].append(float(ctrl.gap_mm))
-        log["wz"].append(wz0)
+        log["wz"].append(0.5 * (wz0 + wz1))
+        log["v_mid"].append(0.5 * (vx0 + vx1))
+        log["vlat_mean_mms"].append(float(np.mean(vlats)))
+        log["vlat_max_mms"].append(float(np.max(vlats)))
         log["mode"].append(ctrl.mode)
         xy = 0.5 * (d.xpos[bids[0]][:2] + d.xpos[bids[1]][:2])
         xyr = 0.5 * (d.xpos[bids[2]][:2] + d.xpos[bids[3]][:2])
@@ -311,9 +329,14 @@ def grid_run(mode: str, mission: str) -> dict:
     res = {"mode": mode, "mission": mission, "survived": ok, **log, "yaw_unwrapped_deg": yaw_u.tolist()}
     if mission == "turn":
         turn = (t_a >= 2.3) & (t_a < 2.0 + t_turn)
+        turn_full = (t_a >= 2.0) & (t_a < 2.0 + t_turn)
         exitw = t_a >= 2.0 + t_turn
         res["turn_peak_tau"] = float(np.max(np.array(log["tau_peak"])[turn]))
         res["turn_mean_pcu"] = float(np.mean(np.array(log["pcu"])[turn]))
+        res["turn_mean_vlat_mms"] = float(np.mean(np.array(log["vlat_mean_mms"])[turn]))
+        res["turn_max_vlat_mms"] = float(np.max(np.array(log["vlat_max_mms"])[turn]))
+        res["turn_cum_lat_slip_mm"] = float(np.trapezoid(np.array(log["vlat_mean_mms"])[turn_full], t_a[turn_full]))
+        res["turn_mean_vmid"] = float(np.mean(np.array(log["v_mid"])[turn]))
         res["max_hinge_deg"] = float(np.max(log["hinge_deg"]))
         res["max_gap_mm"] = float(np.max(log["gap_mm"]))
         relatch = None
@@ -334,10 +357,11 @@ def grid_run(mode: str, mission: str) -> dict:
 
 def run_grid() -> dict:
     res = {}
-    for mode in ("locked", "outer"):
+    for mode in ("locked", "locked_2w", "locked_2w_same", "outer"):
         r = grid_run(mode, "turn")
         res[f"turn_{mode}"] = r
-        print(f"turn {mode:7s}: surv={r['survived']} peak_tau={r['turn_peak_tau']:.3f} Pcu={r['turn_mean_pcu']:.2f} "
+        print(f"turn {mode:14s}: surv={r['survived']} peak_tau={r['turn_peak_tau']:.3f} Pcu={r['turn_mean_pcu']:.2f} "
+              f"vlat={r['turn_mean_vlat_mms']:.1f}mm/s cum={r['turn_cum_lat_slip_mm']:.1f}mm "
               f"hinge={r['max_hinge_deg']:.1f} gap={r['max_gap_mm']:.1f} relatch={r['relatch_after_exit_s']} heading={r['final_heading_deg']:.1f}", flush=True)
     for mode in (("outer", "split") if "--spin" in sys.argv else ()):
         r = grid_run(mode, "spin")

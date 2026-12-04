@@ -310,9 +310,9 @@ def rolling_mean_minmax(y: np.ndarray, half_win: int = 7) -> tuple[np.ndarray, n
 
 def fig4() -> dict:
     g = json.loads((OUT / "grid.json").read_text(encoding="utf-8"))
-    L, O = g["turn_locked"], g["turn_outer"]
+    L, L2, O = g["turn_locked"], g["turn_locked_2w"], g["turn_outer"]
     t_raw = np.array(O["t"], dtype=float)
-    # Shift time by 1.0 s so t=0 starts in steady 0.6 m/s straight cruise (eliminates v=0 step-start transient)
+    # Shift time by 1.0 s so t=0 starts in steady 0.6 m/s straight cruise
     T0 = 1.0
     mask = t_raw >= T0
     t = t_raw[mask] - T0
@@ -321,106 +321,152 @@ def fig4() -> dict:
     t_relatch = t_turn_e + float(O["relatch_after_exit_s"])  # ~5.91 s
 
     tau_L_raw = np.array(L["tau_peak"], dtype=float)[mask]
+    tau_L2_raw = np.array(L2["tau_peak"], dtype=float)[mask]
     tau_O_raw = np.array(O["tau_peak"], dtype=float)[mask]
     tau_L_mean, tau_L_lo, tau_L_hi = rolling_mean_minmax(tau_L_raw, half_win=7)
+    tau_L2_mean, _, _ = rolling_mean_minmax(tau_L2_raw, half_win=7)
+
+    vlat_L_raw = np.array(L["vlat_mean_mms"], dtype=float)[mask]
+    vlat_L2_raw = np.array(L2["vlat_mean_mms"], dtype=float)[mask]
+    vlat_O_raw = np.array(O["vlat_mean_mms"], dtype=float)[mask]
+    vlat_L_mean, vlat_L_lo, vlat_L_hi = rolling_mean_minmax(vlat_L_raw, half_win=7)
+    vlat_L2_mean, _, _ = rolling_mean_minmax(vlat_L2_raw, half_win=7)
 
     gap_mm = np.array(O["gap_mm"], dtype=float)[mask]
     hinge_deg = np.abs(np.array(O["h1_deg"], dtype=float)[mask])
 
-    # Exact IEEEtran \columnwidth = 3.50 in -> 1:1 scale ("2-over-1" layout)
-    # Place axes explicitly in inches so (c)'s 3 square frames span the FULL visual width [0.025, 0.975]
-    # flush with the outer y-labels of (a) on the left and (b) on the right!
-    FIG_W, FIG_H = 3.50, 3.42
+    # Exact IEEEtran \columnwidth = 3.50 in, clean 2x2 plots over 3-frame MuJoCo sequence
+    # Put Ground tracks (XY) on Row 2 Left and Gap & hinge (twinx!) on Row 2 Right so Hinge (°) sits on the outer right margin!
+    FIG_W, FIG_H = 3.50, 3.88
     fig = plt.figure(figsize=(FIG_W, FIG_H), dpi=350)
     fig.patch.set_facecolor("white")
 
-    # Top row: (a) and (b) plot boxes (outer y-labels reach x=0.025 on left and x=0.975 on right)
-    Y_TOP_BOX = 1.86 / FIG_H
-    H_TOP_BOX = 1.30 / FIG_H
-    a = fig.add_axes([0.135, Y_TOP_BOX, 0.325, H_TOP_BOX])
-    b = fig.add_axes([0.575, Y_TOP_BOX, 0.305, H_TOP_BOX])
+    C_L2 = "#ea580c"  # dashed vermilion for matched front-2w locked ablation
+
+    H_BOX = 0.68 / FIG_H
+    Y_R1 = 2.98 / FIG_H
+    Y_R2 = 1.78 / FIG_H
+    a = fig.add_axes([0.140, Y_R1, 0.345, H_BOX])
+    b = fig.add_axes([0.610, Y_R1, 0.345, H_BOX])
+    c = fig.add_axes([0.140, Y_R2, 0.320, H_BOX])
+    d = fig.add_axes([0.595, Y_R2, 0.285, H_BOX])
+
+    # (a) Contact lateral slip
     a.axvspan(t_turn_s, t_turn_e, color=C["shade"], alpha=0.82, lw=0)
-    a.fill_between(t, tau_L_lo, tau_L_hi, color=C["locked"], alpha=0.22, lw=0)
-    a.plot(t, tau_L_mean, color=C["locked"], lw=1.2, label="locked")
-    a.plot(t, tau_O_raw, color=C["outer"], lw=1.15, label="outer-released")
-    a.axhline(1.8, color="#111827", ls="--", lw=0.75)
-    a.text(8.75, 1.74, "limit", fontsize=PT, color="#111827", ha="right", va="top")
+    a.fill_between(t, vlat_L_lo, vlat_L_hi, color=C["locked"], alpha=0.20, lw=0)
+    a.plot(t, vlat_L_mean, color=C["locked"], lw=1.15, label="locked (4w)")
+    a.plot(t, vlat_L2_mean, color=C_L2, ls="--", lw=1.0, label="locked (2w)")
+    a.plot(t, vlat_O_raw, color=C["outer"], lw=1.2, label="outer-rel. (2w)")
     a.set_xlim(0, float(t[-1]))
     a.set_xticks([0, 2, 4, 6, 8])
-    a.set_ylim(-0.05, 2.38)
-    a.set_yticks([0.0, 0.5, 1.0, 1.5, 2.0])
-    a.set_xlabel("Time (s)", labelpad=2.0)
-    a.set_ylabel("Peak torque (Nm)", labelpad=2.0)
-    panel(a, "a", "Peak torque")
-    a.legend(
-        loc="upper right",
-        bbox_to_anchor=(0.99, 0.99),
-        fontsize=PT,
-        handlelength=0.55,
-        handletextpad=0.25,
-        labelspacing=0.22,
-        borderpad=0.0,
-        borderaxespad=0.05,
-    )
+    a.set_ylim(-4, 108)
+    a.set_yticks([0, 30, 60, 90])
+    a.set_ylabel(r"$|v_{\mathrm{lat}}|$ (mm/s)", labelpad=1.5)
+    a.set_xlabel("Time (s)", labelpad=1.5)
+    panel(a, "a", "Contact lateral slip")
+    a.text(3.0, 21, r"35$\times$", fontsize=PT, fontweight="bold", color=C["outer"], ha="center")
     a.grid(alpha=0.28)
 
-    # --- (b) Port gap & inner hinge angle (dual y-axes, zero wasted tail!) ---
+    # (b) Peak motor torque (with matched 2w locked ablation)
     b.axvspan(t_turn_s, t_turn_e, color=C["shade"], alpha=0.82, lw=0)
-    ln1 = b.plot(t, gap_mm, color=C["outer"], lw=1.25, label="gap")
-    b.axvline(t_relatch, color=C["pair"], ls=":", lw=0.95)
-    b.text(
-        t_relatch + 0.25,
-        46,
-        "re-latch",
-        fontsize=PT,
-        color=C["pair"],
-        rotation=90,
-        ha="left",
-        va="center",
-    )
+    b.fill_between(t, tau_L_lo, tau_L_hi, color=C["locked"], alpha=0.20, lw=0)
+    b.plot(t, tau_L_mean, color=C["locked"], lw=1.15, label="locked (4w)")
+    b.plot(t, tau_L2_mean, color=C_L2, ls="--", lw=1.0, label="locked (2w)")
+    b.plot(t, tau_O_raw, color=C["outer"], lw=1.2, label="outer-rel.")
+    b.axhline(1.8, color="#111827", ls=":", lw=0.75)
+    b.text(0.22, 1.87, "limit", fontsize=PT - 0.7, color="#111827", ha="left", va="bottom")
     b.set_xlim(0, float(t[-1]))
     b.set_xticks([0, 2, 4, 6, 8])
-    b.set_ylim(-3, 92)
-    b.set_xlabel("Time (s)", labelpad=2.0)
-    b.set_ylabel("Gap (mm)", color=C["outer"], labelpad=1.5)
-    b.tick_params(axis="y", colors=C["outer"])
-
-    b2 = b.twinx()
-    HINGE_COL = "#475569"
-    ln2 = b2.plot(t, hinge_deg, color=HINGE_COL, ls="--", lw=1.15, label="hinge")
-    b2.set_ylim(-1.0, 30.0)
-    b2.set_yticks([0, 10, 20, 30])
-    b2.set_ylabel("Hinge (°)", color=HINGE_COL, labelpad=2.0)
-    b2.tick_params(axis="y", colors=HINGE_COL)
-
-    panel(b, "b", "Gap & hinge")
-    lns = ln1 + ln2
-    # Sits cleanly in the open rectangle between the gap plateau (78 mm) and hinge plateau (14 deg)!
+    b.set_ylim(-0.08, 2.38)
+    b.set_yticks([0.0, 0.9, 1.8])
+    b.set_xlabel("Time (s)", labelpad=1.5)
+    b.set_ylabel("Peak torque (Nm)", labelpad=1.5)
+    panel(b, "b", "Peak motor torque")
     b.legend(
-        lns,
-        [l.get_label() for l in lns],
-        loc="center",
-        bbox_to_anchor=(0.39, 0.64),
-        fontsize=PT,
-        handlelength=0.65,
+        loc="upper right",
+        bbox_to_anchor=(0.99, 0.98),
+        fontsize=PT - 1.1,
+        handlelength=0.85,
         handletextpad=0.25,
-        borderpad=0.0,
-        borderaxespad=0.0,
+        labelspacing=0.14,
+        borderpad=0.15,
+        borderaxespad=0.05,
+        frameon=True,
+        facecolor="white",
+        edgecolor="none",
+        framealpha=0.88,
     )
     b.grid(alpha=0.28)
 
-    # --- (c) Full-width 3-frame MuJoCo simulation sequence spanning [0.025, 0.975] of column width! ---
+    # (c) Actual XY ground tracks (front axle midpoint: locked 4w vs locked 2w vs outer-released)
+    for run, col, ls, lbl in [
+        (L, C["locked"], "-", "4w"),
+        (L2, C_L2, "--", "2w"),
+        (O, C["outer"], "-", "outer"),
+    ]:
+        x_p = np.array(run["x"], dtype=float)[mask]
+        y_p = np.array(run["y"], dtype=float)[mask]
+        c.plot(x_p - x_p[0], y_p - y_p[0], color=col, ls=ls, lw=1.2, label=lbl)
+    x_o = np.array(O["x"], dtype=float)[mask]
+    y_o = np.array(O["y"], dtype=float)[mask]
+    i_rel = int(np.searchsorted(t, t_relatch))
+    c.plot(x_o[i_rel] - x_o[0], y_o[i_rel] - y_o[0], "o", color=C["pair"], ms=3.8, zorder=6)
+    c.annotate("re-latch", xy=(x_o[i_rel] - x_o[0] - 0.08, y_o[i_rel] - y_o[0]),
+               xytext=(-0.15, 2.35), fontsize=PT - 0.8, color=C["pair"],
+               arrowprops=dict(arrowstyle="->", color=C["pair"], lw=0.75))
+    c.set_aspect("equal", adjustable="box")
+    c.set_xlim(-0.4, 3.6)
+    c.set_ylim(-0.3, 4.1)
+    c.set_xticks([0, 1, 2, 3])
+    c.set_yticks([0, 2, 4])
+    c.set_xlabel("x (m)", labelpad=1.5)
+    c.set_ylabel("y (m)", labelpad=1.5)
+    panel(c, "c", "Ground tracks (XY)")
+    c.text(2.95, 0.75, "84.4°", fontsize=PT - 0.9, color=C["locked"], ha="center")
+    c.text(0.85, 3.55, "91.6°", fontsize=PT - 0.9, color=C["outer"], ha="center")
+    c.grid(alpha=0.28)
+
+    # (d) Port gap & inner hinge angle (dual y-axes cleanly on outer right margin!)
+    d.axvspan(t_turn_s, t_turn_e, color=C["shade"], alpha=0.82, lw=0)
+    ln1 = d.plot(t, gap_mm, color=C["outer"], lw=1.2, label="gap")
+    d.axvline(t_relatch, color=C["pair"], ls=":", lw=0.95)
+    d.text(t_relatch + 0.24, 46, "re-latch", fontsize=PT - 0.7, color=C["pair"], rotation=90, ha="left", va="center")
+    d.set_xlim(0, float(t[-1]))
+    d.set_xticks([0, 2, 4, 6, 8])
+    d.set_ylim(-4, 94)
+    d.set_yticks([0, 40, 80])
+    d.set_xlabel("Time (s)", labelpad=1.5)
+    d.set_ylabel("Gap (mm)", color=C["outer"], labelpad=1.2)
+    d.tick_params(axis="y", colors=C["outer"])
+
+    d2 = d.twinx()
+    HINGE_COL = "#475569"
+    ln2 = d2.plot(t, hinge_deg, color=HINGE_COL, ls="--", lw=1.1, label="hinge")
+    d2.set_ylim(-1.0, 30.0)
+    d2.set_yticks([0, 15, 30])
+    d2.set_ylabel("Hinge (°)", color=HINGE_COL, labelpad=1.5)
+    d2.tick_params(axis="y", colors=HINGE_COL)
+    panel(d, "d", "Gap & hinge")
+    lns = ln1 + ln2
+    d.legend(
+        lns, [l.get_label() for l in lns],
+        loc="center", bbox_to_anchor=(0.38, 0.62),
+        fontsize=PT - 0.8, handlelength=0.65, handletextpad=0.22, borderpad=0.0, borderaxespad=0.0,
+    )
+    d.grid(alpha=0.28)
+
+    # --- (e) Full-width 3-frame MuJoCo simulation sequence spanning [0.025, 0.975] of column width! ---
     X_LEFT_C = 0.025 * FIG_W
     X_RIGHT_C = 0.975 * FIG_W
     GAP_IN = 0.075
     SQ_IN = (X_RIGHT_C - X_LEFT_C - 2.0 * GAP_IN) / 3.0  # ~1.058 in square per frame!
-    Y_BOT_IN = 0.20
+    Y_BOT_IN = 0.19
 
     meta = json.loads((OUT / "grid_2x2_seq_meta.json").read_text(encoding="utf-8"))
     tags = ["locked", "midturn", "relatch"]
     captions_c = ["1. Locked", "2. Outer-released", "3. Re-latched"]
 
-    CROP = 540  # crop [50..590, 50..590] around center (320, 320)
+    CROP = 540
     X0_C, Y0_C = 50, 50
     sub_axes = []
     for i, (tag, cap_lbl) in enumerate(zip(tags, captions_c)):
@@ -437,10 +483,9 @@ def fig4() -> dict:
         for sp in ax_i.spines.values():
             sp.set_edgecolor("#64748b")
             sp.set_linewidth(0.75)
-        ax_i.set_xlabel(cap_lbl, fontsize=PT, labelpad=3.0, color="#0f172a")
+        ax_i.set_xlabel(cap_lbl, fontsize=PT, labelpad=2.5, color="#0f172a")
 
-    # Shared centered 10 pt Arial title over the middle frame of (c)
-    sub_axes[1].set_title("(c) Switching sequence (MuJoCo)", loc="center", pad=5.0, fontweight="normal", fontsize=PT_TITLE)
+    sub_axes[1].set_title("(e) Switching sequence (MuJoCo)", loc="center", pad=4.0, fontweight="normal", fontsize=PT_TITLE)
 
     # Frame 1: Rightward travel arrow (->) + exact green ring on mated outer coupler housing
     a0 = sub_axes[0]

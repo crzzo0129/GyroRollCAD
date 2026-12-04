@@ -1,39 +1,37 @@
 \section{System Design}
 \label{sec:model}
 
-\subsection{Two-Motor Module}
-Each module (Fig.~\ref{fig:hardware}, Table~\ref{tab:params}) is a self-contained balancing unicycle with exactly two actuators: (i)~a belt-driven drive wheel with a toroidal rubber crown, which propels the module and balances pitch; and (ii)~a single brushless motor that co-drives a symmetric left/right pair of reaction flywheels on a shared shaft, which balances roll. The top of the module is a flat deck so that coupled modules form a continuous load surface without dedicated fixtures; a cabin bay below it holds small items.
+Each \textsc{SwarmCycle} module (Fig.~\ref{fig:hardware}, Table~\ref{tab:params}) is a self-contained balancing unicycle with a fixed wheel heading and two actuators: (i)~a belt-driven wheel with a toroidal rubber crown (propulsion and pitch balance), and (ii)~one brushless motor co-driving symmetric left/right reaction flywheels (roll balance). A flat top deck forms a continuous load surface across coupled modules without fixtures; an interior cabin bay carries small items.
 
 \subsection{Asymmetric Magnetic Waist}
-Four docking ports sit on a common horizontal plane, each at distance $d_f$ from the module center, giving a lattice pitch $U=2d_f$; a latched port pair forms a \emph{link}. Each port holds a $24$\,V DC electromagnet:
-\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
-\item \textbf{Front / rear (frustum pair):} the front port is a female square-frustum cavity; the rear port is a matching $15$\,mm-deep male frustum on the \emph{rear hinge}, a swivel that rotates freely about a vertical pin behind the module center within $\pm\delta_{\max}$; it is the module's only passive joint.
-\item \textbf{Left / right (V-groove pair):} both lateral ports carry a V-tongue above a V-groove that runs along the heading and ends in a central detent, mirrored between the two sides, so any left port mates with any right port. Two modules driven roughly side by side slide along the heading until the detent seats, so lateral docking needs no sideways motion, which a unicycle cannot make.
+Four docking ports lie on one horizontal plane at radius $d_f$ from the wheel axis (lattice pitch $U=2d_f=\draft{320}$\,mm); a latched pair forms a \emph{link}. Each port holds a $24$\,V DC electromagnet whose seat geometry defines coupled kinematics:
+\begin{itemize}\setlength{\itemsep}{0.5pt}\setlength{\topsep}{1.5pt}
+\item \textbf{Lateral V-groove pair (rigid axle):} mirrored V-tongues and V-grooves run along the heading into a central detent, locking all six relative DoFs so coupled wheels share one rigid collinear axle of track $U$ for differential yaw. Because modules slide into the detent along their heading, lateral docking needs no sideways motion.
+\item \textbf{Front--rear frustum pair (planar hinge):} the front port is a rigid female square frustum; the rear port is a $\draft{15}$\,mm-deep male frustum on a \emph{passive rear yaw hinge} pivoting about a vertical pin $L_a=\draft{128}$\,mm behind the wheel axis ($\pm\delta_{\max}=\pm\draft{30}^\circ$). One latched longitudinal link places the trailing wheel $L_b=U-L_a=\draft{192}$\,mm behind the pin, freeing planar yaw while locking pitch and roll; two parallel longitudinal links in a $2\times 2$ grid close a loop that locks both hinges at $\delta=0$ without latch actuators.
 \end{itemize}
-Because the funnel geometry self-centers within a capture window, rough low-speed alignment from external motion-capture pose suffices to latch. Because the seats carry all shear, the magnet only resists separation, so the latch is directly compatible with zero-hold electro-permanent magnets (EPMs)~\cite{tosun2016epface}.
+Because the funnel seats carry shear and torsion, the magnets work purely in tension and remain compatible with zero-hold electro-permanent magnets (EPMs)~\cite{tosun2016epface}.
 
 \begin{table}[t]
 \centering
 \caption{Module Specifications (blue: current CAD model)}
 \label{tab:params}
 \footnotesize
-\renewcommand{\arraystretch}{1.05}
+\renewcommand{\arraystretch}{1.02}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}ll@{}}
 \toprule
 \textbf{Parameter} & \textbf{Specification} \\
 \midrule
-Mass; CoM height & $\draft{5.50}$\,kg; $\draft{207}$\,mm \\
-Load deck height & $\draft{400}$\,mm \\
+Mass; CoM; deck height & $\draft{5.50}$\,kg; $h_G=\draft{207}$\,mm; $\draft{400}$\,mm \\
 Port offset; lattice pitch & $d_f=\draft{160}$\,mm; $U=\draft{320}$\,mm \\
-Rear hinge range & $\pm\draft{30}^\circ$, passive \\
-Drive wheel & $\varnothing\draft{175}$\,mm, $\draft{25}$\,mm crown radius \\
+Off-axle rear hinge & $L_a=\draft{128}$\,mm, $L_b=\draft{192}$\,mm, $\pm\draft{30}^\circ$ passive \\
+Frustum depth; wheel & $\draft{15}$\,mm; $\varnothing\draft{175}$\,mm, $r_c=\draft{25}$\,mm crown \\
 Wheel actuator & DD9015-1 ($\draft{1.8}$\,Nm), $\draft{3{:}1}$ belt \\
 Flywheel actuator & M6C12 ($\draft{1.6}$\,Nm), 2 disks, $\draft{2{:}1}$ belt \\
-Flywheel inertia; max speed & $\draft{1.04}\times10^{-3}$\,kg\,m$^2$; $\draft{1415}$\,rpm ($22.2$\,V) \\
-Docking magnets & $4\times$ P34/18, $24$\,V DC \\
-Magnet pull-off force & $\draft{180\text{--}200}$\,N (datasheet) \\
+Flywheel inertia; max & $\draft{1.04}\times10^{-3}$\,kg\,m$^2$; $\draft{1415}$\,rpm ($22.2$\,V) \\
+Docking magnets & $4\times$ P34/18 ($24$\,V), $\draft{180\text{--}200}$\,N pull-off \\
 Magnet power & $\draft{3.5\text{--}5}$\,W full, $\approx\draft{1.2}$\,W PWM hold \\
 \bottomrule
 \end{tabular}
+\vspace{-0.5em}
 \end{table}
