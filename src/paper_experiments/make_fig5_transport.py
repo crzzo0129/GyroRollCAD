@@ -103,27 +103,28 @@ def add_cargo_visuals(
         "conaffinity": "0",
         "group": "2",
     })
-    eps = 0.0009
+    eps_tape = 0.0006
+    eps_strap = 0.0014
     strap_w = min(0.011, 0.14 * hy)
     for k, sy in enumerate(strap_y_offsets):
         ET.SubElement(cargo_body, "geom", {
             "name": f"cargo_strap_{k}",
             "type": "box",
             "pos": f"0 {sy:.4f} 0",
-            "size": f"{hx + eps:.4f} {strap_w:.4f} {hz + eps:.4f}",
+            "size": f"{hx + eps_strap:.4f} {strap_w:.4f} {hz + eps_strap:.4f}",
             "material": "mat_strap",
             "mass": "0",
             "contype": "0",
             "conaffinity": "0",
             "group": "2",
         })
-    # Subtle top packing tape seam along Y (slightly proud on top & sides)
+    # Subtle top packing tape seam along Y (sits cleanly beneath outer straps -> zero Z-fighting!)
     tape_x = min(0.013, 0.16 * hx)
     ET.SubElement(cargo_body, "geom", {
         "name": "cargo_tape_top",
         "type": "box",
         "pos": f"0 0 {0.5 * hz:.4f}",
-        "size": f"{tape_x:.4f} {hy + eps:.4f} {0.5 * hz + eps:.4f}",
+        "size": f"{tape_x:.4f} {hy + eps_tape:.4f} {0.5 * hz + eps_tape:.4f}",
         "material": "mat_tape",
         "mass": "0",
         "contype": "0",
@@ -327,9 +328,13 @@ def snapshot_studio(
     pts_xy = np.array([p[:2] for p in focus_points], dtype=float)
     mid_xy = 0.5 * (pts_xy.min(axis=0) + pts_xy.max(axis=0))
 
-    # Keep shadow frustum locked onto the active robot+cargo cluster
-    model.stat.center[:] = [float(mid_xy[0]), float(mid_xy[1]), 0.22]
-    model.stat.extent = 1.45
+    # Keep shadow frustum & key light centered on the moving robot+cargo cluster with sufficient extent
+    # so the z=0 floor never hits the shadow-map zfar clipping plane (eliminates floor shadow acne!)
+    model.stat.center[:] = [float(mid_xy[0]), float(mid_xy[1]), 0.20]
+    model.stat.extent = 4.8
+    orig_lpos = model.light_pos[0].copy()
+    model.light_pos[0] = [float(mid_xy[0]) + 1.20, float(mid_xy[1]) - 1.20, 3.00]
+    mujoco.mj_forward(model, data)
 
     cam = mujoco.MjvCamera()
     cam.type = mujoco.mjtCamera.mjCAMERA_FREE
@@ -371,6 +376,8 @@ def snapshot_studio(
     fy = (raw_h / 2.0) * float(c0.frustum_near / c0.frustum_top)
     fx = fy
     renderer.close()
+    model.light_pos[0] = orig_lpos
+    mujoco.mj_forward(model, data)
 
     cx = int(round(0.5 * (u0 + u1)))
     cy = int(round(0.5 * (v0 + v1))) + cy_shift

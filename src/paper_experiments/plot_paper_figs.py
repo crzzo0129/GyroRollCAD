@@ -335,7 +335,7 @@ def fig4() -> dict:
     fig = plt.figure(figsize=(FIG_W, FIG_H), dpi=350)
     fig.patch.set_facecolor("white")
 
-    C_L2 = "#ea580c"  # dashed vermilion for matched front-2w locked ablation
+    C_L2 = "#7e22ce"  # deep violet-purple dashed for matched front-2w locked ablation (high contrast vs red & yellow band)
 
     W_BOX = 0.300     # identical width for all 4 panels (1.050 in)
     H_BOX_IN = 0.74   # identical height for all 4 panels (0.740 in) -> exact aspect W/H = 1.419
