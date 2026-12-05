@@ -28,7 +28,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.offsetbox import AnnotationBbox, DrawingArea, HPacker, TextArea
-from matplotlib.patches import Circle, FancyBboxPatch, Polygon
+from matplotlib.patches import Circle, FancyBboxPatch, Polygon, Rectangle
 import mujoco
 import numpy as np
 
@@ -614,6 +614,24 @@ def put_flywheel_badge(
     ax.add_artist(ab)
 
 
+def add_dashed_inset_frame(parent_ax: plt.Axes, sub_ax: plt.Axes, bounds: tuple[float, float, float, float]) -> None:
+    """Hide solid spines on sub_ax and draw a crisp dashed inset border inside parent_ax."""
+    for sp in sub_ax.spines.values():
+        sp.set_visible(False)
+    x0, y0, wi, hi = bounds
+    parent_ax.add_patch(Rectangle(
+        (x0, y0), wi, hi,
+        facecolor="none", edgecolor="#ffffff", lw=1.40,
+        joinstyle="round", transform=parent_ax.transAxes, zorder=11.8,
+    ))
+    parent_ax.add_patch(Rectangle(
+        (x0, y0), wi, hi,
+        facecolor="none", edgecolor="#334155", lw=1.40,
+        linestyle=(0, (4.5, 2.6)), joinstyle="round",
+        transform=parent_ax.transAxes, zorder=12.0,
+    ))
+
+
 # ---------------------------------------------------------------------------
 # Panel (a): Articulated chain (N x 1, N=4) — FULL-CAD MuJoCo + staggered chicane
 # ---------------------------------------------------------------------------
@@ -735,11 +753,12 @@ def render_panel_row(ax: plt.Axes) -> None:
         ha="center", va="center", zorder=8.0,
         bbox=dict(boxstyle="round,pad=0.18", facecolor=(1.0, 1.0, 1.0, 0.92), edgecolor=C_SUB_BORDER, lw=0.45),
     )
-    put_flywheel_badge(ax, on=False, xy=(0.014, 0.858), align=(0.0, 1.0))
+    put_flywheel_badge(ax, on=False, xy=(0.986, 0.966), align=(1.0, 1.0))
     put_footer(ax, "Wide 4U axle · rigid lateral links")
 
-    # --- Top-Down Full-CAD MuJoCo Inset: Differential steering ---
-    model_in = build_studio_model(4, flywheels_on=False, offw=508, offh=800, fovy=26.0)
+    # --- Top-Down Full-CAD MuJoCo Dashed Turning Inset: Differential steering ---
+    w_in, h_in = 512, 760
+    model_in = build_studio_model(4, flywheels_on=False, offw=w_in, offh=h_in, fovy=26.0)
     data_in = mujoco.MjData(model_in)
     mujoco.mj_resetData(model_in, data_in)
     iyaw = math.pi / 2.0 + math.radians(14.0)
@@ -752,20 +771,19 @@ def render_panel_row(ax: plt.Axes) -> None:
 
     bg_in, fg_in, proj_in = render_studio_view(
         model_in, data_in, lookat=(0.0, 0.08, 0.16),
-        distance=5.65, azimuth=90.0, elevation=-86.0,
-        width=495, height=800, stat_extent=5.0,
+        distance=5.62, azimuth=90.0, elevation=-86.0,
+        width=w_in, height=h_in, stat_extent=5.0,
     )
 
-    ax_in = ax.inset_axes([0.702, 0.0, 0.298, 1.0])
-    ax_in.imshow(bg_in, extent=(0, 495, 800, 0), interpolation="bilinear", zorder=0.5)
-    ax_in.imshow(fg_in, extent=(0, 495, 800, 0), interpolation="bilinear", zorder=3.0)
-    ax_in.set_xlim(0, 495)
-    ax_in.set_ylim(800, 0)
+    in_bounds = (0.704, 0.028, 0.282, 0.834)
+    ax_in = ax.inset_axes(list(in_bounds))
+    ax_in.imshow(bg_in, extent=(0, w_in, h_in, 0), interpolation="bilinear", zorder=0.5)
+    ax_in.imshow(fg_in, extent=(0, w_in, h_in, 0), interpolation="bilinear", zorder=3.0)
+    ax_in.set_xlim(0, w_in)
+    ax_in.set_ylim(h_in, 0)
     ax_in.set_xticks([])
     ax_in.set_yticks([])
-    for sp in ax_in.spines.values():
-        sp.set_edgecolor(C_BORDER)
-        sp.set_linewidth(1.30)
+    add_dashed_inset_frame(ax, ax_in, in_bounds)
 
     # All 4 opposing differential wheel-velocity arrows extend cleanly past front/rear docks!
     speeds = [-0.52, -0.34, +0.34, +0.52]
@@ -785,24 +803,24 @@ def render_panel_row(ax: plt.Axes) -> None:
     draw_track_curve(ax_in, arc2, C_TRACK_LEAD, lw=2.05, dashed=False, arrow_at=1.0, head_len=25.0, head_half_w=8.8, halo_lw=1.6, shaft_z=4.2, head_z=4.8)
     u_w, v_w = proj_in(np.array([-0.04, 0.92, 0.01]))[0]
     ax_in.text(
-        u_w, v_w, r"$\omega_z$", fontsize=8.2, color=C_TRACK_LEAD, ha="center", va="bottom", zorder=7.0,
+        u_w, v_w, r"$\omega_z$", fontsize=8.0, color=C_TRACK_LEAD, ha="center", va="bottom", zorder=7.0,
         bbox=dict(boxstyle="round,pad=0.06", facecolor=(1.0, 1.0, 1.0, 0.85), edgecolor="none"),
     )
 
     ax_in.text(
-        0.50, 0.966, "Differential steer", transform=ax_in.transAxes, fontsize=7.3, fontweight="bold",
+        0.50, 0.960, "Differential steer", transform=ax_in.transAxes, fontsize=7.2, fontweight="bold",
         color=C_TEXT, ha="center", va="top", zorder=8.0,
-        bbox=dict(boxstyle="round,pad=0.18", facecolor=(1.0, 1.0, 1.0, 0.94), edgecolor=C_SUB_BORDER, lw=0.55),
+        bbox=dict(boxstyle="round,pad=0.17", facecolor=(1.0, 1.0, 1.0, 0.94), edgecolor=C_SUB_BORDER, lw=0.55),
     )
     ax_in.text(
-        0.50, 0.138, r"$v_R \neq v_L \;\Rightarrow\; \omega_z$", transform=ax_in.transAxes,
-        fontsize=7.3, color=C_TEXT, ha="center", va="center", zorder=8.0,
-        bbox=dict(boxstyle="round,pad=0.16", facecolor=(1.0, 1.0, 1.0, 0.92), edgecolor=C_SUB_BORDER, lw=0.45),
+        0.50, 0.165, r"$v_R \neq v_L \;\Rightarrow\; \omega_z$", transform=ax_in.transAxes,
+        fontsize=7.2, color=C_TEXT, ha="center", va="center", zorder=8.0,
+        bbox=dict(boxstyle="round,pad=0.15", facecolor=(1.0, 1.0, 1.0, 0.92), edgecolor=C_SUB_BORDER, lw=0.45),
     )
     ax_in.text(
-        0.50, 0.028, "Upright · zero-speed", transform=ax_in.transAxes,
-        fontsize=6.8, color=C_MUTED, ha="center", va="bottom", zorder=8.0,
-        bbox=dict(boxstyle="round,pad=0.16", facecolor=(1.0, 1.0, 1.0, 0.90), edgecolor=C_SUB_BORDER, lw=0.45),
+        0.50, 0.032, "Upright · zero-speed", transform=ax_in.transAxes,
+        fontsize=6.7, color=C_MUTED, ha="center", va="bottom", zorder=8.0,
+        bbox=dict(boxstyle="round,pad=0.15", facecolor=(1.0, 1.0, 1.0, 0.90), edgecolor=C_SUB_BORDER, lw=0.45),
     )
 
 
@@ -957,17 +975,11 @@ def render_panel_t(ax: plt.Axes) -> None:
 # Panel (e): Switchable grid (2x2) — Two side-by-side 3D MuJoCo frames + switch arrow
 # ---------------------------------------------------------------------------
 def render_panel_grid(ax: plt.Axes) -> None:
-    ax.set_facecolor("#ffffff")
-    ax.set_xticks([])
-    ax.set_yticks([])
-    for sp in ax.spines.values():
-        sp.set_edgecolor(C_BORDER)
-        sp.set_linewidth(1.45)
-
-    model = build_studio_model(4, flywheels_on=False, offw=860, offh=800, fovy=26.0)
+    w_main, h_main = 1576, 800
+    model = build_studio_model(4, flywheels_on=False, offw=w_main, offh=h_main, fovy=26.0)
     data = mujoco.MjData(model)
 
-    # --- Frame 1: Locked straight (tracks emerge cleanly onto floor ahead of front roofs!) ---
+    # --- Main panel floor + Frame 1 (1. Locked straight) on unified checker canvas ---
     mujoco.mj_resetData(model, data)
     yaw_s = math.pi / 2.0
     dx_h, dy_h = 0.5 * U, 0.5 * U
@@ -981,40 +993,34 @@ def render_panel_grid(ax: plt.Axes) -> None:
     mujoco.mj_forward(model, data)
 
     bg1, fg1, proj1 = render_studio_view(
-        model, data, lookat=(0.0, 0.10, 0.16),
+        model, data, lookat=(0.72, 0.10, 0.16),
         distance=2.92, azimuth=90.0, elevation=-64.0,
-        width=718, height=800, stat_extent=5.0,
+        width=w_main, height=h_main, stat_extent=5.0,
     )
-
-    ax1 = ax.inset_axes([0.0, 0.0, 0.455, 1.0])
-    ax1.imshow(bg1, extent=(0, 718, 800, 0), interpolation="bilinear", zorder=0.5)
-    ax1.imshow(fg1, extent=(0, 718, 800, 0), interpolation="bilinear", zorder=3.0)
-    ax1.set_xlim(0, 718)
-    ax1.set_ylim(800, 0)
-    ax1.set_xticks([])
-    ax1.set_yticks([])
-    for sp in ax1.spines.values():
-        sp.set_edgecolor("#64748b")
-        sp.set_linewidth(1.15)
+    setup_img_panel(ax, bg1, fg1, "(e) Switchable grid (2×2)")
 
     for px in (-dx_h, +dx_h):
         ys_s = np.linspace(-dy_h + y_shift - 0.22, +dy_h + y_shift + 0.48, 50)
         seg = proj1(np.column_stack([np.full(len(ys_s), px), ys_s, np.full(len(ys_s), 0.005)]))
-        draw_track_curve(ax1, seg, C_TRACK_LEAD, lw=2.3, dashed=False, arrow_at=1.0, head_len=31.0, head_half_w=10.8)
+        draw_track_curve(ax, seg, C_TRACK_LEAD, lw=2.3, dashed=False, arrow_at=1.0, head_len=31.0, head_half_w=10.8)
 
     for px in (-dx_h, +dx_h):
         hp = proj1(np.array([px, dy_h + y_shift - L_A, 0.305]))[0]
-        draw_hinge_ring(ax1, (hp[0], hp[1]), r_px=9.2)
+        draw_hinge_ring(ax, (hp[0], hp[1]), r_px=9.2)
 
-    ax1.text(
-        0.50, 0.865, "1. Locked (straight)", transform=ax1.transAxes, fontsize=7.2, fontweight="bold",
+    ax.text(
+        0.228, 0.862, "1. Locked (straight)", transform=ax.transAxes, fontsize=7.2, fontweight="bold",
         color=C_TEXT, ha="center", va="top", zorder=8.5,
         bbox=dict(boxstyle="round,pad=0.16", facecolor=(1.0, 1.0, 1.0, 0.92), edgecolor=C_SUB_BORDER, lw=0.50),
     )
-    put_footer(ax1, "Closed cycle · rigid", x=0.50, ha="center")
+    put_footer(ax, "Closed cycle · rigid", x=0.228, ha="center")
+    put_flywheel_badge(ax, on=False, xy=(0.989, 0.966), align=(1.0, 1.0))
 
-    # --- Frame 2: Outer-released (exact off-axle left turn, tracks emerge cleanly ahead of roofs!) ---
-    mujoco.mj_resetData(model, data)
+    # --- Dashed Turning Inset: 2. Outer-released (turn) ---
+    w2, h2 = 896, 720
+    model2 = build_studio_model(4, flywheels_on=False, offw=w2, offh=h2, fovy=26.0)
+    data2 = mujoco.MjData(model2)
+    mujoco.mj_resetData(model2, data2)
     R1_g = 0.88
     delta_g, _ = exact_steady_turn_delta(R1_g, y_hitch=0.5 * U)
     yaw_f = math.radians(82.0)
@@ -1033,33 +1039,32 @@ def render_panel_grid(ax: plt.Axes) -> None:
     rL2 = piv_in - L_B * u_rfwd
     rR2 = rL2 - U * u_rleft
 
-    set_module_pose(data, 0, fL2, yaw_f, rear_hinge=-delta_g)
-    set_module_pose(data, 1, fR2, yaw_f, rear_hinge=0.0)
-    set_module_pose(data, 2, rL2, yaw_r, rear_hinge=0.0)
-    set_module_pose(data, 3, rR2, yaw_r, rear_hinge=0.0)
-    mujoco.mj_forward(model, data)
+    set_module_pose(data2, 0, fL2, yaw_f, rear_hinge=-delta_g)
+    set_module_pose(data2, 1, fR2, yaw_f, rear_hinge=0.0)
+    set_module_pose(data2, 2, rL2, yaw_r, rear_hinge=0.0)
+    set_module_pose(data2, 3, rR2, yaw_r, rear_hinge=0.0)
+    mujoco.mj_forward(model2, data2)
 
-    s_fR_rear = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, "r1_dock_rear")
-    s_rR_front = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, "r3_dock_front")
-    p_gap_f3 = data.site_xpos[s_fR_rear].copy()
-    p_gap_r3 = data.site_xpos[s_rR_front].copy()
+    s_fR_rear = mujoco.mj_name2id(model2, mujoco.mjtObj.mjOBJ_SITE, "r1_dock_rear")
+    s_rR_front = mujoco.mj_name2id(model2, mujoco.mjtObj.mjOBJ_SITE, "r3_dock_front")
+    p_gap_f3 = data2.site_xpos[s_fR_rear].copy()
+    p_gap_r3 = data2.site_xpos[s_rR_front].copy()
 
     bg2, fg2, proj2 = render_studio_view(
-        model, data, lookat=(0.01, -0.115, 0.16),
-        distance=3.04, azimuth=90.0, elevation=-64.0,
-        width=860, height=800, stat_extent=5.0,
+        model2, data2, lookat=(0.01, -0.105, 0.16),
+        distance=3.08, azimuth=90.0, elevation=-64.0,
+        width=w2, height=h2, stat_extent=5.0,
     )
 
-    ax2 = ax.inset_axes([0.455, 0.0, 0.545, 1.0])
-    ax2.imshow(bg2, extent=(0, 860, 800, 0), interpolation="bilinear", zorder=0.5)
-    ax2.imshow(fg2, extent=(0, 860, 800, 0), interpolation="bilinear", zorder=3.0)
-    ax2.set_xlim(0, 860)
-    ax2.set_ylim(800, 0)
+    in2_bounds = (0.464, 0.028, 0.525, 0.834)
+    ax2 = ax.inset_axes(list(in2_bounds))
+    ax2.imshow(bg2, extent=(0, w2, h2, 0), interpolation="bilinear", zorder=0.5)
+    ax2.imshow(fg2, extent=(0, w2, h2, 0), interpolation="bilinear", zorder=3.0)
+    ax2.set_xlim(0, w2)
+    ax2.set_ylim(h2, 0)
     ax2.set_xticks([])
     ax2.set_yticks([])
-    for sp in ax2.spines.values():
-        sp.set_edgecolor("#64748b")
-        sp.set_linewidth(1.15)
+    add_dashed_inset_frame(ax, ax2, in2_bounds)
 
     def make_g_arc(p_xy: np.ndarray, span: tuple[float, float]) -> np.ndarray:
         r = float(np.linalg.norm(p_xy - icr))
@@ -1068,13 +1073,13 @@ def render_panel_grid(ax: plt.Axes) -> None:
         pts3 = np.column_stack([icr[0] + r * np.cos(ths), icr[1] + r * np.sin(ths), np.full(len(ths), 0.005)])
         return proj2(pts3)
 
-    draw_track_curve(ax2, make_g_arc(fR2, (-0.12, 0.44)), C_TRACK_LEAD, lw=2.3, dashed=False, arrow_at=1.0, head_len=29.0, head_half_w=10.2)
-    draw_track_curve(ax2, make_g_arc(fL2, (-0.14, 0.56)), C_TRACK_LEAD, lw=1.90, dashed=False, arrow_at=1.0, head_len=27.0, head_half_w=9.5)
+    draw_track_curve(ax2, make_g_arc(fR2, (-0.12, 0.44)), C_TRACK_LEAD, lw=2.3, dashed=False, arrow_at=1.0, head_len=28.0, head_half_w=9.8)
+    draw_track_curve(ax2, make_g_arc(fL2, (-0.14, 0.56)), C_TRACK_LEAD, lw=1.90, dashed=False, arrow_at=1.0, head_len=26.0, head_half_w=9.2)
     draw_track_curve(ax2, make_g_arc(rR2, (-0.30, 0.03)), C_TRACK_TAIL, lw=2.15, dashed=True, arrow_at=None)
     draw_track_curve(ax2, make_g_arc(rL2, (-0.34, 0.03)), C_TRACK_TAIL, lw=1.75, dashed=True, arrow_at=None)
 
     piv2 = proj2(np.array([piv_in[0], piv_in[1], 0.305]))[0]
-    draw_hinge_ring(ax2, (piv2[0], piv2[1]), r_px=11.8)
+    draw_hinge_ring(ax2, (piv2[0], piv2[1]), r_px=11.2)
 
     ext_f3 = np.array([piv_in[0] + 0.25 * u_left[0], piv_in[1] + 0.25 * u_left[1], 0.305])
     ext_r3 = np.array([piv_in[0] + 0.25 * u_rleft[0], piv_in[1] + 0.25 * u_rleft[1], 0.305])
@@ -1098,7 +1103,7 @@ def render_panel_grid(ax: plt.Axes) -> None:
         0.305,
     ]))[0]
     ax2.text(
-        mid_d[0], mid_d[1], r"$\delta$", fontsize=8.2, color=C_HINGE,
+        mid_d[0], mid_d[1], r"$\delta$", fontsize=8.0, color=C_HINGE,
         ha="center", va="center", zorder=8.0,
         bbox=dict(boxstyle="round,pad=0.08", facecolor=(1.0, 1.0, 1.0, 0.90), edgecolor="none"),
     )
@@ -1108,15 +1113,15 @@ def render_panel_grid(ax: plt.Axes) -> None:
     d_gap = gf2 - gr2
     L_gap = float(np.linalg.norm(d_gap))
     u_gap = d_gap / max(L_gap, 1e-6)
-    n_gap = np.array([-u_gap[1], u_gap[0]]) * 13.0
+    n_gap = np.array([-u_gap[1], u_gap[0]]) * 12.2
     for ep in (gf2, gr2):
         ax2.plot([ep[0] - n_gap[0], ep[0] + n_gap[0]], [ep[1] - n_gap[1], ep[1] + n_gap[1]],
-                 color="#ffffff", lw=2.6, solid_capstyle="round", zorder=8.0)
+                 color="#ffffff", lw=2.5, solid_capstyle="round", zorder=8.0)
         ax2.plot([ep[0] - n_gap[0], ep[0] + n_gap[0]], [ep[1] - n_gap[1], ep[1] + n_gap[1]],
                  color=C_GAP, lw=1.35, solid_capstyle="round", zorder=8.2)
     ax2.annotate(
         "", xy=(gf2[0], gf2[1]), xytext=(gr2[0], gr2[1]),
-        arrowprops=dict(arrowstyle="<->,head_length=0.28,head_width=0.16", color="#ffffff", lw=2.5, shrinkA=1, shrinkB=1),
+        arrowprops=dict(arrowstyle="<->,head_length=0.28,head_width=0.16", color="#ffffff", lw=2.4, shrinkA=1, shrinkB=1),
         zorder=8.1,
     )
     ax2.annotate(
@@ -1127,34 +1132,27 @@ def render_panel_grid(ax: plt.Axes) -> None:
 
     draw_callout(
         ax2, "Retained\ninner hinge",
-        xy=(piv2[0] - 13, piv2[1] + 4),
-        xytext=(22, 555),
-        color=C_HINGE, ha="left", va="center", rad=-0.30, fontsize=6.9,
+        xy=(piv2[0] - 12, piv2[1] + 4),
+        xytext=(20, 505),
+        color=C_HINGE, ha="left", va="center", rad=-0.30, fontsize=6.8,
     )
     gmid = 0.5 * (gf2 + gr2)
     draw_callout(
         ax2, "Open\nouter gap",
-        xy=(gmid[0] + 13, gmid[1]),
-        xytext=(648, 355),
-        color=C_GAP, ha="left", va="center", rad=0.0, fontsize=6.9,
+        xy=(gmid[0] + 12, gmid[1]),
+        xytext=(685, 318),
+        color=C_GAP, ha="left", va="center", rad=0.0, fontsize=6.8,
     )
 
     ax2.text(
-        0.50, 0.968, "2. Outer-released (turn)", transform=ax2.transAxes, fontsize=7.2, fontweight="bold",
+        0.50, 0.958, "2. Outer-released (turn)", transform=ax2.transAxes, fontsize=7.1, fontweight="bold",
         color=C_TEXT, ha="center", va="top", zorder=8.5,
         bbox=dict(boxstyle="round,pad=0.16", facecolor=(1.0, 1.0, 1.0, 0.94), edgecolor=C_PILL_BORDER, lw=0.65),
     )
     put_footer(ax2, "Articulated tree · pure rolling", x=0.50, ha="center")
 
-    ax.text(
-        0.011, 0.966, "(e) Switchable grid (2×2)", transform=ax.transAxes,
-        fontsize=7.75, fontweight="bold", color=C_TEXT, ha="left", va="top", zorder=13.0,
-        bbox=dict(boxstyle="round,pad=0.20", facecolor=(1.0, 1.0, 1.0, 0.95), edgecolor=C_PILL_BORDER, lw=0.85),
-    )
-    put_flywheel_badge(ax, on=False, xy=(0.989, 0.866), align=(1.0, 1.0))
-
-    # Crisp vector transition arrow across Frame 1 -> Frame 2 seam (sleek custom Polygon head!)
-    x_s0, x_s1, y_sw = 0.405, 0.502, 0.425
+    # Crisp vector transition arrow across Frame 1 -> Dashed Turning Inset (sleek custom Polygon head!)
+    x_s0, x_s1, y_sw = 0.412, 0.508, 0.405
     hw_x, hh_y = 0.024, 0.026
     tri_sw = np.array([[x_s1, y_sw], [x_s1 - hw_x, y_sw + hh_y], [x_s1 - hw_x, y_sw - hh_y]])
     ax.plot([x_s0, x_s1 - hw_x * 0.82], [y_sw, y_sw], color="#ffffff", lw=4.8, solid_capstyle="round",
@@ -1166,7 +1164,7 @@ def render_panel_grid(ax: plt.Axes) -> None:
     ax.add_patch(Polygon(tri_sw, closed=True, facecolor=C_GAP, edgecolor=C_GAP, lw=0.5,
                          joinstyle="round", transform=ax.transAxes, zorder=14.0))
     ax.text(
-        0.453, 0.480, "Release\nouter link", transform=ax.transAxes,
+        0.459, 0.460, "Release\nouter link", transform=ax.transAxes,
         fontsize=6.8, fontweight="bold", color=C_GAP, ha="center", va="bottom", linespacing=1.08,
         zorder=14.0,
         bbox=dict(boxstyle="round,pad=0.16", facecolor="#ffffff", edgecolor="#f87171", lw=0.80, alpha=0.96),
