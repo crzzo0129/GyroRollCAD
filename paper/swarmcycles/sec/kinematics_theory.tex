@@ -1,23 +1,19 @@
-\section{Modeling: Balance Axes and Turning Geometry}
+\section{Modeling: Balancing and Turning Kinematics}
 \label{sec:theory}
 
 \subsection{Contact Distribution and Active Balance Axes}
 \label{sec:solo_model}
-A single module (\textbf{Solo}) is a two-axis inverted pendulum without a yaw actuator. Linearized about upright equilibrium using CAD inertias, its dynamics decouple into pitch--wheel ($\theta,\tau_w$) and roll--flywheel ($\phi,\tau_f$) subsystems, each balanced only by reaction torque. The rounded tire shifts the roll pivot up by $r_c$ to $h_c=h_G-r_c$, yielding one unstable pole per axis and two limits:
-\begin{enumerate}
-\item \textbf{Finite roll momentum.} A single contact cannot react roll moments, so roll disturbances accumulate in the flywheels,
+A single module (\textbf{Solo}) is a two-axis inverted pendulum without a yaw actuator. Linearized about upright equilibrium using CAD inertias, its dynamics decouple into pitch--wheel ($\theta,\tau_w$) and roll--flywheel ($\phi,\tau_f$) subsystems, each balanced only by reaction torque. The rounded tire shifts the roll pivot up by $r_c$ to $h_c=h_G-r_c$, yielding one unstable pole per axis and two mechanical limits. First, a single contact cannot react roll moments, so roll disturbances accumulate in the flywheels up to their angular momentum bound,
 \begin{equation}
 \label{eq:momentum_bound}
-\Bigl|H_f(0)+\!\int_0^t\!\tau_f\,ds\Bigr| \le I_{f,\mathrm{eff}}\,\omega_{f,\max}.
+\Bigl|H_f(0)+\!\int_0^t\!\tau_f\,ds\Bigr| \le I_{f,\mathrm{eff}}\,\omega_{f,\max},
 \end{equation}
-Sustained roll moments or impulses cause saturation and tip-over.
-\item \textbf{Critical turning speed.} Leaning on the toroidal crown of the rounded tire induces camber yaw rate $\omega_{z,\mathrm{tire}}(v,\phi)\approx c(\phi)\,v$, where $c(\phi)$ is the path curvature. Zero flywheel drift requires centripetal torque to balance gravity about $h_c$,
+beyond which sustained roll moments or impulses cause saturation and tip-over. Second, leaning on the toroidal crown of the rounded tire induces a camber yaw rate $\omega_{z,\mathrm{tire}}(v,\phi)\approx c(\phi)\,v$, where $c(\phi)$ is path curvature. Zero flywheel drift requires centripetal torque to balance gravity about $h_c$,
 \begin{equation}
 \label{eq:vcrit}
 (h_G/h_c)\,v\,\omega_{z,\mathrm{tire}}(v,\phi) \;=\; g\tan\phi.
 \end{equation}
-The left-hand side scales with $v^2$, and both $c(\phi)$ and $\tan\phi$ grow roughly linearly with $\phi$. For a fixed nonzero lean and camber law,~\eqref{eq:vcrit} holds only near one critical speed $v_{\mathrm{crit}}$; at any other speed, the flywheels saturate.
-\end{enumerate}
+The left-hand side scales with $v^2$, while both $c(\phi)$ and $\tan\phi$ grow roughly linearly with $\phi$; for a fixed nonzero lean and camber law,~\eqref{eq:vcrit} holds only near one critical speed $v_{\mathrm{crit}}$, outside which the flywheels saturate.
 
 On flat rigid ground with ideal latched ports, $N$ modules linked in graph $\mathcal{G}=(\mathcal{V},\mathcal{E})$ obey
 \begin{equation}
