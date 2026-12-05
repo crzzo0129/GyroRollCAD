@@ -487,9 +487,13 @@ def draw_top_kinematic_panel_3d(
     height: float,
     title_y: float,
 ) -> None:
-    """Render 3D CAD top cutaway view + translucent 3D +-30 deg hinge & trailing ghosts + vector dimensions."""
+    """Render 3D CAD top cutaway view + translucent 3D +-30 deg hinge & trailing ghosts + zero-crossing typography."""
     ax.plot([left_x + 1.0, left_x + 1.0], [14.0, height - 3.5], color="#e2e8f0", lw=0.75, zorder=1)
-    ax.text(0.5 * (left_x + right_x), title_y, "(d) Top kinematic view", size=9.0, ha="center", va="center", color="#0f172a")
+    ax.text(
+        0.5 * (left_x + right_x), title_y,
+        "(d) Top kinematic cutaway",
+        size=9.0, ha="center", va="center", color="#0f172a",
+    )
 
     W1, H1 = 1120, 720
     W2, H2 = W1 * 2, H1 * 2
@@ -497,7 +501,7 @@ def draw_top_kinematic_panel_3d(
     cam_pos = "-0.115 0.000 10.500"
     fovy = 2.25
 
-    # Pass 1: Main 3D module (cabin roof hidden -> wheel, flywheels, chassis ring, and all 4 ports visible!)
+    # Pass 1: Main 3D module (deck shell cut away -> wheel, flywheels, chassis ring, and all 4 ports visible!)
     rgb_main, a_main, proj1 = _render_top_pass(buckets, TOP_VIEW_BUCKETS, W2, H2, cam_pos, fovy)
     # Pass 2 & 3: Real 3D CAD rear swivel head swung to +30 deg and -30 deg
     rgb_p30, a_p30, _ = _render_top_pass(buckets, RHEAD_SWING_BUCKETS, W2, H2, cam_pos, fovy, hinge_yaw_deg=+30.0)
@@ -526,16 +530,16 @@ def draw_top_kinematic_panel_3d(
     comp_rgba[:, :, :3] = np.clip(np.round(comp_rgb), 0, 255).astype(np.uint8)
     comp_rgba[:, :, 3] = np.clip(np.round(comp_a * 255.0), 0, 255).astype(np.uint8)
 
-    # Map rendered RGBA image into Panel (d) so lateral span U=320 mm maps to ~50.2 pt centered cleanly
+    # Map rendered RGBA image into Panel (d) so lateral span U=320 mm maps to 46.8 pt with generous label margins
     p_top_px = proj1([0.0, +0.160, 0.295])[0]
     p_bot_px = proj1([0.0, -0.160, 0.295])[0]
     p_orig_px = proj1([0.0, 0.0, 0.295])[0]
 
     u_span_px = float(abs(p_bot_px[1] - p_top_px[1]))
-    scale_pt = 50.2 / u_span_px
+    scale_pt = 46.8 / u_span_px
 
-    cx_target = left_x + 71.0
-    cy_target = 57.2
+    cx_target = 439.0
+    cy_target = 56.8
     ox = cx_target - p_orig_px[0] * scale_pt
     oy = cy_target - p_orig_px[1] * scale_pt
 
@@ -561,64 +565,84 @@ def draw_top_kinematic_panel_3d(
     piv_x, piv_y = pt3(-0.128, 0.0)
     gx, gy = pt3(-0.320, 0.0, 0.0875)
     x_f_face, _ = pt3(+0.160, 0.0)
-    x_f_lip, _ = pt3(+0.175, 0.0)
     _, y_vtop = pt3(0.0, +0.160)
     _, y_vbot = pt3(0.0, -0.160)
 
-    # --- Vector kinematic overlays locked to exact 3D CAD coordinates ---
-    # 1. Coaxial y-axle line passing through wheel center and both +-160 mm V-groove ports
-    ax.plot([cx, cx], [y_vtop - 3.2, y_vbot + 3.2], color="white", lw=1.6, alpha=0.65, zorder=2.8)
-    ax.plot([cx, cx], [y_vtop - 3.2, y_vbot + 3.2], color="#1e293b", lw=0.75, ls="-.", zorder=3.0)
-    ax.plot([cx, cx + 3.0], [y_vbot - 5.2, y_vbot - 5.2], color="#475569", lw=0.48, zorder=3.2)
-    ax.text(cx + 3.8, y_vbot - 5.2, "$y$-axle", size=7.5, color="#334155", ha="left", va="center", zorder=5.2)
+    def elbow_callout(
+        text: str,
+        tx: float,
+        ty: float,
+        px: float,
+        py: float,
+        ha: str,
+        col_txt: str = "#0f172a",
+        col_ln: str = "#475569",
+        halo: bool = False,
+        fsize: float = 7.4,
+    ) -> None:
+        inward = 1.0 if ha == "right" else -1.0
+        xs_l = [tx + 1.4 * inward, tx + 3.8 * inward, px]
+        ys_l = [ty, ty, py]
+        if halo:
+            ax.plot(xs_l, ys_l, color="white", lw=1.6, alpha=0.92, zorder=4.8)
+        ax.plot(xs_l, ys_l, color=col_ln, lw=0.52, zorder=5.0)
+        ax.plot(px, py, "o", ms=2.0, mfc="#28394a", mec="white", mew=0.40, zorder=5.2)
+        ax.text(tx, ty, text, size=fsize, color=col_txt, ha=ha, va="center", linespacing=1.04, zorder=6.0)
 
-    # 2. Trailing module ghost wheel axle dashed line
-    ax.plot([gx, gx], [cy - 14.2, cy + 14.2], color="#94a3b8", lw=0.72, ls=(0, (2.2, 1.5)), zorder=2.5)
+    # --- Vector kinematic overlays locked to exact 3D CAD coordinates ---
+    # 1. Coaxial y-axle line capped cleanly at top by "$y$-axle" (frees bottom span completely!)
+    ax.plot([cx, cx], [25.2, y_vbot + 2.6], color="white", lw=1.6, alpha=0.65, zorder=2.8)
+    ax.plot([cx, cx], [25.2, y_vbot + 2.6], color="#1e293b", lw=0.75, ls="-.", zorder=3.0)
+    ax.text(cx, 20.6, "$y$-axle", size=7.3, color="#334155", ha="center", va="center", zorder=6.0)
+
+    # 2. Trailing module ghost wheel axle dashed line capped cleanly at top
+    ax.plot([gx, gx], [cy - 13.0, cy + 13.0], color="#94a3b8", lw=0.72, ls=(0, (2.2, 1.5)), zorder=2.5)
+    ax.text(gx, 36.8, "Trailing\naxle", size=7.2, color="#64748b", ha="center", va="center", linespacing=1.02, zorder=6.0)
 
     # 3. Fixed "+x" forward wheel rolling arrow right on the 3D rubber tire
     ax.annotate(
-        "", xy=(cx + 11.2, cy), xytext=(cx - 9.2, cy),
-        arrowprops=dict(arrowstyle="-|>,head_length=0.34,head_width=0.19", color="white", lw=2.4, shrinkA=0, shrinkB=0),
+        "", xy=(cx + 10.4, cy), xytext=(cx - 8.6, cy),
+        arrowprops=dict(arrowstyle="-|>,head_length=0.33,head_width=0.18", color="white", lw=2.3, shrinkA=0, shrinkB=0),
         zorder=3.8,
     )
     ax.annotate(
-        "", xy=(cx + 11.2, cy), xytext=(cx - 9.2, cy),
-        arrowprops=dict(arrowstyle="-|>,head_length=0.34,head_width=0.19", color="#3b82f6", lw=1.35, shrinkA=0, shrinkB=0),
+        "", xy=(cx + 10.4, cy), xytext=(cx - 8.6, cy),
+        arrowprops=dict(arrowstyle="-|>,head_length=0.33,head_width=0.18", color="#2563eb", lw=1.30, shrinkA=0, shrinkB=0),
         zorder=4.0,
     )
 
     # 4. +-30 deg passive yaw sweep arc around the 3D rear hinge pin (-128 mm, 0)
-    r_sw = 7.4
+    r_sw = 7.0
     ths = np.linspace(math.radians(143.0), math.radians(217.0), 40)
     arc_x = piv_x + r_sw * np.cos(ths)
     arc_y = piv_y + r_sw * np.sin(ths)
     ax.plot(arc_x, arc_y, color="white", lw=1.7, alpha=0.85, zorder=4.2)
     ax.plot(arc_x, arc_y, color="#b45309", lw=0.95, zorder=4.4)
     for idx_e, sgn_a in ((0, -1), (-1, +1)):
-        ax.plot(arc_x[idx_e], arc_y[idx_e], marker=(3, 0, -37 if sgn_a < 0 else 217), ms=3.1, color="#b45309", zorder=4.5)
+        ax.plot(arc_x[idx_e], arc_y[idx_e], marker=(3, 0, -37 if sgn_a < 0 else 217), ms=3.0, color="#b45309", zorder=4.5)
 
-    # 5. Vertical lateral pitch U = 2 d_f = 320 mm on the right
-    x_udim = x_f_lip + 5.2
+    # 5. Vertical lateral pitch U = 2 d_f = 320 mm on far right (zero line crossings!)
+    x_udim = 483.2
     x_vport_r, _ = pt3(+0.022, +0.160)
-    ax.plot([x_vport_r, x_udim + 1.8], [y_vtop, y_vtop], color="#64748b", lw=0.48, ls=":", zorder=2.2)
-    ax.plot([x_vport_r, x_udim + 1.8], [y_vbot, y_vbot], color="#64748b", lw=0.48, ls=":", zorder=2.2)
+    ax.plot([x_vport_r, x_udim + 1.6], [y_vtop, y_vtop], color="#64748b", lw=0.48, ls=":", zorder=2.2)
+    ax.plot([x_vport_r, x_udim + 1.6], [y_vbot, y_vbot], color="#64748b", lw=0.48, ls=":", zorder=2.2)
     ax.annotate(
         "", xy=(x_udim, y_vtop), xytext=(x_udim, y_vbot),
-        arrowprops=dict(arrowstyle="<->,head_length=0.26,head_width=0.15", color="#334155", lw=0.72, shrinkA=0, shrinkB=0),
+        arrowprops=dict(arrowstyle="<->,head_length=0.25,head_width=0.14", color="#334155", lw=0.70, shrinkA=0, shrinkB=0),
         zorder=5.0,
     )
     ax.text(
-        x_udim + 2.3, cy + 16.2, "$U = 2d_f$\n320 mm",
-        size=7.5, color="#0f172a", ha="left", va="center", linespacing=1.05, zorder=6.0,
+        x_udim + 2.5, cy, "$U = 2d_f$\n320 mm",
+        size=7.4, color="#0f172a", ha="left", va="center", linespacing=1.06, zorder=6.0,
     )
 
     # 6. Horizontal longitudinal baseline at bottom: Lb = 192 | La = 128 | df = 160 (mm)
-    y_xdim = 98.2
+    y_xdim = 98.4
     stations = [
-        (gx,       cy + 14.2, "#94a3b8"),
+        (gx,       cy + 13.0, "#94a3b8"),
         (piv_x,    piv_y + 3.2, "#64748b"),
-        (cx,       y_vbot + 3.2, "#64748b"),
-        (x_f_face, cy + 4.5, "#64748b"),
+        (cx,       y_vbot + 2.6, "#64748b"),
+        (x_f_face, cy + 4.2, "#64748b"),
     ]
     for xs_i, y_from, col_w in stations:
         ax.plot([xs_i, xs_i], [y_from, y_xdim + 2.0], color=col_w, lw=0.48, ls=":", zorder=2.0)
@@ -632,30 +656,33 @@ def draw_top_kinematic_panel_3d(
         xm = 0.5 * (xa + xb)
         ax.annotate(
             "", xy=(xb, y_xdim), xytext=(xa, y_xdim),
-            arrowprops=dict(arrowstyle="<->,head_length=0.22,head_width=0.13", color=col_s, lw=0.68, shrinkA=0, shrinkB=0),
+            arrowprops=dict(arrowstyle="<->,head_length=0.21,head_width=0.13", color=col_s, lw=0.68, shrinkA=0, shrinkB=0),
             zorder=5.0,
         )
-        ax.text(xm, y_xdim - 5.2, sym_s, size=7.5, color=col_s, ha="center", va="center", zorder=6.0)
-        ax.text(xm, y_xdim + 5.8, num_s, size=7.5, color=col_s, ha="center", va="center", zorder=6.0)
-    ax.text(x_f_face + 2.0, y_xdim + 5.8, "(mm)", size=7.3, color="#475569", ha="left", va="center", zorder=6.0)
+        ax.text(xm, y_xdim - 5.1, sym_s, size=7.4, color=col_s, ha="center", va="center", zorder=6.0)
+        ax.text(xm, y_xdim + 5.7, num_s, size=7.4, color=col_s, ha="center", va="center", zorder=6.0)
+    ax.text(x_f_face + 2.2, y_xdim + 5.7, "(mm)", size=7.2, color="#475569", ha="left", va="center", zorder=6.0)
 
-    # 7. Concise functional labels around perimeter
-    p_vtop_tip = pt3(0.0, +0.162)
-    ax.plot([cx + 11.2, p_vtop_tip[0] + 1.6], [21.2, p_vtop_tip[1] - 0.8], color="#475569", lw=0.52, zorder=5.0)
-    ax.text(cx + 12.6, 20.8, "Rigid V-groove\n(0-DoF)", size=7.5, color="#0f172a", ha="left", va="center", linespacing=1.0, zorder=6.0)
+    # 7. Symmetrical, elbow-aligned functional callouts matching Panels (a)-(c) house style
+    # Top-left: Passive yaw hinge (+-30 deg)
+    elbow_callout("Passive yaw\nhinge (±30°)", tx=414.0, ty=20.6, px=piv_x, py=piv_y, ha="right")
 
-    p_ff = pt3(+0.172, +0.014)
-    ax.plot([x_udim + 1.8, p_ff[0] + 0.6], [42.0, p_ff[1]], color="#475569", lw=0.52, zorder=5.0)
-    ax.text(x_udim + 2.3, 42.0, "Front\nfrustum", size=7.5, color="#0f172a", ha="left", va="center", linespacing=1.0, zorder=6.0)
+    # Top-right: Rigid V-groove (0-DoF)
+    p_vtop_anchor = pt3(+0.012, +0.156)
+    elbow_callout("Rigid V-groove\n(0-DoF)", tx=456.2, ty=20.6, px=p_vtop_anchor[0], py=p_vtop_anchor[1], ha="left")
 
-    ax.plot([piv_x - 6.5, piv_x - 0.4], [28.8, piv_y - 2.2], color="#475569", lw=0.52, zorder=5.0)
-    ax.plot(piv_x, piv_y, "o", ms=2.0, mfc="#28394a", mec="white", mew=0.40, zorder=5.2)
-    ax.text(piv_x - 11.5, 21.0, "Passive yaw\nhinge (±30°)", size=7.5, color="#0f172a", ha="center", va="center", linespacing=1.0, zorder=6.0)
+    # Upper-right bay (strictly inside [M6_ring..x_udim] x [y_vtop..frustum], zero line crossings!): Front frustum
+    p_ff = pt3(+0.164, +0.014)
+    ax.plot([466.5, p_ff[0]], [49.8, p_ff[1]], color="#475569", lw=0.52, zorder=5.0)
+    ax.plot(p_ff[0], p_ff[1], "o", ms=2.0, mfc="#28394a", mec="white", mew=0.40, zorder=5.2)
+    ax.text(466.5, 42.6, "Front\nfrustum", size=7.4, color="#0f172a", ha="center", va="center", linespacing=1.02, zorder=6.0)
 
-    ax.text(gx + 1.0, cy - 20.5, "Trailing\naxle", size=7.3, color="#64748b", ha="center", va="center", linespacing=1.0, zorder=6.0)
-
-    ax.plot([cx - 20.5, cx - 7.5], [77.5, cy + 2.8], color="#2563eb", lw=0.55, zorder=5.0)
-    ax.text(cx - 21.8, 78.2, "Fixed $+x$\nwheel", size=7.5, color="#1d4ed8", ha="right", va="center", linespacing=1.0, zorder=6.0)
+    # Lower-left bay (strictly inside [gx..piv_x] without touching either dotted line): Fixed +x wheel
+    elbow_callout(
+        "Fixed $+x$\nwheel",
+        tx=419.0, ty=76.5, px=cx - 5.8, py=cy + 2.4,
+        ha="right", col_txt="#0f172a", col_ln="#475569", halo=True, fsize=7.0,
+    )
 
 
 def main() -> None:
