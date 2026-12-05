@@ -42,7 +42,7 @@
   \begin{center}%
     \def\@captype{figure}%
     \includegraphics[width=0.95\textwidth]{figures/fig1_overview.pdf}%
-    \caption{Locomotion modes of \textsc{SwarmCycle}. The same four modules (A--D) form (a)~an end-to-end articulated chain for narrow bends or (b)~a side-by-side rigid axle for upright zero-speed steering (inset; Sec.~\ref{sec:results} tests $3{\times}1$ and $1{\times}2$). (c)~Solo leans to turn; (d)~T carries payloads on its rigid front axle with a trailing wheel; (e)~Grid releases only its outer link in motion (red arrow) to pivot about the inner hinge.}%
+    \caption{Locomotion modes of \textsc{SwarmCycle}. The same four modules (A--D) form (a)~an end-to-end articulated chain (schematic) for narrow bends or (b)~a side-by-side rigid axle for upright zero-speed steering (inset; Sec.~\ref{sec:results} tests $3{\times}1$ and $1{\times}2$). (c)~Solo leans to turn; (d)~T carries payloads on its rigid front axle with a trailing wheel; (e)~Grid releases only its outer link in motion (red arrow) to pivot about the inner hinge.}%
     \label{fig:overview}%
   \end{center}%
 }
@@ -54,7 +54,7 @@
 \pagestyle{empty}
 
 \begin{abstract}
-If identical wheeled robots can travel independently and change how they connect, a collective can adapt both its footprint and its locomotion to the task. We introduce \mbox{\textsc{SwarmCycle}}, two-motor balancing unicycles whose asymmetric magnetic waist pairs rigid side-by-side links with a passive rear yaw hinge, needing no extra actuators. Without modifying the modules, end-to-end hinges form narrow articulated chains, and rigid lateral links form a differential-drive axle that steers upright down to zero speed. In a $2\times 2$ grid, \emph{outer-link release} lets the rear axle pivot smoothly around a bend and passively realign on straight exits. Full-CAD MuJoCo simulations under one shared controller verify all five formations, cutting grid turning slip $35\times$ and enabling load-bearing turns on two active wheels. Four physical prototypes in fabrication will test which capabilities persist under real tire contact, estimation noise, repeated re-latching, and full electrical draw.
+If identical wheeled robots can travel independently and change how they connect, a collective can adapt both its footprint and its locomotion to the task. We introduce \mbox{\textsc{SwarmCycle}}, two-motor balancing unicycles whose asymmetric magnetic waist pairs rigid side-by-side links with a passive rear yaw hinge, needing no extra actuators. Without modifying the modules, end-to-end hinges form narrow articulated chains, and rigid lateral links form a differential-drive axle that steers upright down to zero speed. In a $2\times 2$ grid, \emph{outer-link release} lets the rear axle pivot smoothly around a bend and passively realign on straight exits. Full-CAD MuJoCo simulations under a shared LQR architecture verify all five formations, cutting grid turning slip $35\times$ vs.\ locked 4-wheel and enabling load-bearing turns on two active wheels. Four physical prototypes in fabrication will test which capabilities persist under real tire contact, estimation noise, repeated re-latching, and full electrical draw.
 \end{abstract}
 
 \input{sec/intro}

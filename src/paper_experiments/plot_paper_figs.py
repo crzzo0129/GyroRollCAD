@@ -226,20 +226,19 @@ def fig3() -> dict:
 
     js_s = [r["J"] for r in solo_ok]
     rs_s = [r["max_roll_deg"] for r in solo_ok]
+    ax[3].plot(js_s, rs_s, "-o", color=C["solo"], lw=1.30, ms=2.7, label="Solo", zorder=5.5)
     if solo_fail:
         jf = solo_fail[0]["J"]
-        ax[3].plot([js_s[-1], jf], [rs_s[-1], 40.0], "--", color=C["solo"], lw=1.05, alpha=0.85, zorder=3)
-        ax[3].plot([jf], [40.0], "x", color=C["solo_fail"], ms=4.8, mew=1.35, zorder=6)
+        ax[3].plot([js_s[-1], jf], [rs_s[-1], 40.0], "-", color=C["solo"], lw=1.30, zorder=5.2)
+        ax[3].plot([jf], [40.0], "x", color=C["solo_fail"], ms=4.8, mew=1.35, zorder=6.5)
 
     js_p = [r["J"] for r in pair_ok]
     rs_p = [r["max_roll_deg"] for r in pair_ok]
+    ax[3].plot(js_p, rs_p, "-s", color=C["pair"], lw=1.30, ms=2.5, label="Pair (1\u00d72)", zorder=4.5)
     if pair_fail:
         jf_p = pair_fail[0]["J"]
-        ax[3].plot([js_p[-1], jf_p], [rs_p[-1], 40.0], "--", color=C["pair"], lw=1.05, alpha=0.85, zorder=3)
-        ax[3].plot([jf_p], [40.0], "x", color=C["solo_fail"], ms=4.8, mew=1.35, zorder=6)
-
-    ax[3].plot(js_s, rs_s, "-o", color=C["solo"], lw=1.30, ms=2.6, label="Solo", zorder=5.5)
-    ax[3].plot(js_p, rs_p, "-s", color=C["pair"], lw=1.30, ms=2.5, label="Pair (1\u00d72)", zorder=4.5)
+        ax[3].plot([js_p[-1], jf_p], [rs_p[-1], 40.0], "-", color=C["pair"], lw=1.30, zorder=4.2)
+        ax[3].plot([jf_p], [40.0], "x", color=C["solo_fail"], ms=4.8, mew=1.35, zorder=6.5)
 
     ax[3].axhline(40.0, color="#475569", ls=":", lw=0.80, zorder=2)
     ax[3].text(0.020, 41.4, "Tip-over", fontsize=PT - 0.4, color="#475569", ha="left", va="bottom")
@@ -490,51 +489,73 @@ def fig4() -> dict:
 
     sub_axes[1].set_title("(e) Switching sequence (MuJoCo)", loc="center", pad=4.0, fontweight="normal", fontsize=PT_TITLE)
 
-    # Frame 1: Rightward travel arrow (->) + exact green ring on mated outer coupler housing
+    # Exact Fig. 1 visual language: C_HINGE="#0f766e" passive rear hinge bullseye & C_GAP="#dc2626" open port gap caliper
+    from matplotlib.patches import Circle, Polygon
+    C_HINGE_F1 = "#0f766e"
+    C_GAP_F1 = "#dc2626"
+
+    def draw_f1_hinge_ring(ax_s: plt.Axes, xy: tuple[float, float], r_px: float = 16.5) -> None:
+        ax_s.add_patch(Circle(xy, radius=r_px, facecolor="none", edgecolor="#ffffff", lw=2.0, zorder=6.0))
+        ax_s.add_patch(Circle(xy, radius=r_px, facecolor=(0.80, 0.98, 0.95, 0.32), edgecolor=C_HINGE_F1, lw=1.25, zorder=6.2))
+        ax_s.add_patch(Circle(xy, radius=4.8, facecolor=C_HINGE_F1, edgecolor="#ffffff", lw=0.45, zorder=6.4))
+
+    u_pitch_px = float(meta["locked"]["coupler_center"][1] - meta["locked"]["hinge_pin"][1])
+
+    # Frame 1 (1. Locked): Rightward travel arrow (->) + BOTH inner & outer connected rear hinges (2 greens)
     a0 = sub_axes[0]
     a0.annotate(
         "", xy=(568, 86), xytext=(430, 86),
         arrowprops=dict(arrowstyle="->", color="#0f172a", lw=1.35, mutation_scale=8.5),
     )
-    pc1 = meta["locked"]["coupler_center"]
-    a0.plot([pc1[0]], [pc1[1]], "o", mfc="none", mec="white", mew=2.4, ms=7.4, zorder=6)
-    a0.plot([pc1[0]], [pc1[1]], "o", mfc="none", mec="#16a34a", mew=1.45, ms=7.4, zorder=7)
+    ph1_in = meta["locked"]["hinge_pin"]
+    yaw1_r = math.radians(float(meta["locked"]["yaw_deg"]))
+    ph1_out = [ph1_in[0] + u_pitch_px * math.sin(yaw1_r), ph1_in[1] + u_pitch_px * math.cos(yaw1_r)]
+    draw_f1_hinge_ring(a0, (ph1_in[0], ph1_in[1]))
+    draw_f1_hinge_ring(a0, (ph1_out[0], ph1_out[1]))
 
-    # Frame 2: Smooth CCW 90-deg turn arrow (right -> up), compact blue ring centered on r1's 20 mm hinge pin,
-    #          and red caliper bars aligned flush with each separated port face (r2_mouth <-> r0_tip)!
+    # Frame 2 (2. Outer-released): Smooth CCW 90-deg turn arrow + 1 green (retained inner hinge) + 1 red (open outer gap)
     a1 = sub_axes[1]
     a1.annotate(
         "", xy=(185, 68), xytext=(78, 155),
         arrowprops=dict(arrowstyle="->", connectionstyle="arc3,rad=0.38", color="#0f172a", lw=1.35, mutation_scale=8.5),
     )
-    ph = meta["midturn"]["hinge_pin"]
-    a1.plot([ph[0]], [ph[1]], "o", mfc="none", mec="white", mew=2.1, ms=5.3, zorder=6)
-    a1.plot([ph[0]], [ph[1]], "o", mfc="none", mec="#2563eb", mew=1.30, ms=5.3, zorder=7)
+    ph2_in = meta["midturn"]["hinge_pin"]
+    draw_f1_hinge_ring(a1, (ph2_in[0], ph2_in[1]))
 
     p_m = np.array(meta["midturn"]["r2_mouth"], dtype=float)
     p_t = np.array(meta["midturn"]["r0_tip"], dtype=float)
     dvec = p_t - p_m
-    dnorm = dvec / (np.linalg.norm(dvec) + 1e-9)
-    # Offset caliper end-bars 1.6 px into the open gap so their strokes sit cleanly against the port lips
-    p_m_bar = p_m + dnorm * 1.6
-    p_t_bar = p_t - dnorm * 1.6
+    L_gap = float(np.linalg.norm(dvec))
+    dnorm = dvec / (L_gap + 1e-9)
+    p_m_bar = p_m + dnorm * 1.4
+    p_t_bar = p_t - dnorm * 1.4
     tan_m = np.array(meta["midturn"].get("r2_tan", [-dnorm[1], dnorm[0]]), dtype=float) * 16.0
     tan_t = np.array(meta["midturn"].get("r0_tan", [-dnorm[1], dnorm[0]]), dtype=float) * 16.0
-    a1.plot([p_m_bar[0], p_t_bar[0]], [p_m_bar[1], p_t_bar[1]], color="white", lw=2.0, zorder=5)
-    a1.plot([p_m_bar[0], p_t_bar[0]], [p_m_bar[1], p_t_bar[1]], color="#dc2626", ls=(0, (2.1, 1.5)), lw=1.05, zorder=6.5)
     for ep, tan_v in ((p_m_bar, tan_m), (p_t_bar, tan_t)):
-        a1.plot([ep[0] - tan_v[0], ep[0] + tan_v[0]], [ep[1] - tan_v[1], ep[1] + tan_v[1]], color="white", lw=2.4, solid_capstyle="round", zorder=6)
-        a1.plot([ep[0] - tan_v[0], ep[0] + tan_v[0]], [ep[1] - tan_v[1], ep[1] + tan_v[1]], color="#dc2626", lw=1.30, solid_capstyle="round", zorder=7)
+        a1.plot([ep[0] - tan_v[0], ep[0] + tan_v[0]], [ep[1] - tan_v[1], ep[1] + tan_v[1]], color="white", lw=2.2, solid_capstyle="round", zorder=6.0)
+        a1.plot([ep[0] - tan_v[0], ep[0] + tan_v[0]], [ep[1] - tan_v[1], ep[1] + tan_v[1]], color=C_GAP_F1, lw=1.25, solid_capstyle="round", zorder=6.8)
+    u_perp_g = np.array([-dnorm[1], dnorm[0]])
+    hl_g = min(10.5, 0.24 * L_gap)
+    hw_g = 0.62 * hl_g
+    ps0 = p_m_bar + (1.0 + 0.85 * hl_g) * dnorm
+    ps1 = p_t_bar - (1.0 + 0.85 * hl_g) * dnorm
+    a1.plot([ps0[0], ps1[0]], [ps0[1], ps1[1]], color=C_GAP_F1, lw=1.10, solid_capstyle="butt", zorder=6.6)
+    for tip_p, dir_v in ((p_m_bar + 1.0 * dnorm, -dnorm), (p_t_bar - 1.0 * dnorm, dnorm)):
+        base_p = tip_p - hl_g * dir_v
+        tri_g = np.array([tip_p, base_p + hw_g * u_perp_g, base_p - hw_g * u_perp_g])
+        a1.add_patch(Polygon(tri_g, closed=True, facecolor=C_GAP_F1, edgecolor=C_GAP_F1, lw=0.30, joinstyle="round", zorder=6.9))
 
-    # Frame 3: Upward travel arrow (^) + exact green ring on passively re-latched outer coupler housing
+    # Frame 3 (3. Re-latched): Upward travel arrow (^) + BOTH inner & re-latched outer rear hinges (2 greens)
     a2 = sub_axes[2]
     a2.annotate(
         "", xy=(556, 66), xytext=(556, 200),
         arrowprops=dict(arrowstyle="->", color="#0f172a", lw=1.35, mutation_scale=8.5),
     )
-    pc3 = meta["relatch"]["coupler_center"]
-    a2.plot([pc3[0]], [pc3[1]], "o", mfc="none", mec="white", mew=2.4, ms=7.4, zorder=6)
-    a2.plot([pc3[0]], [pc3[1]], "o", mfc="none", mec="#16a34a", mew=1.45, ms=7.4, zorder=7)
+    ph3_in = meta["relatch"]["hinge_pin"]
+    yaw3_r = math.radians(float(meta["relatch"]["yaw_deg"]))
+    ph3_out = [ph3_in[0] + u_pitch_px * math.sin(yaw3_r), ph3_in[1] + u_pitch_px * math.cos(yaw3_r)]
+    draw_f1_hinge_ring(a2, (ph3_in[0], ph3_in[1]))
+    draw_f1_hinge_ring(a2, (ph3_out[0], ph3_out[1]))
     fig.savefig(FIG / "fig4_2x2.pdf", facecolor="white")
     fig.savefig(OUT / "fig4_2x2.png", dpi=350, facecolor="white")
     plt.close(fig)
