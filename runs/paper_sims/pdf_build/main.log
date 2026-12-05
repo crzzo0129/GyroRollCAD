@@ -502,13 +502,22 @@ File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 File: figures/fig2_hardware.pdf Graphic file (type pdf)
 <use figures/fig2_hardware.pdf>
 
+Underfull \hbox (badness 1776) in paragraph at lines 13--14
+[]\T1/ptm/m/n/10 Consider two bal-anc-ing uni-cy-cles ap-proach-ing a turn
+ []
+
+
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [1
 
 
-])
-(sec/platform_model) (sec/kinematics_theory [2]
+]
+Underfull \hbox (badness 1895) in paragraph at lines 23--24
+[]\T1/ptm/b/n/10 Quantified swarm gains and hard-ware char-ter
+ []
+
+) (sec/platform_model) (sec/kinematics_theory [2]
 Underfull \hbox (badness 2790) in paragraph at lines 14--15
 []\T1/ptm/b/n/10 Critical turn-ing speed. \T1/ptm/m/n/10 Lean-ing on the toroid
 al
@@ -580,4 +589,4 @@ LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: 52EB489735F8D6C8A9513B4B4AEF49FC;2776.
  )
-Output written on main.xdv (6 pages, 58228 bytes).
+Output written on main.xdv (6 pages, 58224 bytes).
