@@ -17,7 +17,7 @@ Eden Arbel, Luco Buise, Charlotte van Waes, Naomi Oppenheimer, Yoav Lahini, and
   Matan~Yah Ben~Zion.
 \newblock A mechanical route for cooperative transport in autonomous robotic
   swarms.
-\newblock \emph{Nature Communications}, 16, 2025.
+\newblock \emph{Nature Communications}, 16\penalty0 (1):\penalty0 7519, 2025.
 
 \bibitem[Campion et~al.(1996)Campion, Bastin, and
   D'Andr{\'e}a-Novel]{campion1996structural}
@@ -70,8 +70,8 @@ Federico Pratissoli, Andreagiovanni Reina, Yuri Kaszubowski~Lopes, Carlo
   Martin]{rouchon1993flatness}
 Pierre Rouchon, Michel Fliess, Jean L{\'e}vine, and Philippe Martin.
 \newblock Flatness, motion planning and trailer systems.
-\newblock \emph{Proceedings of the IEEE Conference on Decision and Control
-  (CDC)}, pages 2700--2705, 1993.
+\newblock In \emph{IEEE Conference on Decision and Control (CDC)}, pages
+  2700--2705, 1993.
 
 \bibitem[Rubenstein et~al.(2014)Rubenstein, Cornejo, and
   Nagpal]{rubenstein2014programmable}
@@ -122,7 +122,7 @@ Philippe~Martin Wyder, Riyaan Bakhda, Meiqi Zhao, Quinn~A. Booth, Matthew~E.
   Modi, Andrew Song, Simon Kang, Jiahao Wu, and Hod Lipson.
 \newblock Robot metabolism: Toward machines that can grow by consuming other
   machines.
-\newblock \emph{Science Advances}, 11, 2025.
+\newblock \emph{Science Advances}, 11\penalty0 (29):\penalty0 eadu6897, 2025.
 
 \bibitem[Yim et~al.(2007)Yim, Shen, Salemi, Rus, Moll, Lipson, Klavins, and
   Chirikjian]{yim2007modular}
@@ -135,7 +135,7 @@ Mark Yim, Wei-Min Shen, Behnam Salemi, Daniela Rus, Mark Moll, Hod Lipson, Eric
 
 \bibitem[Zhao et~al.(2024)Zhao, Luo, Tu, Meng, and Lam]{zhao2024snail}
 Da~Zhao, Haobo Luo, Yuxiao Tu, Chongxi Meng, and Tin~Lun Lam.
-\newblock Snail-inspired robotic swarms: a hybrid connector drives collective
+\newblock Snail-inspired robotic swarms: A hybrid connector drives collective
   adaptation in unstructured outdoor environments.
 \newblock \emph{Nature Communications}, 15\penalty0 (1):\penalty0 3647, 2024.
 

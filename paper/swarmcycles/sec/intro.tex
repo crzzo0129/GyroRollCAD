@@ -6,19 +6,17 @@ In logistics, flexible manufacturing, or site inspection, a group of balancing u
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig2_hardware.pdf}
-\par\vspace{-6pt}
 \caption{\textsc{SwarmCycle} hardware and waist kinematics. (a)~Assembled module; (b)~front exploded drivetrain and battery; (c)~rear exploded yaw hinge and electronics; (d)~top kinematic cutaway (deck shell removed) showing the fixed wheel heading, rigid lateral ports, and off-axle passive rear hinge.}
 \label{fig:hardware}
-\vspace{-0.3em}
 \end{figure*}
 
 Alone, a reaction-wheel balancing unicycle~\cite{geist2022wheelbot} rides on a single tire and must actively balance both pitch and roll. Without a yaw actuator, it turns only by leaning at speed and tolerates only limited roll disturbances. Docking identical modules along different axes reshapes these limits (Fig.~\ref{fig:overview}). End-to-end hinged links stabilize pitch and keep the collective single-file to weave through bends. Side-by-side rigid links form a wide axle, removing roll instability and enabling upright steering down to zero speed. Docking in both directions into a multi-row grid removes active balance altogether, but forces severe tire scrub in turns unless one link releases to let the rear row pivot.
 
 \textbf{Related work.} Self-assembling robots usually combine modules that can each stand and steer on their own~\cite{yim2007modular,rubenstein2014programmable,wyder2025metabolism}, from tracked s-bots~\cite{gross2006autonomous} to aerial~\cite{saldana2018modquad} and aquatic~\cite{mateos2019roboat} platforms. Single-wheel modular robots add a steerable omni-wheel to each module~\cite{wang2023aggregating}. Another line uses mechanical coupling to replace sensing or computation in collective locomotion~\cite{li2019particle,savoie2019robot}, stiffness switching~\cite{saintyves2024granulobot}, coherent motion~\cite{pratissoli2023coherent}, transport~\cite{arbel2025mechanical}, and outdoor adaptation~\cite{zhao2024snail}. None asks how far link placement and releasing passive hinges can replace the actuators needed for a wheeled module to stand upright, steer at low speed, and articulate without scrub.
 
-We study this with \textsc{SwarmCycle}, identical two-motor balancing unicycles with an asymmetric magnetic waist. Across five formations ($N\le 4$) covering two, one, or zero actively balanced axes---in both closed grids and open trees---this extended abstract contributes:
-\begin{enumerate}\setlength{\itemsep}{0.5pt}\setlength{\topsep}{1.5pt}
-\item \textbf{Asymmetric magnetic waist} (Sec.~\ref{sec:model}): a compact port design that forms rigid lateral axles and passive longitudinal yaw hinges with no latch or hinge actuators.
-\item \textbf{Balance and turning models} (Sec.~\ref{sec:theory}): how added contacts remove active balance axes, exact off-axle turning radii ($R_{2,\min}$), and \emph{outer-link release} converting a $2\times 2$ grid into a self-aligning trailer.
-\item \textbf{Full-CAD evaluation and hardware plan} (Secs.~\ref{sec:results}--\ref{sec:discussion}): deterministic MuJoCo results on mobility, turning slip, and payload transport, plus a falsifiable four-prototype plan stating what remains unverified.
+We explore this with \textsc{SwarmCycle} across five formations ($N\le 4$). This extended abstract contributes:
+\begin{enumerate}
+\item \textbf{A dockable underactuated unicycle} (Sec.~\ref{sec:model}): we design \textsc{SwarmCycle}, an identical two-motor balancing unicycle whose asymmetric magnetic waist pairs rigid lateral ports with a passive rear yaw hinge, needing no steering, latch, or hinge actuators.
+\item \textbf{Collective modes that overcome single-module limits} (Sec.~\ref{sec:theory}): we show how docking the same modules along different axes removes active balance modes, unlocks upright zero-speed steering, and expands locomotion to scrub-free multi-row turning via \emph{outer-link release}.
+\item \textbf{Full-CAD simulation and hardware validation plan} (Secs.~\ref{sec:results}--\ref{sec:discussion}): we evaluate collective mobility, in-motion link release, and payload transport under one shared controller in MuJoCo, and outline a four-prototype plan stating what remains unverified on hardware.
 \end{enumerate}

@@ -9,11 +9,9 @@ Every formation shares one CAD-linearized LQR controller (Sec.~\ref{sec:solo_mod
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig3_solo.pdf}
-\vspace{-0.95em}
+\includegraphics[width=0.94\columnwidth]{figures/fig3_solo.pdf}
 \caption{Solo limits and lateral support margin (full-CAD MuJoCo; $\times$: tip-over). (a)~Steady-lean flywheel torque vs.\ speed, crossing zero at $v_{\mathrm{crit}}$ (dots) and hitting $-\tau_{\max}$ at high speed. (b)~Corresponding flywheel saturation time, diverging at $v_{\mathrm{crit}}$. (c)~Solo flywheel speed under $40$\,ms roll-torque impulses, saturating before failure. (d)~Peak roll vs.\ impulse for Solo vs.\ flywheel-off Pair ($1\times 2$).}
 \label{fig:solo}
-\vspace{-0.45em}
 \end{figure}
 
 \subsection{Connection Direction and Low-Speed Mobility}
@@ -42,19 +40,16 @@ T ($3{+}1$) & 6/8$^\ddagger$ & 0.002 & 0.083$^\ddagger$ & 0.574 & 0 & 1.292 (0.0
 \bottomrule
 \end{tabular}
 \par\smallskip
-\parbox{\columnwidth}{\scriptsize $^\ast$Tracked ($v_x,\omega_z\text{ RMSE}<0.1$); all survive $8/8$. $^{\mathrm{f}}$Fail $v_x$ RMSE ($0.281$/$0.317$) as $0.6<v_{\mathrm{crit}}$. $^{\mathrm{rel}}$Outer open; $^{\mathrm{sp}}$split into two Pairs. $^\dagger$8-cmd mean $P_{\mathrm{cu}}$ and PWM magnet hold per module. $^\ddagger$T passes $7/8$ by RMSE alone, or $6/8$ pure-rolling ($R_2\ge 0.59$\,m, $0.040$\,W/module, $\omega_z\le 0.002$): spin drags the $30^\circ$ stop ($21.8$\,W) and reverse turn fails ($18.6$\,W).}
-\vspace{-0.75em}
+\parbox{\columnwidth}{\scriptsize $^\ast$Tracked ($v_x,\omega_z\text{ RMSE}<0.1$); all survive $8/8$. $^{\mathrm{f}}$Fail $v_x$ RMSE ($0.281$/$0.317$) as $0.6<v_{\mathrm{crit}}$. $^{\mathrm{rel}}$Outer open; $^{\mathrm{sp}}$split into two Pairs. $^\dagger$8-cmd mean $P_{\mathrm{cu}}$ and magnet hold per module. $^\ddagger$T passes $7/8$ by RMSE alone, or $6/8$ pure-rolling ($R_2\ge 0.59$\,m, $0.040$\,W/module, $\omega_z\le 0.002$): spin drags the $30^\circ$ stop ($21.8$\,W) and reverse turn fails ($18.6$\,W).}
 \end{table}
 
 Table~\ref{tab:bench} isolates link direction. Chain ($3\times 1$) locks only pitch within width $1U$, leaving roll active and inheriting Solo's $4/8$ limit; its flywheel loss rises when trying to turn below $v_{\mathrm{crit}}$. Docking side by side unlocks $8/8$ upright differential steering with flywheels off. Pair tracks all eight commands cleanly, and Grid matches all $8/8$ by splitting into two Pairs for in-place spin and reverse turns. On $2$ of $8$ active wheels, T matches Pair and Grid over its $6/8$ forward and straight envelope ($R_2\ge 0.59$\,m), but drags its $30^\circ$ stop in spin and fails reverse turns. DC magnet hold exceeds Solo's calm-floor hover power, yet docking trades fragile active roll momentum for wide-base stability and low-speed steering; EPMs eliminate this hold power.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig4_2x2.pdf}
-\vspace{-0.95em}
+\includegraphics[width=0.94\columnwidth]{figures/fig4_2x2.pdf}
 \caption{Grid ($2\times 2$) $90^\circ$ left turn (yellow band: turn command; flywheels off). (a,b)~Mean tire-contact lateral slip $|v_{\mathrm{lat}}|$ and peak wheel torque comparing locked 4-wheel, matched locked front-2-wheel, and outer-released turns (lines: $0.15$\,s rolling mean for locked runs; red band: locked-4w min--max envelope). (c)~Front-axle XY tracks (green dot: re-latch). (d)~Outer port gap and inner hinge angle during passive straight-exit re-latch (dotted line). (e)~Top-view MuJoCo snapshots showing the latched/re-latched outer port (green), retained inner hinge (blue), and open outer gap (red).}
 \label{fig:2x2}
-\vspace{-0.45em}
 \end{figure}
 
 \subsection{In-Motion Link Release in Grid ($2\times 2$)}
@@ -69,9 +64,7 @@ We test unattached payloads under unilateral Coulomb friction ($\mu=0.75$ on the
 Heavy rigid payloads constrain articulation. A rigid crate spanning both rows of Grid blocks rear-row yaw unless mounted on turntables, so locked Grid handles straight transport and pushes a $10$\,kg floor crate upright (zero steady pitch, $0.42$\,Nm; Fig.~\ref{fig:transport}d). To turn with heavy rigid payloads, T ($3{+}1$) carries the crate on its rigid $1\times 3$ front axle and leaves its rear hinge unloaded to pivot freely (Fig.~\ref{fig:transport}c). Driving only $2$ of $8$ wheels, T carries $10$\,kg through a $0.40$\,rad/s turn with negligible slip ($14.7^\circ$ peak hinge, matching~\eqref{eq:offaxle}). Braking below the forward tipping limit (${\le}0.5$\,m/s$^2$), T also hauls $30$--$40$\,kg straight ($1.4$--$1.8\times$ its $22$\,kg four-module mass); at $1.0$\,m/s$^2$, a $30$\,kg payload tips forward.
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig5_transport.pdf}
-\vspace{-0.95em}
+\includegraphics[width=0.94\columnwidth]{figures/fig5_transport.pdf}
 \caption{Load--locomotion compatibility with unattached payloads under friction contact (blue arrows: motion). (a,b)~Solo carrying an in-cabin or top-deck parcel (flywheels active). (c)~T ($3{+}1$) turning on two active wheels: the rigid crate rests solely on the $1\times 3$ front axle (dashed, CoM marked), leaving the rear hinge (orange) unloaded to pivot freely. (d)~Locked Grid ($2\times 2$) pushing a heavy floor crate upright without pitch lean.}
 \label{fig:transport}
-\vspace{-0.45em}
 \end{figure}

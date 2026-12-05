@@ -5,7 +5,7 @@ Each \textsc{SwarmCycle} module (Fig.~\ref{fig:hardware}, Table~\ref{tab:params}
 
 \subsection{Asymmetric Magnetic Waist}
 Four docking ports lie on one horizontal plane at radius $d_f$ from the wheel axis, giving a lattice pitch $U=2d_f$ (Fig.~\ref{fig:hardware}d, Table~\ref{tab:params}). Each port houses a $24$\,V DC electromagnet, and a latched pair forms a \emph{link}. The mating geometry of each port pair sets the coupled kinematics:
-\begin{itemize}\setlength{\itemsep}{0.5pt}\setlength{\topsep}{1.5pt}
+\begin{itemize}
 \item \textbf{Lateral V-groove pair (rigid axle):} Mirrored V-tongues and V-grooves run along the heading into a central detent, locking all six relative DoFs. Coupled wheels share one rigid collinear axle of track $U$ for differential steering. Modules slide straight into the detent, requiring no sideways motion to dock.
 \item \textbf{Longitudinal frustum pair (planar hinge):} The front port is a rigid female square frustum. The rear port is a male frustum on a \emph{passive rear yaw hinge} pivoting $\pm\delta_{\max}$ about a vertical pin $L_a$ behind the wheel axis. One longitudinal link places the trailing wheel $L_b=U-L_a$ behind the pin, locking pitch and roll and leaving planar yaw free. Two parallel longitudinal links close a rigid loop that locks both hinges at $\delta=0$ without latch actuators.
 \end{itemize}
@@ -26,12 +26,11 @@ Mass; CoM; deck height & $\draft{5.50}$\,kg; $h_G=\draft{207}$\,mm; $\draft{400}
 Port offset; lattice pitch & $d_f=\draft{160}$\,mm; $U=\draft{320}$\,mm \\
 Off-axle rear hinge & $L_a=\draft{128}$\,mm, $L_b=\draft{192}$\,mm, $\pm\draft{30}^\circ$ passive \\
 Frustum depth; wheel & $\draft{15}$\,mm; $\varnothing\draft{175}$\,mm, $r_c=\draft{25}$\,mm crown rad.\\
-Wheel actuator & DD9015-1 ($\draft{1.8}$\,Nm), $\draft{3{:}1}$ belt \\
-Flywheel actuator & M6C12 ($\draft{1.6}$\,Nm), 2 disks, $\draft{2{:}1}$ belt \\
+Wheel actuator & Brushless motor ($\draft{1.8}$\,Nm), $\draft{3{:}1}$ belt \\
+Flywheel actuator & Brushless motor ($\draft{1.6}$\,Nm), 2 disks, $\draft{2{:}1}$ belt \\
 Flywheel inertia; max speed & $\draft{1.04}\times10^{-3}$\,kg\,m$^2$; $\draft{1415}$\,rpm ($22.2$\,V) \\
-Docking magnets & $4\times$ P34/18 ($24$\,V), $\draft{180\text{--}200}$\,N pull-off \\
-Magnet power & $\draft{3.5\text{--}5}$\,W full, $\approx\draft{1.2}$\,W PWM hold \\
+Docking magnets & $4\times$ $24$\,V electromagnets, $\draft{180\text{--}200}$\,N pull-off \\
+Magnet power & $\draft{3.5\text{--}5}$\,W capture, $\approx\draft{1.2}$\,W hold (per link) \\
 \bottomrule
 \end{tabular}
-\vspace{-0.5em}
 \end{table}

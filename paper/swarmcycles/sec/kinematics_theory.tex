@@ -4,7 +4,7 @@
 \subsection{Contact Distribution and Active Balance Axes}
 \label{sec:solo_model}
 A single module (\textbf{Solo}) is a two-axis inverted pendulum without a yaw actuator. Linearized about upright equilibrium using CAD inertias, its dynamics decouple into pitch--wheel ($\theta,\tau_w$) and roll--flywheel ($\phi,\tau_f$) subsystems, each balanced only by reaction torque. The rounded tire shifts the roll pivot up by $r_c$ to $h_c=h_G-r_c$, yielding one unstable pole per axis and two limits:
-\begin{enumerate}\setlength{\itemsep}{0.5pt}\setlength{\topsep}{1.5pt}
+\begin{enumerate}
 \item \textbf{Finite roll momentum.} A single contact cannot react roll moments, so roll disturbances accumulate in the flywheels,
 \begin{equation}
 \label{eq:momentum_bound}
@@ -34,7 +34,7 @@ Consider a rigid front axle towing a rear axle through one passive hinge at offs
 \delta \;=\; \arctan\!\frac{L_a}{r_1} + \arctan\!\frac{L_b}{r_2}.
 \end{equation}
 At $\delta_{\max}=\draft{30}^\circ$,~\eqref{eq:offaxle} yields a minimum hinge-line rear radius $r_{2,\min}=\draft{0.59}$\,m, defining two turning envelopes:
-\begin{itemize}\setlength{\itemsep}{0.5pt}\setlength{\topsep}{1.5pt}
+\begin{itemize}
 \item \textbf{T-formation ($3{+}1$, centered hinge $y_h=0$):} A rigid $1\times 3$ front axle tows a centered fourth module down to rear-axle-center radius $R_{2,\min}=\draft{0.59}$\,m with no link switching.
 \item \textbf{Grid ($2\times 2$, three regimes):} Lateral links form two rigid $1\times 2$ axles coupled by parallel longitudinal links.
   (1)~\emph{Locked cycle:} Both longitudinal links stay latched ($\delta=0$) for straight travel and pushing, but force lateral tire scrub in turns.

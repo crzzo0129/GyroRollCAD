@@ -488,7 +488,6 @@ def draw_top_kinematic_panel_3d(
     title_y: float,
 ) -> None:
     """Render 3D CAD top cutaway view + translucent 3D +-30 deg hinge & trailing ghosts + zero-crossing typography."""
-    ax.plot([left_x + 1.0, left_x + 1.0], [14.0, height - 3.5], color="#e2e8f0", lw=0.75, zorder=1)
     ax.text(
         0.5 * (left_x + right_x), title_y,
         "(d) Top kinematic cutaway",
@@ -602,12 +601,7 @@ def draw_top_kinematic_panel_3d(
     # 3. Fixed "+x" forward wheel rolling arrow right on the 3D rubber tire
     ax.annotate(
         "", xy=(cx + 10.4, cy), xytext=(cx - 8.6, cy),
-        arrowprops=dict(arrowstyle="-|>,head_length=0.33,head_width=0.18", color="white", lw=2.3, shrinkA=0, shrinkB=0),
-        zorder=3.8,
-    )
-    ax.annotate(
-        "", xy=(cx + 10.4, cy), xytext=(cx - 8.6, cy),
-        arrowprops=dict(arrowstyle="-|>,head_length=0.33,head_width=0.18", color="#2563eb", lw=1.30, shrinkA=0, shrinkB=0),
+        arrowprops=dict(arrowstyle="-|>,head_length=0.33,head_width=0.18", color="#3b82f6", lw=1.35, shrinkA=0, shrinkB=0),
         zorder=4.0,
     )
 
@@ -616,8 +610,7 @@ def draw_top_kinematic_panel_3d(
     ths = np.linspace(math.radians(143.0), math.radians(217.0), 40)
     arc_x = piv_x + r_sw * np.cos(ths)
     arc_y = piv_y + r_sw * np.sin(ths)
-    ax.plot(arc_x, arc_y, color="white", lw=1.7, alpha=0.85, zorder=4.2)
-    ax.plot(arc_x, arc_y, color="#b45309", lw=0.95, zorder=4.4)
+    ax.plot(arc_x[2:-2], arc_y[2:-2], color="#b45309", lw=0.95, zorder=4.4)
     for idx_e, sgn_a in ((0, -1), (-1, +1)):
         ax.plot(arc_x[idx_e], arc_y[idx_e], marker=(3, 0, -37 if sgn_a < 0 else 217), ms=3.0, color="#b45309", zorder=4.5)
 
@@ -665,7 +658,7 @@ def draw_top_kinematic_panel_3d(
 
     # 7. Symmetrical, elbow-aligned functional callouts matching Panels (a)-(c) house style
     # Top-left: Passive yaw hinge (+-30 deg)
-    elbow_callout("Passive yaw\nhinge (±30°)", tx=414.0, ty=20.6, px=piv_x, py=piv_y, ha="right")
+    elbow_callout("Passive yaw\nhinge (±30°)", tx=415.8, ty=20.6, px=piv_x, py=piv_y, ha="right")
 
     # Top-right: Rigid V-groove (0-DoF)
     p_vtop_anchor = pt3(+0.012, +0.156)
@@ -729,12 +722,12 @@ def main() -> None:
             ("Deck shell\n& hatch",        "cabin_roof",               0.18, 0.30, -30.0, 26.0),
             ("Roll flywheels\n(2:1 belt)", "fly_gold_l",               0.22, 0.78, -30.5, 100.5),
             ("Battery\npack",              ["M7_drawer", "elec_batt"], 0.82, 0.44, +34.0, 70.5),
-            ("Wheel motor\n& 3:1 belt",    "wheel_belt",               0.71, 0.72, +19.0, 99.5),
+            ("Wheel motor\n(3:1 belt)",    "wheel_belt",               0.71, 0.72, +19.0, 99.5),
         ]),
         ("(c) Rear exploded view", "-0.80 0.75 0.54", "-0.69 -0.72 0.0 0.23 -0.22 0.95", [
             ("Electro-\nmagnet",        ["dock_r_pole", "dock_r_ins"], 0.22, 0.36, -39.0, 28.0),
             ("Control\nPCBs",           "elec_mos",                    0.22, 0.55, -38.0, 67.5),
-            ("Rear yaw\nhinge (±30°)",  ["rhead_arm", "rhead_bush"],   0.80, 0.24, +24.0, 27.5),
+            ("Rear yaw\nhinge (±30°)",  ["rhead_arm", "rhead_bush"],   0.80, 0.24, +21.5, 27.5),
             ("Flywheel\nmotor",         "m6c12_motor",                 0.70, 0.62, +30.5, 93.5),
         ]),
     ]
