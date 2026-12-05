@@ -642,7 +642,7 @@ def draw_top_kinematic_panel_3d(
     # 7. Concise functional labels around perimeter
     p_vtop_tip = pt3(0.0, +0.162)
     ax.plot([cx + 11.2, p_vtop_tip[0] + 1.6], [21.2, p_vtop_tip[1] - 0.8], color="#475569", lw=0.52, zorder=5.0)
-    ax.text(cx + 12.6, 20.8, "Rigid V-groove\n(6-DoF)", size=7.5, color="#0f172a", ha="left", va="center", linespacing=1.0, zorder=6.0)
+    ax.text(cx + 12.6, 20.8, "Rigid V-groove\n(0-DoF)", size=7.5, color="#0f172a", ha="left", va="center", linespacing=1.0, zorder=6.0)
 
     p_ff = pt3(+0.172, +0.014)
     ax.plot([x_udim + 1.8, p_ff[0] + 0.6], [42.0, p_ff[1]], color="#475569", lw=0.52, zorder=5.0)
