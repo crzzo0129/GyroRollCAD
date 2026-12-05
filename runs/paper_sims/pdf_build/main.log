@@ -512,12 +512,8 @@ Underfull \vbox (badness 10000) has occurred while \output is active []
  [1
 
 
-]
-Underfull \hbox (badness 1895) in paragraph at lines 23--24
-[]\T1/ptm/b/n/10 Quantified swarm gains and hard-ware char-ter
- []
-
-) (sec/platform_model) (sec/kinematics_theory [2]
+])
+(sec/platform_model) (sec/kinematics_theory [2]
 Underfull \hbox (badness 2790) in paragraph at lines 14--15
 []\T1/ptm/b/n/10 Critical turn-ing speed. \T1/ptm/m/n/10 Lean-ing on the toroid
 al
@@ -589,4 +585,4 @@ LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: 52EB489735F8D6C8A9513B4B4AEF49FC;2776.
  )
-Output written on main.xdv (6 pages, 58240 bytes).
+Output written on main.xdv (6 pages, 58276 bytes).
