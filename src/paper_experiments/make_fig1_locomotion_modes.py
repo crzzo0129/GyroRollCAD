@@ -1108,27 +1108,27 @@ def render_panel_grid(ax: plt.Axes) -> None:
         bbox=dict(boxstyle="round,pad=0.08", facecolor=(1.0, 1.0, 1.0, 0.90), edgecolor="none"),
     )
 
-    # White-haloed crimson caliper across separated outer ports
+    # Crisp crimson caliper across separated outer ports (separated Polygon arrowheads, zero overlap!)
     gf2, gr2 = proj2(np.array([p_gap_f3, p_gap_r3]))
     d_gap = gf2 - gr2
     L_gap = float(np.linalg.norm(d_gap))
     u_gap = d_gap / max(L_gap, 1e-6)
-    n_gap = np.array([-u_gap[1], u_gap[0]]) * 12.2
+    u_perp = np.array([-u_gap[1], u_gap[0]])
+    n_gap = u_perp * 12.2
     for ep in (gf2, gr2):
         ax2.plot([ep[0] - n_gap[0], ep[0] + n_gap[0]], [ep[1] - n_gap[1], ep[1] + n_gap[1]],
-                 color="#ffffff", lw=2.5, solid_capstyle="round", zorder=8.0)
+                 color="#ffffff", lw=2.3, solid_capstyle="round", zorder=8.0)
         ax2.plot([ep[0] - n_gap[0], ep[0] + n_gap[0]], [ep[1] - n_gap[1], ep[1] + n_gap[1]],
-                 color=C_GAP, lw=1.35, solid_capstyle="round", zorder=8.2)
-    ax2.annotate(
-        "", xy=(gf2[0], gf2[1]), xytext=(gr2[0], gr2[1]),
-        arrowprops=dict(arrowstyle="<->,head_length=0.28,head_width=0.16", color="#ffffff", lw=2.4, shrinkA=1, shrinkB=1),
-        zorder=8.1,
-    )
-    ax2.annotate(
-        "", xy=(gf2[0], gf2[1]), xytext=(gr2[0], gr2[1]),
-        arrowprops=dict(arrowstyle="<->,head_length=0.28,head_width=0.16", color=C_GAP, lw=1.30, shrinkA=1, shrinkB=1),
-        zorder=8.3,
-    )
+                 color=C_GAP, lw=1.30, solid_capstyle="round", zorder=8.2)
+    hl_g = min(10.5, 0.22 * L_gap)
+    hw_g = 0.62 * hl_g
+    p_s0 = gr2 + (1.2 + 0.85 * hl_g) * u_gap
+    p_s1 = gf2 - (1.2 + 0.85 * hl_g) * u_gap
+    ax2.plot([p_s0[0], p_s1[0]], [p_s0[1], p_s1[1]], color=C_GAP, lw=1.20, solid_capstyle="butt", zorder=8.3)
+    for tip_p, dir_v in ((gr2 + 1.0 * u_gap, -u_gap), (gf2 - 1.0 * u_gap, u_gap)):
+        base_p = tip_p - hl_g * dir_v
+        tri_g = np.array([tip_p, base_p + hw_g * u_perp, base_p - hw_g * u_perp])
+        ax2.add_patch(Polygon(tri_g, closed=True, facecolor=C_GAP, edgecolor=C_GAP, lw=0.35, joinstyle="round", zorder=8.4))
 
     draw_callout(
         ax2, "Retained\ninner hinge",
@@ -1225,14 +1225,18 @@ def build_figure() -> None:
     tmp_t = [ax_leg.text(0, 0, lbl, fontsize=pt_leg) for _, lbl in leg_specs]
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
-    leg_bbox_w = ax_leg.get_window_extent(renderer=renderer).width
+    leg_ext = ax_leg.get_window_extent(renderer=renderer)
+    leg_bbox_w = leg_ext.width
+    leg_bbox_h = leg_ext.height
+    dpi_scale = fig.dpi / 72.0
 
-    glyph_w = 0.025
+    glyph_w = 0.026
     glyph_pad = 0.0055
     item_ws = []
-    for t_obj in tmp_t:
+    for (kind_i, _), t_obj in zip(leg_specs, tmp_t):
         tw = t_obj.get_window_extent(renderer=renderer).width / leg_bbox_w
-        item_ws.append(glyph_w + glyph_pad + tw)
+        gw_i = 0.030 if kind_i == "gap" else glyph_w
+        item_ws.append(gw_i + glyph_pad + tw)
         t_obj.remove()
 
     gap_leg = (0.980 - sum(item_ws)) / (len(leg_specs) - 1)
@@ -1241,34 +1245,46 @@ def build_figure() -> None:
     y = 0.50
 
     for (kind, text), iw in zip(leg_specs, item_ws):
+        gw_cur = 0.030 if kind == "gap" else glyph_w
         if kind == "track_lead":
-            ax_leg.plot([cur_x, cur_x + glyph_w], [y, y], color=C_TRACK_LEAD, lw=2.4, solid_capstyle="round")
+            ax_leg.plot([cur_x, cur_x + gw_cur], [y, y], color=C_TRACK_LEAD, lw=2.4, solid_capstyle="round")
         elif kind == "track_tail":
-            ax_leg.plot([cur_x, cur_x + glyph_w], [y, y], color=C_TRACK_TAIL, lw=2.2, dashes=(2.5, 1.6))
+            ax_leg.plot([cur_x, cur_x + gw_cur], [y, y], color=C_TRACK_TAIL, lw=2.2, dashes=(2.5, 1.6))
         elif kind == "hinge":
-            cx_h = cur_x + 0.5 * glyph_w
+            cx_h = cur_x + 0.5 * gw_cur
             ax_leg.scatter([cx_h], [y], s=42, facecolor=(0.80, 0.98, 0.95, 0.6), edgecolor=C_HINGE, lw=1.40, zorder=5)
             ax_leg.scatter([cx_h], [y], s=6.5, facecolor=C_HINGE, edgecolor="none", zorder=6)
         elif kind == "fly_on":
             ax_leg.add_patch(FancyBboxPatch(
-                (cur_x + 0.003, y - 0.16), glyph_w - 0.006, 0.32,
+                (cur_x + 0.003, y - 0.16), gw_cur - 0.006, 0.32,
                 boxstyle="round,pad=0.0,rounding_size=0.004",
                 facecolor=C_FW_ON_FILL, edgecolor=C_FW_ON_EDGE, lw=0.72,
             ))
         elif kind == "fly_off":
             ax_leg.add_patch(FancyBboxPatch(
-                (cur_x + 0.003, y - 0.16), glyph_w - 0.006, 0.32,
+                (cur_x + 0.003, y - 0.16), gw_cur - 0.006, 0.32,
                 boxstyle="round,pad=0.0,rounding_size=0.004",
                 facecolor=C_FW_OFF_FILL, edgecolor=C_FW_OFF_EDGE, lw=0.72,
             ))
         elif kind == "gap":
-            ax_leg.plot([cur_x + 0.002, cur_x + 0.002], [y - 0.17, y + 0.17], color=C_GAP, lw=1.30, solid_capstyle="round")
-            ax_leg.plot([cur_x + glyph_w - 0.002, cur_x + glyph_w - 0.002], [y - 0.17, y + 0.17], color=C_GAP, lw=1.30, solid_capstyle="round")
-            ax_leg.annotate(
-                "", xy=(cur_x + glyph_w - 0.002, y), xytext=(cur_x + 0.002, y),
-                arrowprops=dict(arrowstyle="<->,head_length=0.20,head_width=0.12", color=C_GAP, lw=1.20),
-            )
-        ax_leg.text(cur_x + glyph_w + glyph_pad, y, text, fontsize=pt_leg, color=C_TEXT, ha="left", va="center")
+            xL = cur_x + 0.0012
+            xR = cur_x + gw_cur - 0.0012
+            ax_leg.plot([xL, xL], [y - 0.18, y + 0.18], color=C_GAP, lw=1.25, solid_capstyle="round")
+            ax_leg.plot([xR, xR], [y - 0.18, y + 0.18], color=C_GAP, lw=1.25, solid_capstyle="round")
+            hl_x = (2.6 * dpi_scale) / leg_bbox_w
+            hw_y = (1.65 * dpi_scale) / leg_bbox_h
+            dx_pad = (0.4 * dpi_scale) / leg_bbox_w
+            ax_leg.plot([xL + dx_pad + 0.8 * hl_x, xR - dx_pad - 0.8 * hl_x], [y, y],
+                        color=C_GAP, lw=1.15, solid_capstyle="butt")
+            ax_leg.add_patch(Polygon(
+                [[xL + dx_pad, y], [xL + dx_pad + hl_x, y + hw_y], [xL + dx_pad + hl_x, y - hw_y]],
+                closed=True, facecolor=C_GAP, edgecolor=C_GAP, lw=0.3, joinstyle="round",
+            ))
+            ax_leg.add_patch(Polygon(
+                [[xR - dx_pad, y], [xR - dx_pad - hl_x, y + hw_y], [xR - dx_pad - hl_x, y - hw_y]],
+                closed=True, facecolor=C_GAP, edgecolor=C_GAP, lw=0.3, joinstyle="round",
+            ))
+        ax_leg.text(cur_x + gw_cur + glyph_pad, y, text, fontsize=pt_leg, color=C_TEXT, ha="left", va="center")
         cur_x += iw + gap_leg
 
     pdf_path = OUT_DIR / "fig1_locomotion_modes.pdf"

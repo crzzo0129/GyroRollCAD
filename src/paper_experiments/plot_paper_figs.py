@@ -226,36 +226,32 @@ def fig3() -> dict:
 
     js_s = [r["J"] for r in solo_ok]
     rs_s = [r["max_roll_deg"] for r in solo_ok]
-    ax[3].plot(js_s, rs_s, "-o", color=C["solo"], lw=1.30, ms=2.6, label="Solo", zorder=4)
     if solo_fail:
         jf = solo_fail[0]["J"]
-        ax[3].plot([js_s[-1], jf], [rs_s[-1], 40.0], "--", color=C["solo_fail"], lw=0.95, zorder=3)
+        ax[3].plot([js_s[-1], jf], [rs_s[-1], 40.0], "--", color=C["solo"], lw=1.05, alpha=0.85, zorder=3)
         ax[3].plot([jf], [40.0], "x", color=C["solo_fail"], ms=4.8, mew=1.35, zorder=6)
 
     js_p = [r["J"] for r in pair_ok]
     rs_p = [r["max_roll_deg"] for r in pair_ok]
-    ax[3].plot(js_p, rs_p, "-s", color=C["pair"], lw=1.30, ms=2.5, label="Pair (1\u00d72)", zorder=4)
     if pair_fail:
         jf_p = pair_fail[0]["J"]
-        ax[3].plot([js_p[-1], jf_p], [rs_p[-1], 40.0], "--", color=C["solo_fail"], lw=0.95, zorder=3)
+        ax[3].plot([js_p[-1], jf_p], [rs_p[-1], 40.0], "--", color=C["pair"], lw=1.05, alpha=0.85, zorder=3)
         ax[3].plot([jf_p], [40.0], "x", color=C["solo_fail"], ms=4.8, mew=1.35, zorder=6)
+
+    ax[3].plot(js_s, rs_s, "-o", color=C["solo"], lw=1.30, ms=2.6, label="Solo", zorder=5.5)
+    ax[3].plot(js_p, rs_p, "-s", color=C["pair"], lw=1.30, ms=2.5, label="Pair (1\u00d72)", zorder=4.5)
 
     ax[3].axhline(40.0, color="#475569", ls=":", lw=0.80, zorder=2)
     ax[3].text(0.020, 41.4, "Tip-over", fontsize=PT - 0.4, color="#475569", ha="left", va="bottom")
 
-    # 42x capacity gain arrow at y=36.0 (completely above the green curve up to J=4.2, with high zorder!)
+    # 42x capacity gain arrow at y=36.0 (short neutral caliper tick at j0=0.10; no vertical blue line!)
     j0, j1 = float(s["J_max_solo"]), float(s["J_max_pair_tested"])
     ratio_x = int(round(j1 / j0))
     y_arr = 36.0
-    ax[3].plot([j0, j0], [rs_s[-1] + 1.2, y_arr + 2.0], ":", color=C["solo"], lw=0.85, zorder=5)
+    ax[3].plot([j0, j0], [y_arr - 2.1, y_arr + 2.1], "-", color="#0f172a", lw=0.95, zorder=7)
     ax[3].annotate(
         "", xy=(j1, y_arr), xytext=(j0, y_arr),
-        arrowprops=dict(arrowstyle="<->", color="white", lw=2.4, shrinkA=0, shrinkB=1.5),
-        zorder=7,
-    )
-    ax[3].annotate(
-        "", xy=(j1, y_arr), xytext=(j0, y_arr),
-        arrowprops=dict(arrowstyle="<->", color="#0f172a", lw=1.15, shrinkA=0, shrinkB=1.5),
+        arrowprops=dict(arrowstyle="<->", color="#0f172a", lw=1.10, shrinkA=0, shrinkB=1.8),
         zorder=8,
     )
     x_txt = 0.68
