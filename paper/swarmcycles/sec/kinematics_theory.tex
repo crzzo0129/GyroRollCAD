@@ -3,46 +3,46 @@
 
 \subsection{Contact Distribution and Active Balance Axes}
 \label{sec:solo_model}
-A single module (\textbf{Solo}) is a two-axis inverted pendulum without a yaw actuator. With coordinates $\bm{q}=[x_c,y_c,\psi,\phi,\theta,\alpha_w,\alpha_f]^\top$ and CAD inertias, its upright dynamics decouple into pitch--wheel and roll--flywheel subsystems, each balanced only via reaction torque ($\tau_w$ or $\tau_f$). The toroidal crown shifts the roll pivot to the crown center ($h_c=h_G-r_c=\draft{182}$\,mm), yielding one unstable pole per axis ($\lambda_p\approx\draft{9.5}$, $\lambda_r\approx\draft{5.8}$\,rad/s) and two limits:
+A single module (\textbf{Solo}) is a two-axis inverted pendulum without a yaw actuator. Linearized about upright equilibrium using CAD inertias, its dynamics decouple into pitch--wheel ($\theta,\tau_w$) and roll--flywheel ($\phi,\tau_f$) subsystems, each balanced only by reaction torque. The rounded tire shifts the roll pivot up by $r_c$ to $h_c=h_G-r_c$, yielding one unstable pole per axis and two limits:
 \begin{enumerate}\setlength{\itemsep}{0.5pt}\setlength{\topsep}{1.5pt}
-\item \textbf{Finite roll momentum.} A single contact cannot react lateral moments, so roll disturbances accumulate in the flywheels,
+\item \textbf{Finite roll momentum.} A single contact cannot react roll moments, so roll disturbances accumulate in the flywheels,
 \begin{equation}
 \label{eq:momentum_bound}
-\Bigl|H_f(0)+\!\int_0^t\!\tau_f\,ds\Bigr| \le I_{f,\mathrm{eff}}\,\omega_{f,\max},
+\Bigl|H_f(0)+\!\int_0^t\!\tau_f\,ds\Bigr| \le I_{f,\mathrm{eff}}\,\omega_{f,\max}.
 \end{equation}
-causing saturation and tip-over under sustained side loads or impulses.
-\item \textbf{Critical turning speed.} Leaning on the toroidal crown induces camber yaw rate $\omega_{z,\mathrm{tire}}(v,\phi)\approx c(\phi)\,v$. Zero flywheel drift requires centripetal torque to balance gravity about $h_c$,
+Sustained roll moments or impulses cause saturation and tip-over.
+\item \textbf{Critical turning speed.} Leaning on the toroidal crown of the rounded tire induces camber yaw rate $\omega_{z,\mathrm{tire}}(v,\phi)\approx c(\phi)\,v$, where $c(\phi)$ is the path curvature. Zero flywheel drift requires centripetal torque to balance gravity about $h_c$,
 \begin{equation}
 \label{eq:vcrit}
 (h_G/h_c)\,v\,\omega_{z,\mathrm{tire}}(v,\phi) \;=\; g\tan\phi.
 \end{equation}
-Since the left-hand side scales as $v^2$ while $c(\phi)$ and $\tan\phi$ both grow roughly linearly with $\phi$,~\eqref{eq:vcrit} holds only near one critical speed $v_{\mathrm{crit}}$; away from $v_{\mathrm{crit}}$ the flywheels saturate (Fig.~\ref{fig:solo}a,b).
+The left-hand side scales with $v^2$, and both $c(\phi)$ and $\tan\phi$ grow roughly linearly with $\phi$. Equation~\eqref{eq:vcrit} holds only near one critical speed $v_{\mathrm{crit}}$; at any other speed, the flywheels saturate.
 \end{enumerate}
 
-On flat rigid ground with ideal latched ports (relaxed to frictional contact in Sec.~\ref{sec:results}), $N$ modules with graph $\mathcal{G}=(\mathcal{V},\mathcal{E})$ obey
+On flat rigid ground with ideal latched ports, $N$ modules linked in graph $\mathcal{G}=(\mathcal{V},\mathcal{E})$ obey
 \begin{equation}
 \label{eq:dynamics}
 \bm{M}_{\mathcal{G}}(\bm{q})\dot{\bm{v}} + \bm{h}_{\mathcal{G}}(\bm{q},\bm{v}) = \bm{B}\bm{u} + \bm{J}_g^\top\bm{\lambda}_g + \bm{J}_d^{\mathcal{G}\top}\bm{\lambda}_d ,
 \end{equation}
-with motor torques $\bm{u}\in\R^{2N}$, unilateral ground forces $\bm{\lambda}_g$, and docking constraint wrenches $\bm{\lambda}_d$~\cite{campion1996structural}. Across all formations $\bm{B}$ stays fixed at two motors per module; docking and link switching alter only $\bm{J}_d^{\mathcal{G}}$. Each link adds contacts along its axis and removes the orthogonal balance mode: a \textbf{lateral rigid link} ($1\times n$, e.g., Pair) spans $|y_G|<U/2$ with static roll tipping angle $\phi_{\mathrm{tip}}=\arctan\!\bigl((U/2)/h_G\bigr)\approx\draft{37.7}^\circ$ and potential barrier $\Delta E_g=2mg\bigl(\sqrt{h_G^2+(U/2)^2}-h_G\bigr)\approx\draft{5.9}$\,J, switching flywheels off and enabling differential yaw $\omega_z=(v_R-v_L)/U$ down to $v=0$; a \textbf{longitudinal hinged link} ($N\times 1$, Chain) locks pitch so one leading wheel pulls ($4$ of $6$ motors in $3\times 1$) while keeping width $1U$ and roll active; \textbf{planar footprints} (Grid, T) eliminate both balance modes (Fig.~\ref{fig:overview}).
+with motor torques $\bm{u}\in\R^{2N}$, unilateral ground forces $\bm{\lambda}_g$, and docking constraint wrenches $\bm{\lambda}_d$~\cite{campion1996structural}. Across all formations $\bm{B}$ stays fixed at two motors per module; docking and link switching alter only $\bm{J}_d^{\mathcal{G}}$. Each link adds ground contacts along its axis and removes the orthogonal balance mode (Fig.~\ref{fig:overview}). A \textbf{lateral rigid link} ($1\times n$, e.g., Pair) widens the roll base to $|y_G|<U/2$ (static tipping angle $\approx\draft{38}^\circ$), creating a gravitational barrier against roll tip-over. Flywheels turn off, and wheel speed differences produce upright yaw $\omega_z=(v_R-v_L)/U$ down to $v=0$. A \textbf{longitudinal hinged link} ($N\times 1$, Chain) locks pitch within width $1U$, letting one leading wheel pull ($4$ of $6$ motors in $3\times 1$) with roll still active. \textbf{Planar footprints} (Grid, T) remove both active balance modes.
 
 \subsection{Off-Axle Pure-Rolling Geometry and Grid Switching}
 \label{sec:2x2}
-When a rigid front axle tows a rear axle through one passive hinge ($L_a=\draft{128}$\,mm behind the front axle, $L_b=\draft{192}$\,mm ahead of the rear axle), ideal pure rolling on flat ground in a steady forward turn aligns both axle lines at one ICR~\cite{rouchon1993flatness,altafini2001some}. Letting $r_1,r_2$ be the radial distances from the ICR to the hinge-bearing wheel line on the front and rear axles ($r_1^2+L_a^2=r_2^2+L_b^2$), the steady articulation angle is
+Consider a rigid front axle towing a rear axle through one passive hinge at offsets $L_a$ behind the front axle and $L_b$ ahead of the rear axle. In a steady forward turn on flat ground, ideal pure rolling aligns both axle lines at one instantaneous center of rotation (ICR)~\cite{rouchon1993flatness,altafini2001some}. Let $r_1$ and $r_2$ be the distances from the ICR to the hinge-bearing wheel line on the front and rear axles, satisfying $r_1^2+L_a^2=r_2^2+L_b^2$. The steady hinge angle is
 \begin{equation}
 \label{eq:offaxle}
 \delta \;=\; \arctan\!\frac{L_a}{r_1} + \arctan\!\frac{L_b}{r_2}.
 \end{equation}
-At $\delta_{\max}=\draft{30}^\circ$,~\eqref{eq:offaxle} gives hinge-line minimum rear radius $r_{2,\min}=\draft{0.589}$\,m ($r_{1,\min}=\draft{0.606}$\,m), setting two formation envelopes:
+At $\delta_{\max}=\draft{30}^\circ$,~\eqref{eq:offaxle} yields a minimum hinge-line rear radius $r_{2,\min}=\draft{0.59}$\,m, defining two turning envelopes:
 \begin{itemize}\setlength{\itemsep}{0.5pt}\setlength{\topsep}{1.5pt}
-\item \textbf{T-formation ($3{+}1$, centered hinge $y_h=0$):} a rigid $1\times 3$ front axle tows a centered fourth module down to rear-axle-center radius $R_{2,\min}=\draft{0.59}$\,m (front $R_{1,\min}=\draft{0.61}$\,m) without switching. Driving only the two outer front wheels ($2$ of $8$ motors) propels and steers all four modules, cutting control dimension and internal force fighting (though copper loss $\propto\tau^2$ favors torque sharing).
-\item \textbf{Grid ($2\times 2$, three regimes):} lateral links hold two rigid $1\times 2$ axles joined by parallel longitudinal links.
-  (1)~\emph{Locked cycle:} both links closed lock $\delta=0$ for straight travel and pushing, but force lateral tire scrub in turns.
-  (2)~\emph{Outer-link release:} opening only the \emph{outer} link in a forward turn pivots the rear row about the retained \emph{inner} hinge ($y_h=U/2=\draft{0.16}$\,m), giving rear-axle-center radius $R_{2,\min}=r_{2,\min}+U/2=\draft{0.75}$\,m (inner wheel $\draft{0.59}$\,m, front center $\draft{0.77}$\,m). Turning swings the released outer port clear by ${\approx}U\delta$ (inner release jams the rows). On a straight exit ($\omega_1=0$, $ds=v\,dt>0$), $d\delta/ds=-\sin\delta/L_b$ (independent of $L_a,y_h$) passively closes the port to $\delta_{\mathrm{latch}}$ without hinge sensing over distance
+\item \textbf{T-formation ($3{+}1$, centered hinge $y_h=0$):} A rigid $1\times 3$ front axle tows a centered fourth module down to rear-axle-center radius $R_{2,\min}=\draft{0.59}$\,m with no link switching.
+\item \textbf{Grid ($2\times 2$, three regimes):} Lateral links form two rigid $1\times 2$ axles coupled by parallel longitudinal links.
+  (1)~\emph{Locked cycle:} Both longitudinal links stay latched ($\delta=0$) for straight travel and pushing, but force lateral tire scrub in turns.
+  (2)~\emph{Outer-link release:} Releasing only the \emph{outer} link in a forward turn pivots the rear row about the retained \emph{inner} hinge, raising the minimum rear-axle-center radius to $R_{2,\min}=r_{2,\min}+U/2=\draft{0.75}$\,m. Turning swings the released outer port clear by ${\approx}U\delta$; releasing the inner link jams the rows. Exiting straight from hinge angle $\delta_0$ (front yaw rate $\omega_1=0$, $ds=v\,dt>0$), the decay $d\delta/ds=-\sin\delta/L_b$ (independent of $L_a,y_h$) passively closes the port to capture angle $\delta_{\mathrm{latch}}$ without hinge sensing over distance
   \begin{equation}
   \label{eq:relatch}
   s_{\mathrm{relatch}} \;\approx\; L_b \ln(\delta_0/\delta_{\mathrm{latch}}).
   \end{equation}
-  (3)~\emph{Split spin:} at $v=0$ or tight reverse turns ($R<R_{2,\min}$), a passive trailer jackknifes into its $\pm 30^\circ$ stop, so Grid releases both longitudinal links and spins as two independent $1\times 2$ Pairs.
+  (3)~\emph{Split spin:} At $v=0$ or in tight reverse turns ($R_2<R_{2,\min}$), a passive trailer jackknifes into its $\pm 30^\circ$ stop. Grid releases both longitudinal links and spins as two independent $1\times 2$ Pairs.
 \end{itemize}
-Actual tire contact relaxes ideal pure rolling to small lateral slip, measured directly next.
+Real tire contact relaxes ideal pure rolling to small lateral slip, measured in Sec.~\ref{sec:results}.

@@ -44,7 +44,7 @@
     \def\@captype{figure}%
     \includegraphics[width=\textwidth]{figures/fig1_overview.pdf}%
     \vspace{-0.80em}%
-    \caption{Locomotion modes of \textsc{SwarmCycle} (schematic tracks; exact CAD/off-axle poses, $L_a{=}\draft{128}$\,mm, $L_b{=}\draft{192}$\,mm). Top: four modules (A--D, equal scale) form an articulated chain ($N{\times}1$) end to end or a rigid differential axle ($1{\times}N$) side by side (inset: zero-speed steering; Sec.~\ref{sec:results} quantitatively tests $3{\times}1$ and $1{\times}2$). Bottom: Solo leans by $\phi$ to turn, T ($3{+}1$) carries loads on its rigid front axle with a trailing wheel, and Grid ($2{\times}2$) opens only its outer link in motion to pivot about the inner hinge.}%
+    \caption{Locomotion modes of \textsc{SwarmCycle}. The same four modules (A--D) form (a)~an end-to-end articulated chain for narrow bends or (b)~a side-by-side rigid axle for upright zero-speed steering (inset; Sec.~\ref{sec:results} tests $3{\times}1$ and $1{\times}2$). (c)~Solo leans to turn; (d)~T carries payloads on its rigid front axle with a trailing wheel; (e)~Grid releases only its outer link in motion (red arrow) to pivot about the inner hinge.}%
     \label{fig:overview}%
   \end{center}%
   \vspace{0.15em}%
@@ -57,7 +57,7 @@
 \pagestyle{empty}
 
 \begin{abstract}
-How identical wheeled robots connect, and which relative motions their links permit, can reshape how a collective balances and steers. We explore this with \textsc{SwarmCycle}, two-motor balancing unicycles linked by an asymmetric magnetic waist. Rigid lateral V-grooves lock modules onto a shared differential-drive axle, while longitudinal frustum ports couple through a passive rear yaw hinge with no extra actuators. Without modifying the modules, these links span narrow articulated chains, upright low-speed-steering rows, and planar load-bearing formations. In a $2\times 2$ grid, \emph{outer-link release} opens a locked cycle in motion into a pure-rolling tractor--trailer tree that passively realigns on straight exits. Full-CAD MuJoCo simulations under one shared controller verify the resulting mobility gains, including a $35\times$ drop in grid turning slip and load-bearing turns on two active wheels. Physical tire compliance, magnetic re-latching reliability, estimation noise, and DC bus energy remain unverified and guide our four-prototype validation.
+How identical wheeled robots dock and which relative motions their links permit, can reshape how a collective balances and steers. We explore this with \textsc{SwarmCycle}, two-motor balancing unicycles with an asymmetric magnetic waist. Rigid lateral V-grooves lock modules onto a shared differential-drive axle, and longitudinal frustum ports couple through a passive rear yaw hinge with no extra actuators. Without modifying the modules, these links form narrow articulated chains, upright low-speed-steering rows, and planar load-bearing formations. In a $2\times 2$ grid, \emph{outer-link release} opens a locked cycle in motion into a pure-rolling tractor--trailer tree that passively realigns on straight exits. Full-CAD MuJoCo simulations under one shared controller verify these locomotion modes, cutting grid turning slip $35\times$ and enabling load-bearing turns on two active wheels. Physical tire compliance, reliable magnetic re-latching, estimation noise, and DC bus energy remain unverified and guide our four-prototype validation.
 \end{abstract}
 
 \input{sec/intro}
