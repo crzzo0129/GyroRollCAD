@@ -27,6 +27,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.offsetbox import AnnotationBbox, DrawingArea, HPacker, TextArea
 from matplotlib.patches import Circle, FancyBboxPatch, Polygon
 import mujoco
 import numpy as np
@@ -34,6 +35,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 SWARM_DIR = ROOT / "mujoco" / "swarms"
 OUT_DIR = ROOT / "runs" / "paper_sims" / "reconstruct_r1"
+PAPER_FIG_DIR = ROOT / "paper" / "swarmcycles" / "figures"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # Exact SwarmCycle geometry (meters)
@@ -52,8 +54,16 @@ STUDIO_MATS_BASE = {
     "mat_tire":        ([0.17, 0.19, 0.22, 1.0], 0.14, 0.10),
     "mat_metal":       ([0.80, 0.82, 0.85, 1.0], 0.45, 0.25),
 }
-FLYWHEEL_ON = ([0.84, 0.69, 0.38, 1.0], 0.50, 0.30)   # warm brass when active
-FLYWHEEL_OFF = ([0.65, 0.69, 0.74, 1.0], 0.25, 0.10)  # muted steel when off
+FLYWHEEL_ON = ([0.95, 0.72, 0.18, 1.0], 0.42, 0.28)   # rich warm brass when active
+FLYWHEEL_OFF = ([0.62, 0.66, 0.71, 1.0], 0.22, 0.08)  # muted cool steel when off
+
+# Flywheel badge & legend swatch palette (1:1 matched)
+C_FW_ON_FILL = "#e3a62e"
+C_FW_ON_EDGE = "#854d0e"
+C_FW_ON_TEXT = "#78350f"
+C_FW_OFF_FILL = "#a8b3bf"
+C_FW_OFF_EDGE = "#475569"
+C_FW_OFF_TEXT = "#334155"
 
 # Overlay palette
 C_BORDER = "#475569"
@@ -235,6 +245,24 @@ def build_studio_model(
         "castshadow": "false",
         "diffuse": "0.20 0.21 0.23",
         "specular": "0.04 0.04 0.04",
+    })
+    # Upward-grazing under-cabin rim lights (dir.z > 0 => zero illumination added to horizontal floor or roofs!)
+    # Directly illuminates the YZ-plane brass/steel flywheels in (a) and (c) out of cabin shadow.
+    ET.SubElement(worldbody, "light", {
+        "pos": "-1.4 -0.6 0.05",
+        "dir": "0.93 0.16 0.32",
+        "directional": "true",
+        "castshadow": "false",
+        "diffuse": "0.40 0.38 0.34",
+        "specular": "0.14 0.12 0.08",
+    })
+    ET.SubElement(worldbody, "light", {
+        "pos": "1.4 -0.6 0.05",
+        "dir": "-0.93 0.16 0.32",
+        "directional": "true",
+        "castshadow": "false",
+        "diffuse": "0.28 0.27 0.25",
+        "specular": "0.08 0.07 0.05",
     })
 
     # Warm sandstone-slate architectural obstacle blocks (distinct from cool steel CAD & blue floor)
@@ -545,6 +573,47 @@ def put_footer(ax: plt.Axes, text: str, x: float = 0.02, ha: str = "left") -> No
     )
 
 
+def put_flywheel_badge(
+    ax: plt.Axes,
+    on: bool,
+    xy: tuple[float, float],
+    align: tuple[float, float] = (1.0, 1.0),
+) -> None:
+    """Compact flywheel state badge matching the bottom legend's brass / grey swatch 1-to-1."""
+    da = DrawingArea(9.2, 6.4, 0.0, 0.0)
+    da.add_artist(FancyBboxPatch(
+        (0.5, 0.6), 8.2, 5.2,
+        boxstyle="round,pad=0.0,rounding_size=1.3",
+        facecolor=C_FW_ON_FILL if on else C_FW_OFF_FILL,
+        edgecolor=C_FW_ON_EDGE if on else C_FW_OFF_EDGE,
+        lw=0.72,
+    ))
+    ta = TextArea(
+        "Flywheels on" if on else "Flywheels off",
+        textprops=dict(
+            fontsize=6.65,
+            fontweight="bold",
+            color=C_FW_ON_TEXT if on else C_FW_OFF_TEXT,
+        ),
+    )
+    packed = HPacker(children=[da, ta], align="center", pad=0.0, sep=2.8)
+    ab = AnnotationBbox(
+        packed,
+        xy=xy,
+        xycoords="axes fraction",
+        box_alignment=align,
+        pad=0.22,
+        bboxprops=dict(
+            boxstyle="round,pad=0.20",
+            facecolor=(1.0, 0.988, 0.942, 0.95) if on else (0.968, 0.976, 0.986, 0.95),
+            edgecolor="#b45309" if on else "#64748b",
+            lw=0.80,
+        ),
+        zorder=12.5,
+    )
+    ax.add_artist(ab)
+
+
 # ---------------------------------------------------------------------------
 # Panel (a): Articulated chain (N x 1, N=4) — FULL-CAD MuJoCo + staggered chicane
 # ---------------------------------------------------------------------------
@@ -614,6 +683,7 @@ def render_panel_chain(ax: plt.Axes) -> None:
         xytext=(w * 0.81, h * 0.45),
         color=C_TRACK_LEAD, ha="center", va="center", rad=-0.14,
     )
+    put_flywheel_badge(ax, on=True, xy=(0.986, 0.966), align=(1.0, 1.0))
     put_footer(ax, "Narrow 1U width · articulated S-bend")
 
 
@@ -665,6 +735,7 @@ def render_panel_row(ax: plt.Axes) -> None:
         ha="center", va="center", zorder=8.0,
         bbox=dict(boxstyle="round,pad=0.18", facecolor=(1.0, 1.0, 1.0, 0.92), edgecolor=C_SUB_BORDER, lw=0.45),
     )
+    put_flywheel_badge(ax, on=False, xy=(0.014, 0.858), align=(0.0, 1.0))
     put_footer(ax, "Wide 4U axle · rigid lateral links")
 
     # --- Top-Down Full-CAD MuJoCo Inset: Differential steering ---
@@ -797,6 +868,7 @@ def render_panel_solo(ax: plt.Axes) -> None:
         xytext=(w * 0.045, h * 0.77),
         color=C_TRACK_LEAD, ha="left", va="center", rad=-0.12,
     )
+    put_flywheel_badge(ax, on=True, xy=(0.020, 0.858), align=(0.0, 1.0))
     put_footer(ax, "Active roll & pitch · leans to turn", x=0.50, ha="center")
 
 
@@ -877,6 +949,7 @@ def render_panel_t(ax: plt.Axes) -> None:
         xytext=(w * 0.52, h * 0.77),
         color=C_TRACK_TAIL, ha="left", va="center", rad=0.08,
     )
+    put_flywheel_badge(ax, on=False, xy=(0.984, 0.966), align=(1.0, 1.0))
     put_footer(ax, "Acyclic tree · rigid front load axle", x=0.50, ha="center")
 
 
@@ -1067,7 +1140,7 @@ def render_panel_grid(ax: plt.Axes) -> None:
     )
 
     ax2.text(
-        0.52, 0.964, "2. Outer-released (turn)", transform=ax2.transAxes, fontsize=7.2, fontweight="bold",
+        0.50, 0.968, "2. Outer-released (turn)", transform=ax2.transAxes, fontsize=7.2, fontweight="bold",
         color=C_TEXT, ha="center", va="top", zorder=8.5,
         bbox=dict(boxstyle="round,pad=0.16", facecolor=(1.0, 1.0, 1.0, 0.94), edgecolor=C_PILL_BORDER, lw=0.65),
     )
@@ -1078,6 +1151,7 @@ def render_panel_grid(ax: plt.Axes) -> None:
         fontsize=7.75, fontweight="bold", color=C_TEXT, ha="left", va="top", zorder=13.0,
         bbox=dict(boxstyle="round,pad=0.20", facecolor=(1.0, 1.0, 1.0, 0.95), edgecolor=C_PILL_BORDER, lw=0.85),
     )
+    put_flywheel_badge(ax, on=False, xy=(0.989, 0.866), align=(1.0, 1.0))
 
     # Crisp vector transition arrow across Frame 1 -> Frame 2 seam (sleek custom Polygon head!)
     x_s0, x_s1, y_sw = 0.405, 0.502, 0.425
@@ -1181,13 +1255,13 @@ def build_figure() -> None:
             ax_leg.add_patch(FancyBboxPatch(
                 (cur_x + 0.003, y - 0.16), glyph_w - 0.006, 0.32,
                 boxstyle="round,pad=0.0,rounding_size=0.004",
-                facecolor="#d9a84e", edgecolor="#785316", lw=0.65,
+                facecolor=C_FW_ON_FILL, edgecolor=C_FW_ON_EDGE, lw=0.72,
             ))
         elif kind == "fly_off":
             ax_leg.add_patch(FancyBboxPatch(
                 (cur_x + 0.003, y - 0.16), glyph_w - 0.006, 0.32,
                 boxstyle="round,pad=0.0,rounding_size=0.004",
-                facecolor="#a3adb9", edgecolor="#475569", lw=0.65,
+                facecolor=C_FW_OFF_FILL, edgecolor=C_FW_OFF_EDGE, lw=0.72,
             ))
         elif kind == "gap":
             ax_leg.plot([cur_x + 0.002, cur_x + 0.002], [y - 0.17, y + 0.17], color=C_GAP, lw=1.30, solid_capstyle="round")
@@ -1201,10 +1275,13 @@ def build_figure() -> None:
 
     pdf_path = OUT_DIR / "fig1_locomotion_modes.pdf"
     png_path = OUT_DIR / "fig1_locomotion_modes.png"
+    paper_pdf_path = PAPER_FIG_DIR / "fig1_overview.pdf"
     fig.savefig(pdf_path)
+    if PAPER_FIG_DIR.is_dir():
+        fig.savefig(paper_pdf_path)
     fig.savefig(png_path, dpi=350)
     plt.close(fig)
-    print(f"Saved full-CAD MuJoCo Fig. 1 -> {pdf_path} & {png_path}")
+    print(f"Saved full-CAD MuJoCo Fig. 1 -> {pdf_path}, {paper_pdf_path} & {png_path}")
 
 
 if __name__ == "__main__":
