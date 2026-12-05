@@ -335,7 +335,7 @@ def fig4() -> dict:
     fig = plt.figure(figsize=(FIG_W, FIG_H), dpi=350)
     fig.patch.set_facecolor("white")
 
-    C_L2 = "#7e22ce"  # deep violet-purple dashed for matched front-2w locked ablation (high contrast vs red & yellow band)
+    C_L2 = "#475569"  # muted slate-grey dashed for matched front-2w locked ablation
 
     W_BOX = 0.300     # identical width for all 4 panels (1.050 in)
     H_BOX_IN = 0.74   # identical height for all 4 panels (0.740 in) -> exact aspect W/H = 1.419
@@ -370,8 +370,8 @@ def fig4() -> dict:
     b.plot(t, tau_L_mean, color=C["locked"], lw=1.15, label="locked (4w)")
     b.plot(t, tau_L2_mean, color=C_L2, ls="--", lw=1.0, label="locked (2w)")
     b.plot(t, tau_O_raw, color=C["outer"], lw=1.2, label="outer-rel.")
-    b.axhline(1.8, color="#111827", ls=":", lw=0.75)
-    b.text(0.22, 1.87, "limit", fontsize=PT - 0.8, color="#111827", ha="left", va="bottom")
+    b.axhline(1.8, color="#64748b", ls=":", lw=0.78)
+    b.text(0.22, 1.87, "limit", fontsize=PT - 0.8, color="#64748b", ha="left", va="bottom")
     b.set_xlim(0, float(t[-1]))
     b.set_xticks([0, 2, 4, 6, 8])
     b.set_ylim(-0.08, 2.38)
@@ -442,7 +442,7 @@ def fig4() -> dict:
     d.tick_params(axis="y", colors=C["outer"])
 
     d2 = d.twinx()
-    HINGE_COL = "#475569"
+    HINGE_COL = "#92400e"  # warm bronze/umber (distinct from #475569 locked-2w, #dc2626 red, #2563eb blue, #16a34a green)
     ln2 = d2.plot(t, hinge_deg, color=HINGE_COL, ls="--", lw=1.1, label="hinge")
     d2.set_ylim(-1.0, 30.0)
     d2.set_yticks([0, 15, 30])
